@@ -925,8 +925,8 @@
           <!-- Paper Sheet (Full width on mobile, centered A4 feel on desktop) -->
           <div class="flex-1 overflow-y-auto p-2.5 sm:p-8 flex justify-center pb-24">
             <div class="w-full max-w-[840px] bg-white rounded-2xl border border-neutral-200/90 shadow-xs p-4 sm:p-14 min-h-[62dvh] sm:min-h-[760px]">
-              <input id="doc-title-input" type="text" oninput="handleDocTitleInput(this.value)" class="w-full text-xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] border-none focus:outline-none mb-4 pb-3 border-b border-neutral-100" />
-              <div id="doc-editor-body" contenteditable="true" data-placeholder="Bắt đầu nhập nội dung tài liệu tại đây..." oninput="handleDocContentInput()" class="text-base sm:text-[15px] text-[#1d1d1f] focus:outline-none min-h-[45dvh]"></div>
+              <input id="doc-title-input" type="text" oninput="handleDocTitleInput(this.value)" onblur="flushPendingDocSync()" class="w-full text-xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] border-none focus:outline-none mb-4 pb-3 border-b border-neutral-100" />
+              <div id="doc-editor-body" contenteditable="true" data-placeholder="Bắt đầu nhập nội dung tài liệu tại đây..." oninput="handleDocContentInput()" onpaste="handleDocSmartPaste(event)" onblur="flushPendingDocSync()" class="text-base sm:text-[15px] text-[#1d1d1f] focus:outline-none min-h-[45dvh]"></div>
             </div>
           </div>
         </div>
@@ -1166,287 +1166,125 @@
     let mediaFilter = 'all';
 
     let docSyncTimeout = null;
-    let isLocalTyping = false;
+    let isEditorDirty = false;
+    let isSavingToCloud = false;
+    let lastLocalEditTime = 0;
 
     // =========================================================================
     // 2. SMART AUTO-HIDE STICKY HEADER (SCROLL REACTIVE)
-    // =========================================================================
-    let lastScrollY = window.scrollY;
-    let scrollTicking = false;
-
-    function initSmartHeaderBehavior() {
-      const header = document.getElementById('global-header');
-
-      window.addEventListener('scroll', () => {
-        if (!scrollTicking) {
-          window.requestAnimationFrame(() => {
-            const currentScrollY = window.scrollY;
-            if (activeView === 'auth' || activeView === 'meet') {
-              header.classList.remove('header-hidden');
-            } else if (currentScrollY > 95 && currentScrollY > lastScrollY + 8) {
-              header.classList.add('header-hidden');
-            } else if (currentScrollY < lastScrollY - 4 || currentScrollY <= 50) {
-              header.classList.remove('header-hidden');
-            }
-            lastScrollY = currentScrollY;
-            scrollTicking = false;
-          });
-          scrollTicking = true;
-        }
-      }, { passive: true });
-
-      window.addEventListener('mousemove', (e) => {
-        if (e.clientY <= 24 && activeView !== 'auth') {
-          header.classList.remove('header-hidden');
-        }
-      }, { passive: true });
-    }
-
-    // =========================================================================
-    // 3. MOBILE DRAWER & OUTLINE DRAWER CONTROLLERS
-    // =========================================================================
-    function openMobileDrawer() {
-      if (!currentUser) return;
-      document.getElementById('mobile-drawer-avatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
-      document.getElementById('mobile-drawer-fullname').textContent = currentUser.fullName;
-      document.getElementById('mobile-drawer-role').textContent = currentUser.isAdmin
-        ? 'Quản trị viên cao nhất (Admin)'
-        : `@${currentUser.username}`;
-      updateMobileDrawerNavState();
-
-      document.getElementById('mobile-drawer-backdrop').classList.remove('hidden');
-      requestAnimationFrame(() => {
-        document.getElementById('mobile-drawer').classList.remove('translate-x-full');
-      });
-    }
-
-    function closeMobileDrawer() {
-      document.getElementById('mobile-drawer').classList.add('translate-x-full');
-      setTimeout(() => {
-        document.getElementById('mobile-drawer-backdrop').classList.add('hidden');
-      }, 280);
-    }
-
-    function handleMobileNavModule(moduleKey) {
-      const allowed = currentUser?.isAdmin || Boolean(currentUser?.permissions?.[moduleKey]);
-      if (!allowed) {
-        showToast('Bạn chưa được Admin Anduong123 cấp quyền truy cập mục này.', true);
-        return;
-      }
-      closeMobileDrawer();
-      openModule(moduleKey);
-    }
-
-    function handleMobileNavMeet() {
-      if (!canUserJoinMeet(currentUser)) {
-        showToast('Bạn chưa được Admin Anduong123 cấp quyền vào phòng họp.', true);
-        return;
-      }
-      closeMobileDrawer();
-      openMeetRoom();
-    }
-
-    function toggleMobileOutlineDrawer() {
-      const sidebar = document.getElementById('outline-sidebar-drawer');
-      const backdrop = document.getElementById('mobile-outline-backdrop');
-      const isClosed = sidebar.classList.contains('-translate-x-full');
-      if (isClosed) {
-        backdrop.classList.remove('hidden');
-        requestAnimationFrame(() => sidebar.classList.remove('-translate-x-full'));
-      } else {
-        closeMobileOutlineDrawer();
-      }
-    }
-
-    function closeMobileOutlineDrawer() {
-      const sidebar = document.getElementById('outline-sidebar-drawer');
-      const backdrop = document.getElementById('mobile-outline-backdrop');
-      sidebar.classList.add('-translate-x-full');
-      setTimeout(() => backdrop.classList.add('hidden'), 260);
-    }
-
-    // =========================================================================
-    // 4. REAL-TIME CLOUD LISTENERS (FIRESTORE)
-    // =========================================================================
-    function setCloudStatus(state, label) {
-      const dot = document.getElementById('cloud-status-dot');
-      const text = document.getElementById('cloud-status-text');
-      text.textContent = label;
-      if (state === 'synced') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-      } else if (state === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-red-500';
-      }
-    }
-
-    async function initCloudListeners() {
-      try {
-        const adminRef = firestore.collection('adext_users').doc(ROOT_ADMIN.id);
-        const adminSnap = await adminRef.get();
-        if (!adminSnap.exists) {
-          await adminRef.set(ROOT_ADMIN);
-        }
-
-        for (const modKey of ['acc_aeb', 'lda_lta']) {
-          const modRef = firestore.collection('adext_modules').doc(modKey);
-          const modSnap = await modRef.get();
-          if (!modSnap.exists) {
-            await modRef.set({ tree: [] });
-          }
-        }
-
-        const meetRef = firestore.collection('adext_settings').doc('meet_config');
-        const meetSnap = await meetRef.get();
-        if (!meetSnap.exists) {
-          await meetRef.set(meetConfig);
-        }
-
-        // 1. Users & Permissions Listener
-        firestore.collection('adext_users').onSnapshot(
-          (snapshot) => {
-            users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setCloudStatus('synced', 'Cloud Live');
-
-            const savedUid = localStorage.getItem(SESSION_KEY);
-            if (savedUid) {
-              const matched = users.find(u => u.id === savedUid);
-              if (matched) {
-                currentUser = matched;
-                updateNavigationPermissionsUI();
-                if (activeView === 'auth') {
-                  showView('dashboard');
-                } else if (activeView === 'dashboard') {
-                  renderDashboard();
-                } else if (activeView === 'admin') {
-                  renderAdminTable();
-                } else if (activeView === 'workspace' && !currentUser.isAdmin && !currentUser.permissions?.[activeModule]) {
-                  showToast('Admin đã thu hồi quyền truy cập phân hệ này.', true);
-                  navigateHome();
-                } else if (activeView === 'meet' && !canUserJoinMeet(currentUser)) {
-                  showToast('Admin đã thu hồi quyền tham gia phòng họp của bạn.', true);
-                  leaveMeetRoom();
-                }
-              } else {
-                logout();
-              }
-            }
-          },
-          (err) => {
-            console.error('Firestore users sync error:', err);
-            setCloudStatus('error', 'Sync Error');
-          }
-        );
-
-        // 2. Meet Policy Config Listener
-        firestore.collection('adext_settings').doc('meet_config').onSnapshot(
-          (doc) => {
-            if (doc.exists) {
-              meetConfig = { ...meetConfig, ...doc.data(), roomName: 'ADEXT-ADAS-Global-Room' };
-              if (currentUser) {
-                updateNavigationPermissionsUI();
-                if (activeView === 'dashboard') renderDashboard();
-                if (activeView === 'admin') renderAdminMeetControls();
-                if (activeView === 'meet') {
-                  if (!canUserJoinMeet(currentUser)) {
-                    showToast('Admin đã thay đổi quyền truy cập phòng họp.', true);
-                    leaveMeetRoom();
-                  } else {
-                    updateMeetScopeBadge();
-                  }
-                }
-              }
-            }
-          }
-        );
-
-        // 3. Meet Chat Messages Listener
-        firestore.collection('adext_meet_chat').orderBy('timestamp', 'asc').limitToLast(100).onSnapshot(
-          (snapshot) => {
-            meetMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            if (activeView === 'meet') {
-              renderMeetChatMessages();
-            }
-          }
-        );
-
-        // 4. Module Internal Chats Listener
-        firestore.collection('adext_module_chats').orderBy('timestamp', 'asc').limitToLast(150).onSnapshot(
-          (snapshot) => {
-            moduleChatMessages = { acc_aeb: [], lda_lta: [] };
-            snapshot.docs.forEach(d => {
-              const data = { id: d.id, ...d.data() };
-              if (data.module === 'acc_aeb' || data.module === 'lda_lta') {
-                moduleChatMessages[data.module].push(data);
-              }
-            });
-            if (activeView === 'workspace' && activeWorkspaceTab === 'chat') {
-              renderModuleChatMessages();
-            }
-          }
-        );
-
-        // 5. General Chat Listener
-        firestore.collection('adext_general_chat').orderBy('timestamp', 'asc').limitToLast(150).onSnapshot(
-          (snapshot) => {
-            generalChatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            if (!document.getElementById('general-chat-modal').classList.contains('hidden')) {
-              renderGeneralChatMessages();
-            }
-          }
-        );
-
+// ... existing code ... -->
         // 6. Modules Outlines & Docs Listener
         firestore.collection('adext_modules').onSnapshot(
           (snapshot) => {
             snapshot.docs.forEach(doc => {
               const data = doc.data();
               if (doc.id === 'acc_aeb' || doc.id === 'lda_lta') {
+                // Skip remote overwrite if local editor has unsaved/in-flight paste or typing
+                if (activeModule === doc.id && (isEditorDirty || isSavingToCloud || (Date.now() - lastLocalEditTime < 4500))) {
+                  return;
+                }
                 trees[doc.id] = Array.isArray(data.tree) ? data.tree : [];
               }
             });
             setCloudStatus('synced', 'Cloud Live');
 
             if (activeView === 'workspace' && activeWorkspaceTab === 'docs') {
-              renderOutlineTree();
-              syncIncomingDocChanges();
+              if (!isEditorDirty && !isSavingToCloud && (Date.now() - lastLocalEditTime >= 4500)) {
+                renderOutlineTree();
+                syncIncomingDocChanges();
+              }
             }
           }
         );
 
         // 7. Experimental Media Gallery Listener
-        firestore.collection('adext_media').onSnapshot(
-          (snapshot) => {
-            mediaList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setCloudStatus('synced', 'Cloud Live');
-
-            if (activeView === 'workspace' && activeWorkspaceTab === 'media') {
-              renderMediaGallery();
-            }
-          }
-        );
-      } catch (error) {
-        console.error('Cloud init failed:', error);
-        setCloudStatus('error', 'Offline');
-        showToast('Không thể kết nối tới Firebase Firestore.', true);
-      }
-    }
-
+// ... existing code ... -->
     async function persistModuleTree(moduleKey) {
+      if (!moduleKey) return;
+      isSavingToCloud = true;
       try {
-        setCloudStatus('syncing', 'Saving...');
+        setCloudStatus('syncing', 'Đang lưu...');
         updateSaveIndicator('saving');
-        await firestore.collection('adext_modules').doc(moduleKey).set({
-          tree: trees[moduleKey],
-          updatedAt: new Date().toISOString()
-        });
-        setCloudStatus('synced', 'Cloud Live');
+
+        // Separate heavy document contents into chunked sub-collection if tree exceeds 750KB
+        const rawPayload = JSON.stringify(trees[moduleKey] || []);
+        const payloadBytes = new Blob([rawPayload]).size;
+
+        if (payloadBytes > 750000) {
+          const strippedTree = stripHeavyContentForChunks(trees[moduleKey], moduleKey);
+          await firestore.collection('adext_modules').doc(moduleKey).set({
+            tree: strippedTree,
+            chunked: true,
+            updatedAt: new Date().toISOString()
+          });
+        } else {
+          await firestore.collection('adext_modules').doc(moduleKey).set({
+            tree: trees[moduleKey],
+            chunked: false,
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        isEditorDirty = false;
+        setCloudStatus('synced', 'Đã lưu an toàn');
         updateSaveIndicator('saved');
       } catch (err) {
         console.error('Save tree error:', err);
-        setCloudStatus('error', 'Save Failed');
-        showToast('Lỗi đồng bộ dữ liệu lên Cloud.', true);
+        setCloudStatus('error', 'Lỗi lưu Cloud');
+        updateSaveIndicator('error');
+        showToast('Lỗi đồng bộ dữ liệu lên Cloud. Vui lòng nhấn Lưu Cloud để thử lại.', true);
+      } finally {
+        isSavingToCloud = false;
+      }
+    }
+
+    function stripHeavyContentForChunks(nodes, moduleKey) {
+      return (nodes || []).map(n => {
+        const copy = { ...n };
+        if (copy.type === 'doc' && copy.content && copy.content.length > 120000) {
+          const fullContent = copy.content;
+          const chunkSize = 250000;
+          const totalChunks = Math.ceil(fullContent.length / chunkSize);
+          for (let i = 0; i < totalChunks; i++) {
+            const slice = fullContent.slice(i * chunkSize, (i + 1) * chunkSize);
+            firestore
+              .collection('adext_modules')
+              .doc(moduleKey)
+              .collection('doc_chunks')
+              .doc(`${copy.id}_chunk_${i}`)
+              .set({ docId: copy.id, index: i, totalChunks, data: slice });
+          }
+          copy.isChunkedDoc = true;
+          copy.totalChunks = totalChunks;
+          copy.content = '';
+        }
+        if (copy.children) {
+          copy.children = stripHeavyContentForChunks(copy.children, moduleKey);
+        }
+        return copy;
+      });
+    }
+
+    async function hydrateChunkedDocIfNeeded(docNode) {
+      if (!docNode || !docNode.isChunkedDoc || docNode.content) return;
+      try {
+        updateSaveIndicator('saving');
+        const snap = await firestore
+          .collection('adext_modules')
+          .doc(activeModule)
+          .collection('doc_chunks')
+          .where('docId', '==', docNode.id)
+          .get();
+        const parts = snap.docs
+          .map(d => d.data())
+          .sort((a, b) => a.index - b.index)
+          .map(p => p.data);
+        docNode.content = parts.join('');
+        docNode.isChunkedDoc = false;
+        renderDocEditor();
+        updateSaveIndicator('saved');
+      } catch (err) {
+        console.error('Hydrate chunk error:', err);
       }
     }
 
@@ -1456,1184 +1294,42 @@
       if (!dot || !text) return;
       if (state === 'saving') {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
-        text.textContent = 'Đang đồng bộ...';
+        text.textContent = 'Đang lưu lên Cloud...';
+        text.classList.remove('hidden');
+      } else if (state === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+        text.textContent = 'Lỗi lưu Cloud';
+        text.classList.remove('hidden');
       } else {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-        text.textContent = 'Đã đồng bộ Cloud';
+        text.textContent = 'Đã lưu an toàn';
       }
     }
 
     // =========================================================================
     // 5. NAVIGATION MENU BAR & PERMISSION UI SYNC
-    // =========================================================================
-    function canUserJoinMeet(user) {
-      if (!user) return false;
-      if (user.isAdmin) return true;
-      if (user.permissions?.meet === true) return true;
-      if (meetConfig.allowAccGroup && user.permissions?.acc_aeb === true) return true;
-      if (meetConfig.allowLdaGroup && user.permissions?.lda_lta === true) return true;
-      return false;
-    }
-
-    function getMeetPolicySummary() {
-      if (meetConfig.allowAccGroup && meetConfig.allowLdaGroup) return 'Mở cho Nhóm ACC & AEB + LDA & LTA';
-      if (meetConfig.allowAccGroup) return 'Mở cho Nhóm 1. ACC & AEB';
-      if (meetConfig.allowLdaGroup) return 'Mở cho Nhóm 2. LDA & LTA';
-      return 'Chỉ tài khoản được cấp quyền riêng';
-    }
-
-    function updateNavigationPermissionsUI() {
-      if (!currentUser) return;
-      const canAcc = currentUser.isAdmin || Boolean(currentUser.permissions?.acc_aeb);
-      const canLda = currentUser.isAdmin || Boolean(currentUser.permissions?.lda_lta);
-      const canMeet = canUserJoinMeet(currentUser);
-
-      // Desktop Menu Bar Buttons
-      const btnHome = document.getElementById('nav-btn-dashboard');
-      const btnAcc = document.getElementById('nav-btn-acc');
-      const btnLda = document.getElementById('nav-btn-lda');
-      const btnMeet = document.getElementById('nav-btn-meet');
-      const btnAdmin = document.getElementById('nav-btn-admin');
-
-      btnHome.className = activeView === 'dashboard'
-        ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1d1d1f] transition flex items-center gap-1.5'
-        : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
-
-      applyNavBtnAccess(btnAcc, 'nav-lock-acc', canAcc, activeView === 'workspace' && activeModule === 'acc_aeb', 'bg-[#0071e3] text-white');
-      applyNavBtnAccess(btnLda, 'nav-lock-lda', canLda, activeView === 'workspace' && activeModule === 'lda_lta', 'bg-[#0d9488] text-white');
-      applyNavBtnAccess(btnMeet, 'nav-lock-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
-
-      if (currentUser.isAdmin) {
-        btnAdmin.classList.remove('hidden');
-        btnAdmin.className = activeView === 'admin'
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-400 text-black transition flex items-center gap-1.5'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-amber-300 hover:bg-amber-400/15 transition flex items-center gap-1.5';
-      } else {
-        btnAdmin.classList.add('hidden');
+// ... existing code ... -->
+    async function selectDoc(docId) {
+      if (isEditorDirty) {
+        await flushPendingDocSync();
       }
-
-      updateMobileDrawerNavState();
-    }
-
-    function applyNavBtnAccess(btn, lockId, isAllowed, isActive, activeClasses) {
-      const lockIcon = document.getElementById(lockId);
-      if (!isAllowed) {
-        btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-500 opacity-45 cursor-not-allowed flex items-center gap-1.5';
-        btn.title = 'Chưa được Admin Anduong123 cấp quyền';
-        if (lockIcon) lockIcon.classList.remove('hidden');
-      } else {
-        btn.title = '';
-        if (lockIcon) lockIcon.classList.add('hidden');
-        btn.className = isActive
-          ? `px-3.5 py-1.5 rounded-full text-xs font-semibold ${activeClasses} transition flex items-center gap-1.5`
-          : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
-      }
-    }
-
-    function updateMobileDrawerNavState() {
-      if (!currentUser) return;
-      const canAcc = currentUser.isAdmin || Boolean(currentUser.permissions?.acc_aeb);
-      const canLda = currentUser.isAdmin || Boolean(currentUser.permissions?.lda_lta);
-      const canMeet = canUserJoinMeet(currentUser);
-
-      const mHome = document.getElementById('mnav-btn-dashboard');
-      mHome.className = activeView === 'dashboard'
-        ? 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-semibold bg-white text-[#1d1d1f] flex items-center justify-between transition'
-        : 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 flex items-center justify-between transition';
-
-      applyMobileNavState('mnav-btn-acc', 'mnav-status-acc', canAcc, activeView === 'workspace' && activeModule === 'acc_aeb', 'bg-[#0071e3] text-white');
-      applyMobileNavState('mnav-btn-lda', 'mnav-status-lda', canLda, activeView === 'workspace' && activeModule === 'lda_lta', 'bg-[#0d9488] text-white');
-      applyMobileNavState('mnav-btn-meet', 'mnav-status-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
-
-      const mAdmin = document.getElementById('mnav-btn-admin');
-      if (currentUser.isAdmin) {
-        mAdmin.classList.remove('hidden');
-      } else {
-        mAdmin.classList.add('hidden');
-      }
-    }
-
-    function applyMobileNavState(btnId, statusId, allowed, isActive, activeClass) {
-      const btn = document.getElementById(btnId);
-      const status = document.getElementById(statusId);
-      if (!allowed) {
-        btn.className = 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-500 opacity-45 cursor-not-allowed flex items-center justify-between';
-        status.textContent = '🔒 Khóa';
-      } else {
-        status.textContent = isActive ? 'Đang mở' : '→';
-        btn.className = isActive
-          ? `w-full px-4 py-3.5 rounded-2xl text-left text-sm font-semibold ${activeClass} flex items-center justify-between transition`
-          : 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 flex items-center justify-between transition';
-      }
-    }
-
-    // =========================================================================
-    // 6. TOAST & CUSTOM MODAL
-    // =========================================================================
-    function showToast(message, isError = false) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-2xl shadow-xl border text-xs font-medium transition-all duration-300 max-w-sm ${
-        isError ? 'bg-red-950 text-white border-red-800' : 'bg-[#1d1d1f] text-white border-neutral-700'
-      }`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
-    }
-
-    let modalCallback = null;
-
-    function openCustomModal({ title, desc, defaultValue = '', showInput = true, confirmText = 'Xác nhận', onConfirm }) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-desc').textContent = desc || '';
-      const inputEl = document.getElementById('modal-input');
-      if (showInput) {
-        inputEl.classList.remove('hidden');
-        inputEl.value = defaultValue;
-      } else {
-        inputEl.classList.add('hidden');
-      }
-      const confirmBtn = document.getElementById('modal-confirm-btn');
-      confirmBtn.textContent = confirmText;
-      modalCallback = () => {
-        const val = inputEl.value.trim();
-        if (showInput && !val) return;
-        onConfirm(val);
-        closeCustomModal();
-      };
-      confirmBtn.onclick = modalCallback;
-      inputEl.onkeydown = (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          modalCallback();
-        }
-      };
-      document.getElementById('custom-modal-backdrop').classList.remove('hidden');
-      if (showInput) setTimeout(() => inputEl.focus(), 50);
-    }
-
-    function closeCustomModal() {
-      document.getElementById('custom-modal-backdrop').classList.add('hidden');
-      modalCallback = null;
-    }
-
-    // =========================================================================
-    // 7. AUTHENTICATION & VIEW ROUTER
-    // =========================================================================
-    function switchAuthTab(mode) {
-      const loginForm = document.getElementById('form-login');
-      const regForm = document.getElementById('form-register');
-      const loginBtn = document.getElementById('tab-login-btn');
-      const regBtn = document.getElementById('tab-register-btn');
-      const errBox = document.getElementById('auth-error-box');
-      errBox.classList.add('hidden');
-
-      if (mode === 'login') {
-        loginForm.classList.remove('hidden');
-        regForm.classList.add('hidden');
-        loginBtn.className = 'py-2.5 text-sm font-medium rounded-lg bg-white text-[#1d1d1f] shadow-xs transition';
-        regBtn.className = 'py-2.5 text-sm font-medium rounded-lg text-[#6e6e73] hover:text-[#1d1d1f] transition';
-      } else {
-        loginForm.classList.add('hidden');
-        regForm.classList.remove('hidden');
-        regBtn.className = 'py-2.5 text-sm font-medium rounded-lg bg-white text-[#1d1d1f] shadow-xs transition';
-        loginBtn.className = 'py-2.5 text-sm font-medium rounded-lg text-[#6e6e73] hover:text-[#1d1d1f] transition';
-      }
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errBox = document.getElementById('auth-error-box');
-      const btn = document.getElementById('btn-login-submit');
-
-      btn.disabled = true;
-      btn.textContent = 'Đang xác thực...';
-
-      try {
-        const snap = await firestore.collection('adext_users').where('username', '==', username).get();
-        let found = null;
-        snap.forEach(doc => {
-          const data = doc.data();
-          if (data.password === password) {
-            found = { id: doc.id, ...data };
-          }
-        });
-
-        if (!found && username === ROOT_ADMIN.username && password === ROOT_ADMIN.password) {
-          await firestore.collection('adext_users').doc(ROOT_ADMIN.id).set(ROOT_ADMIN);
-          found = ROOT_ADMIN;
-        }
-
-        if (!found) {
-          errBox.textContent = 'Tên đăng nhập hoặc mật khẩu không chính xác.';
-          errBox.classList.remove('hidden');
-          btn.disabled = false;
-          btn.textContent = 'Đăng nhập';
-          return;
-        }
-
-        errBox.classList.add('hidden');
-        currentUser = found;
-        localStorage.setItem(SESSION_KEY, found.id);
-        document.getElementById('login-username').value = '';
-        document.getElementById('login-password').value = '';
-        showView('dashboard');
-      } catch (err) {
-        console.error(err);
-        errBox.textContent = 'Lỗi kết nối Cloud khi đăng nhập.';
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Đăng nhập';
-      }
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      const fullName = document.getElementById('reg-fullname').value.trim();
-      const username = document.getElementById('reg-username').value.trim();
-      const password = document.getElementById('reg-password').value;
-      const errBox = document.getElementById('auth-error-box');
-      const btn = document.getElementById('btn-register-submit');
-
-      if (!fullName || !username || !password) {
-        errBox.textContent = 'Vui lòng điền đầy đủ thông tin.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Đang tạo tài khoản...';
-
-      try {
-        const existingSnap = await firestore.collection('adext_users').get();
-        const duplicate = existingSnap.docs.some(
-          d => (d.data().username || '').toLowerCase() === username.toLowerCase()
-        );
-
-        if (duplicate) {
-          errBox.textContent = 'Tên đăng nhập này đã tồn tại.';
-          errBox.classList.remove('hidden');
-          btn.disabled = false;
-          btn.textContent = 'Tạo tài khoản';
-          return;
-        }
-
-        const newId = 'user-' + Date.now();
-        const newUser = {
-          id: newId,
-          username,
-          password,
-          fullName,
-          isAdmin: false,
-          permissions: {
-            acc_aeb: false,
-            lda_lta: false,
-            meet: false
-          },
-          createdAt: new Date().toLocaleDateString('vi-VN')
-        };
-
-        await firestore.collection('adext_users').doc(newId).set(newUser);
-        currentUser = newUser;
-        localStorage.setItem(SESSION_KEY, newId);
-
-        document.getElementById('reg-fullname').value = '';
-        document.getElementById('reg-username').value = '';
-        document.getElementById('reg-password').value = '';
-        errBox.classList.add('hidden');
-        showToast('Đăng ký thành công. Vui lòng chờ Admin Anduong123 cấp quyền.');
-        showView('dashboard');
-      } catch (err) {
-        console.error(err);
-        errBox.textContent = 'Lỗi kết nối Cloud khi đăng ký tài khoản.';
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Tạo tài khoản';
-      }
-    }
-
-    function logout() {
-      if (activeView === 'meet') {
-        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
-      }
-      currentUser = null;
-      activeModule = null;
-      selectedDocId = null;
-      localStorage.removeItem(SESSION_KEY);
-      showView('auth');
-    }
-
-    function navigateHome() {
-      if (!currentUser) return;
-      if (activeView === 'meet') {
-        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
-      }
-      activeModule = null;
-      selectedDocId = null;
-      showView('dashboard');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showView(viewName) {
-      activeView = viewName;
-      const header = document.getElementById('global-header');
-      const floatChatBtn = document.getElementById('floating-general-chat-btn');
-      header.classList.remove('header-hidden');
-
-      document.getElementById('view-auth').classList.add('hidden');
-      document.getElementById('view-dashboard').classList.add('hidden');
-      document.getElementById('view-admin').classList.add('hidden');
-      document.getElementById('view-workspace').classList.add('hidden');
-      document.getElementById('view-meet').classList.add('hidden');
-
-      if (viewName === 'auth') {
-        header.classList.add('hidden');
-        floatChatBtn.classList.add('hidden');
-        document.getElementById('view-auth').classList.remove('hidden');
-        return;
-      }
-
-      currentUser = users.find(u => u.id === currentUser.id) || currentUser;
-
-      header.classList.remove('hidden');
-      floatChatBtn.classList.remove('hidden');
-
-      document.getElementById('header-user-avatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
-      document.getElementById('header-user-name').textContent = currentUser.fullName;
-
-      if (currentUser.isAdmin) {
-        document.getElementById('header-admin-badge').classList.remove('hidden');
-      } else {
-        document.getElementById('header-admin-badge').classList.add('hidden');
-      }
-
-      updateNavigationPermissionsUI();
-
-      if (viewName === 'dashboard') {
-        renderDashboard();
-        document.getElementById('view-dashboard').classList.remove('hidden');
-      } else if (viewName === 'admin') {
-        renderAdminTable();
-        document.getElementById('view-admin').classList.remove('hidden');
-      } else if (viewName === 'meet') {
-        document.getElementById('view-meet').classList.remove('hidden');
-      } else if (viewName === 'workspace') {
-        const isAcc = activeModule === 'acc_aeb';
-        const label = isAcc ? '1. ACC & AEB' : '2. LDA & LTA';
-        document.getElementById('workspace-module-title').textContent = label;
-        document.getElementById('workspace-module-badge').className = `w-2.5 h-2.5 rounded-full ${isAcc ? 'bg-[#0071e3]' : 'bg-[#0d9488]'}`;
-        renderWorkspace();
-        document.getElementById('view-workspace').classList.remove('hidden');
-      }
-    }
-
-    // =========================================================================
-    // 8. DASHBOARD & ADMIN PERMISSION PANEL (MOBILE CARDS + DESKTOP TABLE)
-    // =========================================================================
-    function renderDashboard() {
-      document.getElementById('dashboard-greeting').textContent = `Xin chào, ${currentUser.fullName}`;
-      const adminCard = document.getElementById('card-admin-panel');
-
-      if (currentUser.isAdmin) {
-        adminCard.classList.remove('hidden');
-        const memberCount = users.filter(u => !u.isAdmin).length;
-        document.getElementById('admin-user-count-label').textContent = `${memberCount} thành viên`;
-      } else {
-        adminCard.classList.add('hidden');
-      }
-
-      updateModuleCardUI('acc_aeb', 'card-acc-aeb', 'badge-acc-aeb', 'footer-acc-aeb');
-      updateModuleCardUI('lda_lta', 'card-lda-lta', 'badge-lda-lta', 'footer-lda-lta');
-      updateMeetCardUI();
-    }
-
-    function updateModuleCardUI(moduleKey, cardId, badgeId, footerId) {
-      const hasAccess = currentUser.isAdmin || Boolean(currentUser.permissions?.[moduleKey]);
-      const card = document.getElementById(cardId);
-      const badge = document.getElementById(badgeId);
-      const footer = document.getElementById(footerId);
-      const isAcc = moduleKey === 'acc_aeb';
-
-      if (hasAccess) {
-        card.className = `apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-pointer ${
-          isAcc ? 'hover:border-[#0071e3]' : 'hover:border-[#0d9488]'
-        }`;
-        badge.className = `text-xs font-semibold px-3 py-1 rounded-full ${
-          isAcc ? 'bg-blue-50 text-[#0071e3]' : 'bg-teal-50 text-[#0d9488]'
-        }`;
-        badge.textContent = 'Đã cấp quyền';
-        footer.innerHTML = `<span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">Truy cập không gian làm việc</span><span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">→</span>`;
-      } else {
-        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-not-allowed';
-        badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
-        badge.textContent = 'Chưa được cấp quyền';
-        footer.innerHTML = `<span class="text-[#86868b]">Liên hệ Admin Anduong123 để mở quyền</span>`;
-      }
-    }
-
-    function updateMeetCardUI() {
-      const allowed = canUserJoinMeet(currentUser);
-      const card = document.getElementById('card-meet');
-      const badge = document.getElementById('badge-meet');
-      const footer = document.getElementById('footer-meet');
-
-      if (allowed) {
-        card.className = 'apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-pointer hover:border-[#10b981]';
-        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-[#10b981]';
-        badge.textContent = 'Được phép họp';
-        footer.innerHTML = `<span class="text-[#10b981]">Tham gia phòng họp ngay</span><span class="text-[#10b981]">→</span>`;
-      } else {
-        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-not-allowed';
-        badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
-        badge.textContent = 'Chưa được cấp quyền';
-        footer.innerHTML = `<span class="text-[#86868b]">Chờ Admin Anduong123 cho phép</span>`;
-      }
-    }
-
-    function openModule(moduleKey) {
-      const hasAccess = currentUser.isAdmin || Boolean(currentUser.permissions?.[moduleKey]);
-      if (!hasAccess) {
-        showToast('Bạn chưa được Admin Anduong123 cấp quyền truy cập mục này.', true);
-        return;
-      }
-      if (activeView === 'meet') {
-        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
-      }
-      activeModule = moduleKey;
-      activeWorkspaceTab = 'docs';
-      selectedDocId = findFirstDocId(trees[moduleKey]);
-      showView('workspace');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openAdminPanel() {
-      if (!currentUser.isAdmin) return;
-      if (activeView === 'meet') {
-        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
-      }
-      showView('admin');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderAdminMeetControls() {
-      const accBtn = document.getElementById('btn-meet-group-acc');
-      const ldaBtn = document.getElementById('btn-meet-group-lda');
-
-      accBtn.className = meetConfig.allowAccGroup
-        ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#0071e3] text-white border border-[#0071e3] transition'
-        : 'px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0071e3] transition';
-      accBtn.textContent = meetConfig.allowAccGroup ? '✓ Nhóm 1. ACC & AEB' : 'Nhóm 1. ACC & AEB';
-
-      ldaBtn.className = meetConfig.allowLdaGroup
-        ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#0d9488] text-white border border-[#0d9488] transition'
-        : 'px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0d9488] transition';
-      ldaBtn.textContent = meetConfig.allowLdaGroup ? '✓ Nhóm 2. LDA & LTA' : 'Nhóm 2. LDA & LTA';
-    }
-
-    async function toggleMeetGroupPolicy(field) {
-      const nextVal = !meetConfig[field];
-      try {
-        await firestore.collection('adext_settings').doc('meet_config').set(
-          { [field]: nextVal },
-          { merge: true }
-        );
-        showToast('Đã cập nhật quyền nhóm vào phòng họp ADEXT Meet.');
-      } catch (err) {
-        console.error(err);
-        showToast('Lỗi cập nhật cấu hình phòng họp.', true);
-      }
-    }
-
-    async function setMeetBothGroups(enableBoth) {
-      try {
-        await firestore.collection('adext_settings').doc('meet_config').set(
-          {
-            allowAccGroup: enableBoth,
-            allowLdaGroup: enableBoth
-          },
-          { merge: true }
-        );
-        showToast(enableBoth ? 'Đã mở phòng họp cho cả 2 nhóm ACC & AEB và LDA & LTA.' : 'Đã tắt quyền họp theo nhóm.');
-      } catch (err) {
-        console.error(err);
-        showToast('Lỗi cập nhật cấu hình phòng họp.', true);
-      }
-    }
-
-    function renderAdminTable() {
-      renderAdminMeetControls();
-      const tbody = document.getElementById('admin-users-tbody');
-      const mobileCards = document.getElementById('admin-users-mobile-cards');
-      const emptyBox = document.getElementById('admin-empty-users');
-      const nonAdminUsers = users.filter(u => !u.isAdmin);
-
-      tbody.innerHTML = '';
-      mobileCards.innerHTML = '';
-
-      if (nonAdminUsers.length === 0) {
-        emptyBox.classList.remove('hidden');
-        return;
-      }
-      emptyBox.classList.add('hidden');
-
-      nonAdminUsers.forEach(u => {
-        const directMeet = Boolean(u.permissions?.meet);
-        const groupMeet =
-          (meetConfig.allowAccGroup && u.permissions?.acc_aeb) ||
-          (meetConfig.allowLdaGroup && u.permissions?.lda_lta);
-        const effectiveMeet = directMeet || groupMeet;
-
-        // 1. Desktop Row
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-[#f5f5f7]/60 transition';
-        tr.innerHTML = `
-          <td class="py-4 px-5 font-medium text-[#1d1d1f]">${escapeHtml(u.fullName)}</td>
-          <td class="py-4 px-5 text-[#6e6e73]">@${escapeHtml(u.username)}</td>
-          <td class="py-4 px-5 text-center">
-            <button onclick="togglePermission('${u.id}', 'acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-              u.permissions?.acc_aeb
-                ? 'bg-[#0071e3] text-white border-[#0071e3]'
-                : 'bg-white text-[#6e6e73] border-neutral-300 hover:border-[#0071e3]'
-            }">
-              ${u.permissions?.acc_aeb ? '✓ Cho phép' : 'Đã khóa'}
-            </button>
-          </td>
-          <td class="py-4 px-5 text-center">
-            <button onclick="togglePermission('${u.id}', 'lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-              u.permissions?.lda_lta
-                ? 'bg-[#0d9488] text-white border-[#0d9488]'
-                : 'bg-white text-[#6e6e73] border-neutral-300 hover:border-[#0d9488]'
-            }">
-              ${u.permissions?.lda_lta ? '✓ Cho phép' : 'Đã khóa'}
-            </button>
-          </td>
-          <td class="py-4 px-5 text-center">
-            <button onclick="togglePermission('${u.id}', 'meet')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-              effectiveMeet
-                ? 'bg-[#10b981] text-white border-[#10b981]'
-                : 'bg-white text-[#6e6e73] border-neutral-300 hover:border-[#10b981]'
-            }">
-              ${directMeet ? '✓ Cấp riêng' : groupMeet ? '✓ Theo nhóm' : 'Đã khóa'}
-            </button>
-          </td>
-          <td class="py-4 px-5 text-right">
-            <button onclick="deleteUserAccount('${u.id}', '${escapeHtml(u.username)}')" class="text-xs text-red-600 hover:underline">
-              Xóa
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-
-        // 2. Mobile Vertical Card (< 768px)
-        const mCard = document.createElement('div');
-        mCard.className = 'bg-white border border-neutral-200/90 rounded-3xl p-4 apple-card flex flex-col gap-3.5';
-        mCard.innerHTML = `
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-neutral-100">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-full bg-[#1d1d1f] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                ${escapeHtml(u.fullName.charAt(0).toUpperCase())}
-              </span>
-              <div class="min-w-0">
-                <p class="text-sm font-semibold text-[#1d1d1f] truncate">${escapeHtml(u.fullName)}</p>
-                <p class="text-xs text-[#6e6e73] truncate">@${escapeHtml(u.username)}</p>
-              </div>
-            </div>
-            <button onclick="deleteUserAccount('${u.id}', '${escapeHtml(u.username)}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-medium shrink-0">
-              Xóa
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 gap-2">
-            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2.5 rounded-2xl">
-              <span class="text-xs font-medium text-[#1d1d1f]">1. ACC & AEB</span>
-              <button onclick="togglePermission('${u.id}', 'acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-                u.permissions?.acc_aeb
-                  ? 'bg-[#0071e3] text-white border-[#0071e3]'
-                  : 'bg-white text-[#6e6e73] border-neutral-300'
-              }">
-                ${u.permissions?.acc_aeb ? '✓ Cho phép' : 'Đã khóa'}
-              </button>
-            </div>
-
-            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2.5 rounded-2xl">
-              <span class="text-xs font-medium text-[#1d1d1f]">2. LDA & LTA</span>
-              <button onclick="togglePermission('${u.id}', 'lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-                u.permissions?.lda_lta
-                  ? 'bg-[#0d9488] text-white border-[#0d9488]'
-                  : 'bg-white text-[#6e6e73] border-neutral-300'
-              }">
-                ${u.permissions?.lda_lta ? '✓ Cho phép' : 'Đã khóa'}
-              </button>
-            </div>
-
-            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2.5 rounded-2xl">
-              <span class="text-xs font-medium text-[#1d1d1f]">3. ADEXT Meet</span>
-              <button onclick="togglePermission('${u.id}', 'meet')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-                effectiveMeet
-                  ? 'bg-[#10b981] text-white border-[#10b981]'
-                  : 'bg-white text-[#6e6e73] border-neutral-300'
-              }">
-                ${directMeet ? '✓ Cấp riêng' : groupMeet ? '✓ Theo nhóm' : 'Đã khóa'}
-              </button>
-            </div>
-          </div>
-        `;
-        mobileCards.appendChild(mCard);
-      });
-    }
-
-    async function togglePermission(userId, permKey) {
-      const target = users.find(u => u.id === userId);
-      if (!target) return;
-      const nextVal = !target.permissions?.[permKey];
-      try {
-        await firestore.collection('adext_users').doc(userId).update({
-          [`permissions.${permKey}`]: nextVal
-        });
-        const labelMap = {
-          acc_aeb: '1. ACC & AEB',
-          lda_lta: '2. LDA & LTA',
-          meet: '3. ADEXT Meet'
-        };
-        showToast(`Đã cập nhật quyền ${labelMap[permKey]} cho ${target.fullName}`);
-      } catch (err) {
-        console.error(err);
-        showToast('Lỗi khi cập nhật quyền trên Cloud.', true);
-      }
-    }
-
-    function deleteUserAccount(userId, username) {
-      openCustomModal({
-        title: 'Xóa tài khoản thành viên',
-        desc: `Xác nhận xóa tài khoản @${username} khỏi hệ thống Cloud?`,
-        showInput: false,
-        confirmText: 'Xóa tài khoản',
-        onConfirm: async () => {
-          try {
-            await firestore.collection('adext_users').doc(userId).delete();
-            showToast('Đã xóa tài khoản.');
-          } catch (err) {
-            console.error(err);
-            showToast('Lỗi khi xóa tài khoản.', true);
-          }
-        }
-      });
-    }
-
-    // =========================================================================
-    // 9. ADEXT MEET (JITSI WEBRTC + REAL-TIME CHAT)
-    // =========================================================================
-    function openMeetRoom() {
-      if (!canUserJoinMeet(currentUser)) {
-        showToast('Bạn chưa được Admin Anduong123 cấp quyền tham gia phòng họp.', true);
-        return;
-      }
-
-      const displayName = encodeURIComponent(currentUser.fullName + (currentUser.isAdmin ? ' (Admin)' : ''));
-      const jitsiUrl = `https://meet.jit.si/ADEXT-ADAS-Global-Room#userInfo.displayName="${displayName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
-
-      document.getElementById('jitsi-meet-iframe').src = jitsiUrl;
-      updateMeetScopeBadge();
-
-      const clearBtn = document.getElementById('btn-clear-meet-chat');
-      if (currentUser.isAdmin) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
-
-      showView('meet');
-      renderMeetChatMessages();
-    }
-
-    function leaveMeetRoom() {
-      document.getElementById('jitsi-meet-iframe').src = 'about:blank';
-      showView('dashboard');
-    }
-
-    function updateMeetScopeBadge() {
-      document.getElementById('meet-access-scope-badge').textContent = getMeetPolicySummary();
-    }
-
-    function toggleMeetChatDrawer() {
-      const sidebar = document.getElementById('meet-chat-sidebar');
-      sidebar.classList.toggle('hidden');
-    }
-
-    function renderMeetChatMessages() {
-      const box = document.getElementById('meet-chat-messages');
-      if (!box) return;
-
-      if (meetMessages.length === 0) {
-        box.innerHTML = `<p class="text-xs text-neutral-500 text-center py-8">Chưa có tin nhắn nào trong phòng họp.</p>`;
-        return;
-      }
-
-      box.innerHTML = meetMessages
-        .map(m => {
-          const isMe = m.senderId === currentUser?.id;
-          return `
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-              <span class="text-[10px] text-neutral-400 mb-0.5 px-1">
-                ${escapeHtml(m.senderName)} ${m.isAdmin ? '• Admin' : ''} • ${escapeHtml(m.time || '')}
-              </span>
-              <div class="px-3.5 py-2 rounded-2xl text-xs max-w-[85%] break-words ${
-                isMe ? 'bg-[#10b981] text-white' : 'bg-white/10 text-neutral-100'
-              }">
-                ${escapeHtml(m.text)}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendMeetChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('meet-chat-input');
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-
-      input.value = '';
-      try {
-        const msgId = 'msg-' + Date.now();
-        await firestore.collection('adext_meet_chat').doc(msgId).set({
-          senderId: currentUser.id,
-          senderName: currentUser.fullName,
-          isAdmin: Boolean(currentUser.isAdmin),
-          text,
-          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-          timestamp: Date.now()
-        });
-      } catch (err) {
-        console.error(err);
-        showToast('Không gửi được tin nhắn.', true);
-      }
-    }
-
-    async function clearMeetChatIfAdmin() {
-      if (!currentUser?.isAdmin) return;
-      try {
-        const snap = await firestore.collection('adext_meet_chat').get();
-        const batch = firestore.batch();
-        snap.docs.forEach(d => batch.delete(d.ref));
-        await batch.commit();
-        showToast('Đã xóa lịch sử trò chuyện cuộc họp.');
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    // =========================================================================
-    // 10. MODULE INTERNAL CHAT & GLOBAL GENERAL CHAT
-    // =========================================================================
-    function renderModuleChatMessages() {
-      const box = document.getElementById('module-chat-messages');
-      if (!box || !activeModule) return;
-
-      const isAcc = activeModule === 'acc_aeb';
-      document.getElementById('module-chat-channel-tag').textContent = isAcc ? 'Kênh nội bộ 1. ACC & AEB' : 'Kênh nội bộ 2. LDA & LTA';
-      document.getElementById('module-chat-channel-tag').className = `text-[10px] font-semibold uppercase tracking-widest block ${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}`;
-      document.getElementById('module-chat-channel-title').textContent = isAcc ? 'Thảo luận nhóm ACC & AEB' : 'Thảo luận nhóm LDA & LTA';
-
-      const msgs = moduleChatMessages[activeModule] || [];
-      if (msgs.length === 0) {
-        box.innerHTML = `<div class="py-12 text-center text-xs text-[#86868b]">Chưa có tin nhắn nào trong kênh nội bộ này. Hãy bắt đầu cuộc trò chuyện!</div>`;
-        return;
-      }
-
-      const myBubbleClass = isAcc ? 'bg-[#0071e3] text-white' : 'bg-[#0d9488] text-white';
-
-      box.innerHTML = msgs
-        .map(m => {
-          const isMe = m.senderId === currentUser?.id;
-          return `
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-              <span class="text-[11px] text-[#6e6e73] mb-1 px-1">
-                ${escapeHtml(m.senderName)} ${m.isAdmin ? '• Admin' : ''} • ${escapeHtml(m.time || '')}
-              </span>
-              <div class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm max-w-[84%] break-words shadow-2xs ${
-                isMe ? myBubbleClass : 'bg-white border border-neutral-200/80 text-[#1d1d1f]'
-              }">
-                ${escapeHtml(m.text)}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendModuleChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('module-chat-input');
-      const text = input.value.trim();
-      if (!text || !currentUser || !activeModule) return;
-
-      input.value = '';
-      try {
-        const msgId = 'modmsg-' + Date.now();
-        await firestore.collection('adext_module_chats').doc(msgId).set({
-          module: activeModule,
-          senderId: currentUser.id,
-          senderName: currentUser.fullName,
-          isAdmin: Boolean(currentUser.isAdmin),
-          text,
-          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-          timestamp: Date.now()
-        });
-      } catch (err) {
-        console.error(err);
-        showToast('Không gửi được tin nhắn.', true);
-      }
-    }
-
-    function toggleGeneralChatModal(open) {
-      const modal = document.getElementById('general-chat-modal');
-      if (open) {
-        modal.classList.remove('hidden');
-        renderGeneralChatMessages();
-      } else {
-        modal.classList.add('hidden');
-      }
-    }
-
-    function renderGeneralChatMessages() {
-      const box = document.getElementById('general-chat-messages');
-      if (!box) return;
-
-      if (generalChatMessages.length === 0) {
-        box.innerHTML = `<div class="py-12 text-center text-xs text-[#86868b]">Chưa có tin nhắn nào trong Kênh Chat Tổng.</div>`;
-        return;
-      }
-
-      box.innerHTML = generalChatMessages
-        .map(m => {
-          const isMe = m.senderId === currentUser?.id;
-          return `
-            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-              <span class="text-[11px] text-[#6e6e73] mb-1 px-1">
-                ${escapeHtml(m.senderName)} ${m.isAdmin ? '• Admin' : ''} • ${escapeHtml(m.time || '')}
-              </span>
-              <div class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm max-w-[84%] break-words shadow-2xs ${
-                isMe ? 'bg-[#1d1d1f] text-white' : 'bg-white border border-neutral-200/80 text-[#1d1d1f]'
-              }">
-                ${escapeHtml(m.text)}
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendGeneralChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('general-chat-input');
-      const text = input.value.trim();
-      if (!text || !currentUser) return;
-
-      input.value = '';
-      try {
-        const msgId = 'genmsg-' + Date.now();
-        await firestore.collection('adext_general_chat').doc(msgId).set({
-          senderId: currentUser.id,
-          senderName: currentUser.fullName,
-          isAdmin: Boolean(currentUser.isAdmin),
-          text,
-          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-          timestamp: Date.now()
-        });
-      } catch (err) {
-        console.error(err);
-        showToast('Không gửi được tin nhắn.', true);
-      }
-    }
-
-    // =========================================================================
-    // 11. WORKSPACE: OUTLINE FILE EXPLORER & WORD-LIKE DOCS
-    // =========================================================================
-    function switchWorkspaceTab(tab) {
-      activeWorkspaceTab = tab;
-      const docsBtn = document.getElementById('ws-tab-docs');
-      const mediaBtn = document.getElementById('ws-tab-media');
-      const chatBtn = document.getElementById('ws-tab-chat');
-
-      const docsPanel = document.getElementById('workspace-docs-panel');
-      const mediaPanel = document.getElementById('workspace-media-panel');
-      const chatPanel = document.getElementById('workspace-chat-panel');
-      const saveIndicator = document.getElementById('docs-save-indicator');
-
-      const activeClass = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition whitespace-nowrap';
-      const inactiveClass = 'px-3 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap';
-
-      docsBtn.className = tab === 'docs' ? activeClass : inactiveClass;
-      mediaBtn.className = tab === 'media' ? activeClass : inactiveClass;
-      chatBtn.className = tab === 'chat' ? activeClass + ' flex items-center gap-1.5' : inactiveClass + ' flex items-center gap-1.5';
-
-      docsPanel.classList.add('hidden');
-      mediaPanel.classList.add('hidden');
-      chatPanel.classList.add('hidden');
-
-      if (tab === 'docs') {
-        docsPanel.classList.remove('hidden');
-        saveIndicator.classList.remove('hidden');
-        renderWorkspaceDocs();
-      } else if (tab === 'media') {
-        mediaPanel.classList.remove('hidden');
-        saveIndicator.classList.add('hidden');
-        renderMediaGallery();
-      } else if (tab === 'chat') {
-        chatPanel.classList.remove('hidden');
-        saveIndicator.classList.add('hidden');
-        renderModuleChatMessages();
-      }
-    }
-
-    function renderWorkspace() {
-      switchWorkspaceTab(activeWorkspaceTab);
-    }
-
-    function findFirstDocId(nodes) {
-      for (const n of nodes) {
-        if (n.type === 'doc') return n.id;
-        if (n.children) {
-          const found = findFirstDocId(n.children);
-          if (found) return found;
-        }
-      }
-      return null;
-    }
-
-    function findNodeAndPath(nodes, targetId, path = []) {
-      for (const n of nodes) {
-        const nextPath = [...path, n];
-        if (n.id === targetId) return { node: n, path: nextPath };
-        if (n.children) {
-          const res = findNodeAndPath(n.children, targetId, nextPath);
-          if (res) return res;
-        }
-      }
-      return null;
-    }
-
-    function mutateTree(nodes, fn) {
-      return nodes
-        .map(n => {
-          const updated = fn(n);
-          if (!updated) return null;
-          if (updated.children) {
-            updated.children = mutateTree(updated.children, fn);
-          }
-          return updated;
-        })
-        .filter(Boolean);
-    }
-
-    function promptCreateNode(type, parentId) {
-      const isFolder = type === 'folder';
-      openCustomModal({
-        title: isFolder ? (parentId ? 'Tạo thư mục con' : 'Tạo thư mục gốc (Outline)') : 'Tạo trang tài liệu Docs',
-        desc: isFolder ? 'Nhập tên thư mục phân loại nội dung:' : 'Nhập tiêu đề trang tài liệu mới:',
-        confirmText: 'Tạo mới',
-        onConfirm: async (title) => {
-          const newNode = isFolder
-            ? { id: 'folder-' + Date.now(), type: 'folder', title, expanded: true, children: [] }
-            : {
-                id: 'doc-' + Date.now(),
-                type: 'doc',
-                title,
-                content: '',
-                author: currentUser.fullName,
-                updatedAt: new Date().toLocaleString('vi-VN')
-              };
-
-          if (!parentId) {
-            trees[activeModule].push(newNode);
-          } else {
-            trees[activeModule] = mutateTree(trees[activeModule], n => {
-              if (n.id === parentId) {
-                n.expanded = true;
-                n.children = n.children || [];
-                n.children.push(newNode);
-              }
-              return n;
-            });
-          }
-
-          if (!isFolder) {
-            selectedDocId = newNode.id;
-            closeMobileOutlineDrawer();
-          }
-          renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
-        }
-      });
-    }
-
-    function promptRenameNode(nodeId, currentTitle) {
-      openCustomModal({
-        title: 'Đổi tên mục',
-        desc: 'Nhập tên mới:',
-        defaultValue: currentTitle,
-        confirmText: 'Lưu tên',
-        onConfirm: async (newTitle) => {
-          trees[activeModule] = mutateTree(trees[activeModule], n => {
-            if (n.id === nodeId) n.title = newTitle;
-            return n;
-          });
-          renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
-        }
-      });
-    }
-
-    function promptDeleteNode(nodeId, title) {
-      openCustomModal({
-        title: 'Xóa mục này?',
-        desc: `Toàn bộ nội dung bên trong "${title}" sẽ bị xóa khỏi Cloud.`,
-        showInput: false,
-        confirmText: 'Xóa',
-        onConfirm: async () => {
-          trees[activeModule] = mutateTree(trees[activeModule], n => (n.id === nodeId ? null : n));
-          if (selectedDocId === nodeId || !findNodeAndPath(trees[activeModule], selectedDocId)) {
-            selectedDocId = findFirstDocId(trees[activeModule]);
-          }
-          renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
-        }
-      });
-    }
-
-    async function toggleFolder(folderId) {
-      trees[activeModule] = mutateTree(trees[activeModule], n => {
-        if (n.id === folderId) n.expanded = !n.expanded;
-        return n;
-      });
-      renderOutlineTree();
-      await persistModuleTree(activeModule);
-    }
-
-    function selectDoc(docId) {
       selectedDocId = docId;
       document.getElementById('doc-remote-update-badge').classList.add('hidden');
       closeMobileOutlineDrawer();
+      const found = findNodeAndPath(trees[activeModule], docId);
+      if (found && found.node && found.node.isChunkedDoc) {
+        await hydrateChunkedDocIfNeeded(found.node);
+      }
       renderWorkspaceDocs();
     }
 
     function renderWorkspaceDocs() {
-      renderOutlineTree();
-      renderDocEditor();
-    }
-
-    function renderOutlineTree() {
-      const container = document.getElementById('outline-tree-container');
-      const rootNodes = trees[activeModule] || [];
-
-      if (rootNodes.length === 0) {
-        container.innerHTML = `
-          <div class="py-10 px-4 text-center text-xs text-[#86868b]">
-            Chưa có mục Outline nào.<br/>Nhấn <strong>+ Thư mục</strong> để tạo cấu trúc.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = buildTreeHtml(rootNodes, 0);
-    }
-
-    function buildTreeHtml(nodes, depth) {
-      const isAcc = activeModule === 'acc_aeb';
-      const activeBg = isAcc ? 'bg-[#0071e3]' : 'bg-[#0d9488]';
-
-      return nodes
-        .map(node => {
-          const isFolder = node.type === 'folder';
-          const isSelected = node.id === selectedDocId;
-          const padLeft = depth * 14 + 10;
-
-          const rowClass = isSelected
-            ? `${activeBg} text-white font-medium shadow-2xs`
-            : 'text-[#1d1d1f] hover:bg-neutral-200/70';
-
-          const iconHtml = isFolder
-            ? `<span class="text-[10px] w-3 inline-block opacity-75">${node.expanded ? '▼' : '▶'}</span> <span>📁</span>`
-            : `<span class="w-3 inline-block"></span> <span>📄</span>`;
-
-          const folderBtns = isFolder
-            ? `
-              <button onclick="event.stopPropagation(); promptCreateNode('folder', '${node.id}')" title="Tạo thư mục con" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">+Mục</button>
-              <button onclick="event.stopPropagation(); promptCreateNode('doc', '${node.id}')" title="Tạo trang Docs" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">+Docs</button>
-            `
-            : '';
-
-          const childrenHtml =
-            isFolder && node.expanded && node.children && node.children.length > 0
-              ? `<div class="border-l border-neutral-200 ml-4">${buildTreeHtml(node.children, depth + 1)}</div>`
-              : '';
-
-          return `
-            <div>
-              <div onclick="${isFolder ? `toggleFolder('${node.id}')` : `selectDoc('${node.id}')`}"
-                   style="padding-left: ${padLeft}px"
-                   class="group flex items-center justify-between pr-2 py-2.5 my-0.5 rounded-xl cursor-pointer text-xs transition ${rowClass}">
-                <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                  ${iconHtml}
-                  <span class="truncate">${escapeHtml(node.title)}</span>
-                </div>
-                <div class="flex items-center gap-0.5 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity shrink-0">
-                  ${folderBtns}
-                  <button onclick="event.stopPropagation(); promptRenameNode('${node.id}', '${escapeHtml(node.title)}')" title="Đổi tên" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">✎</button>
-                  <button onclick="event.stopPropagation(); promptDeleteNode('${node.id}', '${escapeHtml(node.title)}')" title="Xóa" class="px-1.5 py-1 rounded hover:text-red-500 text-[11px]">✕</button>
-                </div>
-              </div>
-              ${childrenHtml}
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function renderDocEditor() {
-      const emptyState = document.getElementById('doc-empty-state');
-      const activeEditor = document.getElementById('doc-active-editor');
-      const found = selectedDocId ? findNodeAndPath(trees[activeModule], selectedDocId) : null;
-
-      if (!found || found.node.type !== 'doc') {
-        emptyState.classList.remove('hidden');
-        activeEditor.classList.add('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      activeEditor.classList.remove('hidden');
-
-      const pathNames = found.path.map(p => escapeHtml(p.title)).join(' / ');
-      document.getElementById('doc-breadcrumb-path').innerHTML = pathNames;
-      document.getElementById('doc-meta-info').textContent = `${found.node.author || ''} • ${found.node.updatedAt || ''}`;
-
-      const titleInput = document.getElementById('doc-title-input');
-      if (document.activeElement !== titleInput) {
-        titleInput.value = found.node.title;
-      }
-
-      const bodyDiv = document.getElementById('doc-editor-body');
-      if (document.activeElement !== bodyDiv) {
-        bodyDiv.innerHTML = found.node.content || '';
-      }
-      updateWordCount();
-    }
-
+// ... existing code ... -->
     function syncIncomingDocChanges() {
       if (!selectedDocId) return;
+      if (isEditorDirty || isSavingToCloud || (Date.now() - lastLocalEditTime < 4500)) {
+        return;
+      }
       const found = findNodeAndPath(trees[activeModule], selectedDocId);
       if (!found || found.node.type !== 'doc') {
         renderDocEditor();
@@ -2649,7 +1345,7 @@
       }
 
       if (bodyDiv.innerHTML !== (found.node.content || '')) {
-        if (document.activeElement === bodyDiv && isLocalTyping) {
+        if (document.activeElement === bodyDiv) {
           remoteBadge.classList.remove('hidden');
         } else {
           bodyDiv.innerHTML = found.node.content || '';
@@ -2666,19 +1362,36 @@
       document.getElementById('doc-word-count').textContent = `${words} từ`;
     }
 
-    function scheduleDocCloudSync() {
-      isLocalTyping = true;
+    function scheduleDocCloudSync(immediate = false) {
+      isEditorDirty = true;
+      lastLocalEditTime = Date.now();
       updateSaveIndicator('saving');
       clearTimeout(docSyncTimeout);
+
+      if (immediate) {
+        persistModuleTree(activeModule).then(() => {
+          document.getElementById('doc-remote-update-badge').classList.add('hidden');
+        });
+        return;
+      }
+
       docSyncTimeout = setTimeout(async () => {
         await persistModuleTree(activeModule);
-        isLocalTyping = false;
         document.getElementById('doc-remote-update-badge').classList.add('hidden');
-      }, 900);
+      }, 1100);
+    }
+
+    async function flushPendingDocSync() {
+      if (!isEditorDirty || !activeModule) return;
+      clearTimeout(docSyncTimeout);
+      await persistModuleTree(activeModule);
+      document.getElementById('doc-remote-update-badge').classList.add('hidden');
     }
 
     function handleDocTitleInput(newTitle) {
       if (!selectedDocId) return;
+      isEditorDirty = true;
+      lastLocalEditTime = Date.now();
       trees[activeModule] = mutateTree(trees[activeModule], n => {
         if (n.id === selectedDocId) {
           n.title = newTitle || 'Tài liệu không tiêu đề';
@@ -2688,11 +1401,13 @@
         return n;
       });
       renderOutlineTree();
-      scheduleDocCloudSync();
+      scheduleDocCloudSync(false);
     }
 
     function handleDocContentInput() {
       if (!selectedDocId) return;
+      isEditorDirty = true;
+      lastLocalEditTime = Date.now();
       const html = document.getElementById('doc-editor-body').innerHTML;
       const nowStr = new Date().toLocaleString('vi-VN');
       trees[activeModule] = mutateTree(trees[activeModule], n => {
@@ -2705,366 +1420,196 @@
       });
       updateWordCount();
       document.getElementById('doc-meta-info').textContent = `${currentUser.fullName} • ${nowStr}`;
-      scheduleDocCloudSync();
+      scheduleDocCloudSync(false);
+    }
+
+    // =========================================================================
+    // SMART HTML SANITIZER FOR LARGE PASTE (PRESERVES TABLES & FORMATTING)
+    // =========================================================================
+    function sanitizePastedHtml(rawHtml) {
+      const parser = new DOMParser();
+      const parsedDoc = parser.parseFromString(rawHtml, 'text/html');
+
+      const ALLOWED_TAGS = new Set([
+        'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD', 'CAPTION', 'COLGROUP', 'COL',
+        'UL', 'OL', 'LI',
+        'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+        'P', 'DIV', 'BR', 'HR', 'BLOCKQUOTE', 'PRE', 'CODE',
+        'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'SPAN', 'A', 'IMG'
+      ]);
+
+      const DROP_COMPLETELY = new Set([
+        'SCRIPT', 'STYLE', 'META', 'LINK', 'XML', 'O:P', 'HEAD', 'TITLE', 'NOSCRIPT', 'IFRAME', 'OBJECT'
+      ]);
+
+      function cleanNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return document.createTextNode(node.textContent);
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          return null;
+        }
+
+        const tag = node.tagName.toUpperCase();
+        if (DROP_COMPLETELY.has(tag) || tag.includes(':')) {
+          return null;
+        }
+
+        // Unwrap disallowed tags while preserving their inner children
+        if (!ALLOWED_TAGS.has(tag)) {
+          const frag = document.createDocumentFragment();
+          Array.from(node.childNodes).forEach(child => {
+            const cleanedChild = cleanNode(child);
+            if (cleanedChild) frag.appendChild(cleanedChild);
+          });
+          return frag;
+        }
+
+        const cleanEl = document.createElement(tag.toLowerCase());
+
+        // Preserve structural table attributes
+        if (tag === 'TD' || tag === 'TH') {
+          if (node.hasAttribute('colspan')) cleanEl.setAttribute('colspan', node.getAttribute('colspan'));
+          if (node.hasAttribute('rowspan')) cleanEl.setAttribute('rowspan', node.getAttribute('rowspan'));
+        }
+        if (tag === 'A' && node.hasAttribute('href')) {
+          const href = node.getAttribute('href');
+          if (href && !href.toLowerCase().startsWith('javascript:')) {
+            cleanEl.setAttribute('href', href);
+            cleanEl.setAttribute('target', '_blank');
+          }
+        }
+        if (tag === 'IMG' && node.hasAttribute('src')) {
+          const src = node.getAttribute('src');
+          if (src && (src.startsWith('http://') || src.startsWith('https://'))) {
+            cleanEl.setAttribute('src', src);
+            if (node.hasAttribute('alt')) cleanEl.setAttribute('alt', node.getAttribute('alt'));
+          } else {
+            return null;
+          }
+        }
+
+        // Keep only essential inline color / background / font-weight / text-align styles
+        if (node.style) {
+          const keptStyles = [];
+          if (node.style.color && node.style.color !== 'inherit') {
+            keptStyles.push(`color:${node.style.color}`);
+          }
+          if (node.style.backgroundColor && node.style.backgroundColor !== 'transparent' && node.style.backgroundColor !== 'inherit') {
+            keptStyles.push(`background-color:${node.style.backgroundColor}`);
+          }
+          if (node.style.fontWeight && (node.style.fontWeight === 'bold' || parseInt(node.style.fontWeight, 10) >= 600)) {
+            keptStyles.push(`font-weight:${node.style.fontWeight}`);
+          }
+          if (node.style.fontStyle === 'italic') {
+            keptStyles.push('font-style:italic');
+          }
+          if (node.style.textDecoration && node.style.textDecoration.includes('underline')) {
+            keptStyles.push('text-decoration:underline');
+          }
+          if (node.style.textAlign && ['center', 'right', 'justify'].includes(node.style.textAlign)) {
+            keptStyles.push(`text-align:${node.style.textAlign}`);
+          }
+          if (keptStyles.length > 0) {
+            cleanEl.setAttribute('style', keptStyles.join(';'));
+          }
+        }
+
+        Array.from(node.childNodes).forEach(child => {
+          const cleanedChild = cleanNode(child);
+          if (cleanedChild) cleanEl.appendChild(cleanedChild);
+        });
+
+        // Strip empty redundant spans
+        if (tag === 'SPAN' && !cleanEl.getAttribute('style')) {
+          const frag = document.createDocumentFragment();
+          while (cleanEl.firstChild) {
+            frag.appendChild(cleanEl.firstChild);
+          }
+          return frag;
+        }
+
+        return cleanEl;
+      }
+
+      const wrapper = document.createElement('div');
+      Array.from(parsedDoc.body.childNodes).forEach(child => {
+        const cleaned = cleanNode(child);
+        if (cleaned) wrapper.appendChild(cleaned);
+      });
+      return wrapper.innerHTML;
+    }
+
+    function handleDocSmartPaste(e) {
+      if (!selectedDocId) return;
+      const clipboardData = e.clipboardData || window.clipboardData;
+      if (!clipboardData) return;
+
+      const htmlData = clipboardData.getData('text/html');
+      const plainData = clipboardData.getData('text/plain');
+
+      if (!htmlData && !plainData) return;
+
+      e.preventDefault();
+      isEditorDirty = true;
+      lastLocalEditTime = Date.now();
+
+      let cleanedHtml = '';
+      if (htmlData) {
+        cleanedHtml = sanitizePastedHtml(htmlData);
+      } else {
+        cleanedHtml = escapeHtml(plainData).replace(/\r?\n/g, '<br/>');
+      }
+
+      const editorBody = document.getElementById('doc-editor-body');
+      editorBody.focus();
+
+      // Insert sanitized HTML cleanly at cursor selection
+      const selection = window.getSelection();
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        range.deleteContents();
+        const tempContainer = document.createElement('div');
+        tempContainer.innerHTML = cleanedHtml;
+        const frag = document.createDocumentFragment();
+        let lastNode = null;
+        while (tempContainer.firstChild) {
+          lastNode = frag.appendChild(tempContainer.firstChild);
+        }
+        range.insertNode(frag);
+        if (lastNode) {
+          range.setStartAfter(lastNode);
+          range.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      } else {
+        document.execCommand('insertHTML', false, cleanedHtml);
+      }
+
+      // Update local state immediately and trigger immediate Cloud sync
+      const updatedHtml = editorBody.innerHTML;
+      const nowStr = new Date().toLocaleString('vi-VN');
+      trees[activeModule] = mutateTree(trees[activeModule], n => {
+        if (n.id === selectedDocId) {
+          n.content = updatedHtml;
+          n.updatedAt = nowStr;
+          n.author = currentUser.fullName;
+        }
+        return n;
+      });
+
+      updateWordCount();
+      document.getElementById('doc-meta-info').textContent = `${currentUser.fullName} • ${nowStr}`;
+      scheduleDocCloudSync(true);
     }
 
     async function forceSyncDocNow() {
       clearTimeout(docSyncTimeout);
       await persistModuleTree(activeModule);
-      isLocalTyping = false;
       document.getElementById('doc-remote-update-badge').classList.add('hidden');
       showToast('Đã lưu và đồng bộ tài liệu lên Cloud.');
     }
 
     function execDocCmd(cmd, val = null) {
-      document.execCommand(cmd, false, val);
-      document.getElementById('doc-editor-body').focus();
-      handleDocContentInput();
-    }
-
-    function insertDocTable() {
-      const html = `
-        <table>
-          <thead>
-            <tr>
-              <th>Hạng mục kiểm thử</th>
-              <th>Thông số mục tiêu</th>
-              <th>Kết quả đo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table><p><br/></p>
-      `;
-      execDocCmd('insertHTML', html);
-    }
-
-    function promptInsertLink() {
-      openCustomModal({
-        title: 'Chèn liên kết (URL)',
-        desc: 'Nhập địa chỉ đường dẫn web:',
-        defaultValue: 'https://',
-        confirmText: 'Chèn Link',
-        onConfirm: (url) => {
-          execDocCmd('createLink', url);
-        }
-      });
-    }
-
-    function triggerInlineDocImage() {
-      document.getElementById('inline-doc-image-input').click();
-    }
-
-    async function handleInsertInlineDocImage(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      e.target.value = '';
-
-      showToast('Đang tải ảnh lên Cloudinary để chèn vào tài liệu...');
-      try {
-        const result = await uploadFileToCloudinary(file);
-        execDocCmd('insertHTML', `<img src="${result.secure_url}" alt="${escapeHtml(file.name)}" /><p><br/></p>`);
-        showToast('Đã chèn ảnh vào tài liệu.');
-      } catch (err) {
-        console.error(err);
-        showToast('Lỗi khi tải ảnh lên Cloudinary.', true);
-      }
-    }
-
-    function exportDocToWord() {
-      const found = selectedDocId ? findNodeAndPath(trees[activeModule], selectedDocId) : null;
-      if (!found) return;
-      const title = found.node.title || 'ADEXT_Document';
-      const content = document.getElementById('doc-editor-body').innerHTML;
-      const htmlDoc = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><title>${escapeHtml(title)}</title></head>
-        <body style="font-family: Arial, sans-serif;">
-          <h1>${escapeHtml(title)}</h1>
-          ${content}
-        </body>
-        </html>
-      `;
-      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${title.replace(/\s+/g, '_')}.doc`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('Đã xuất tệp Word (.doc)');
-    }
-
-    // =========================================================================
-    // 12. EXPERIMENTAL MEDIA GALLERY (CLOUDINARY UPLOAD + LIGHTBOX)
-    // =========================================================================
-    function onMediaFilePicked(e) {
-      const file = e.target.files?.[0];
-      const nameInput = document.getElementById('media-name-input');
-      if (file && !nameInput.value.trim()) {
-        nameInput.value = file.name.replace(/\.[^/.]+$/, '');
-      }
-    }
-
-    function uploadFileToCloudinary(file, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-        formData.append('folder', `adext_adas/${activeModule || 'general'}`);
-
-        xhr.open('POST', CLOUDINARY_UPLOAD_URL, true);
-
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable && typeof onProgress === 'function') {
-            const pct = Math.round((event.loaded / event.total) * 100);
-            onProgress(pct);
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              const response = JSON.parse(xhr.responseText);
-              resolve(response);
-            } catch (e) {
-              reject(new Error('Invalid Cloudinary JSON response'));
-            }
-          } else {
-            reject(new Error(`Cloudinary HTTP ${xhr.status}: ${xhr.responseText}`));
-          }
-        };
-
-        xhr.onerror = () => reject(new Error('Network error during Cloudinary upload'));
-        xhr.send(formData);
-      });
-    }
-
-    async function handleMediaUpload(e) {
-      e.preventDefault();
-      const fileInput = document.getElementById('media-file-input');
-      const nameInput = document.getElementById('media-name-input');
-      const uploadBtn = document.getElementById('btn-media-upload');
-      const progressWrap = document.getElementById('media-upload-progress-wrap');
-      const progressBar = document.getElementById('media-upload-bar');
-      const progressPercent = document.getElementById('media-upload-percent');
-
-      const file = fileInput.files?.[0];
-      const title = nameInput.value.trim();
-      if (!file || !title) return;
-
-      uploadBtn.disabled = true;
-      uploadBtn.textContent = 'Đang tải...';
-      progressWrap.classList.remove('hidden');
-      progressBar.style.width = '0%';
-      progressPercent.textContent = '0%';
-
-      try {
-        const cloudRes = await uploadFileToCloudinary(file, (pct) => {
-          progressBar.style.width = `${pct}%`;
-          progressPercent.textContent = `${pct}%`;
-        });
-
-        const mediaType = file.type.startsWith('video/') || cloudRes.resource_type === 'video' ? 'video' : 'image';
-        const docId = 'media-' + Date.now();
-        const record = {
-          id: docId,
-          module: activeModule,
-          title,
-          mediaType,
-          url: cloudRes.secure_url,
-          publicId: cloudRes.public_id || '',
-          uploader: currentUser.fullName,
-          uploaderId: currentUser.id,
-          createdAt: new Date().toLocaleString('vi-VN'),
-          timestamp: Date.now()
-        };
-
-        await firestore.collection('adext_media').doc(docId).set(record);
-
-        fileInput.value = '';
-        nameInput.value = '';
-        showToast(`Đã tải "${title}" lên đám mây thành công!`);
-      } catch (err) {
-        console.error('Upload error:', err);
-        showToast('Tải lên thất bại. Kiểm tra kết nối mạng hoặc kích thước file.', true);
-      } finally {
-        uploadBtn.disabled = false;
-        uploadBtn.textContent = 'Tải lên Cloud';
-        setTimeout(() => {
-          progressWrap.classList.add('hidden');
-        }, 1200);
-      }
-    }
-
-    function setMediaFilter(filter) {
-      mediaFilter = filter;
-      const filters = ['all', 'image', 'video'];
-      filters.forEach(f => {
-        const btn = document.getElementById(`filter-media-${f}`);
-        if (f === filter) {
-          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition';
-        } else {
-          btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition';
-        }
-      });
-      renderMediaGallery();
-    }
-
-    function renderMediaGallery() {
-      const grid = document.getElementById('media-grid-container');
-      const emptyBox = document.getElementById('media-empty-state');
-      const countLabel = document.getElementById('media-total-count');
-      grid.innerHTML = '';
-
-      let items = mediaList
-        .filter(item => item.module === activeModule)
-        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-      if (mediaFilter !== 'all') {
-        items = items.filter(item => item.mediaType === mediaFilter);
-      }
-
-      countLabel.textContent = `${items.length} tệp`;
-
-      if (items.length === 0) {
-        emptyBox.classList.remove('hidden');
-        return;
-      }
-      emptyBox.classList.add('hidden');
-
-      items.forEach(item => {
-        const canDelete = currentUser?.isAdmin || item.uploaderId === currentUser?.id || item.uploader === currentUser?.fullName;
-        const card = document.createElement('div');
-        card.className = 'apple-card bg-white border border-neutral-200/90 rounded-2xl overflow-hidden flex flex-col';
-
-        const previewHtml =
-          item.mediaType === 'video'
-            ? `<video src="${escapeHtml(item.url)}" controls playsinline preload="metadata" class="w-full h-48 object-cover bg-black"></video>`
-            : `<img src="${escapeHtml(item.url)}" onclick="openLightbox('${item.id}')" alt="${escapeHtml(item.title)}" class="w-full h-48 object-cover cursor-pointer hover:opacity-95 transition" />`;
-
-        const badgeColor = item.mediaType === 'video' ? 'bg-[#0071e3] text-white' : 'bg-[#0d9488] text-white';
-
-        card.innerHTML = `
-          <div class="relative bg-neutral-950">
-            ${previewHtml}
-            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full ${badgeColor} text-[10px] font-semibold uppercase shadow-xs">
-              ${item.mediaType === 'video' ? 'Video' : 'Ảnh'}
-            </span>
-          </div>
-          <div class="p-4 flex-1 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <h3 onclick="openLightbox('${item.id}')" class="text-sm font-semibold text-[#1d1d1f] hover:text-[#0071e3] cursor-pointer line-clamp-2 transition">
-                ${escapeHtml(item.title)}
-              </h3>
-              <div class="flex items-center gap-1 shrink-0">
-                <a href="${escapeHtml(item.url)}" target="_blank" download title="Tải về" class="p-1.5 text-[#86868b] hover:text-[#0071e3] text-xs">⬇</a>
-                <button onclick="renameMediaItem('${item.id}', '${escapeHtml(item.title)}')" title="Đổi tên" class="p-1.5 text-[#86868b] hover:text-[#1d1d1f] text-xs">✎</button>
-                ${canDelete ? `<button onclick="deleteMediaItem('${item.id}')" title="Xóa" class="p-1.5 text-[#86868b] hover:text-red-600 text-xs">✕</button>` : ''}
-              </div>
-            </div>
-            <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-[#86868b]">
-              <span>${escapeHtml(item.uploader || '')}</span>
-              <span>${escapeHtml(item.createdAt || '')}</span>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function renameMediaItem(id, currentTitle) {
-      openCustomModal({
-        title: 'Đổi tên Ảnh / Video',
-        desc: 'Nhập tên mới cho tệp thực nghiệm:',
-        defaultValue: currentTitle,
-        confirmText: 'Lưu tên',
-        onConfirm: async (newTitle) => {
-          try {
-            await firestore.collection('adext_media').doc(id).update({ title: newTitle });
-            showToast('Đã cập nhật tên tệp trên Cloud.');
-          } catch (err) {
-            console.error(err);
-            showToast('Lỗi khi đổi tên tệp.', true);
-          }
-        }
-      });
-    }
-
-    function deleteMediaItem(id) {
-      openCustomModal({
-        title: 'Xóa tệp thực nghiệm?',
-        desc: 'Tệp ảnh/video này sẽ bị xóa khỏi danh sách của nhóm.',
-        showInput: false,
-        confirmText: 'Xóa',
-        onConfirm: async () => {
-          try {
-            await firestore.collection('adext_media').doc(id).delete();
-            closeLightbox();
-            showToast('Đã xóa tệp.');
-          } catch (err) {
-            console.error(err);
-            showToast('Lỗi khi xóa tệp.', true);
-          }
-        }
-      });
-    }
-
-    function openLightbox(id) {
-      const item = mediaList.find(m => m.id === id);
-      if (!item) return;
-
-      document.getElementById('lightbox-title').textContent = item.title;
-      document.getElementById('lightbox-meta').textContent = `Tải lên bởi ${item.uploader} • ${item.createdAt}`;
-      document.getElementById('lightbox-download-btn').href = item.url;
-
-      const delBtn = document.getElementById('lightbox-delete-btn');
-      const canDelete = currentUser?.isAdmin || item.uploaderId === currentUser?.id || item.uploader === currentUser?.fullName;
-      if (canDelete) {
-        delBtn.classList.remove('hidden');
-        delBtn.onclick = () => deleteMediaItem(item.id);
-      } else {
-        delBtn.classList.add('hidden');
-      }
-
-      const content = document.getElementById('lightbox-content');
-      content.innerHTML =
-        item.mediaType === 'video'
-          ? `<video src="${escapeHtml(item.url)}" controls autoplay playsinline class="max-h-[72dvh] w-full"></video>`
-          : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="max-h-[72dvh] object-contain" />`;
-      document.getElementById('media-lightbox').classList.remove('hidden');
-    }
-
-    function closeLightbox() {
-      document.getElementById('media-lightbox').classList.add('hidden');
-      document.getElementById('lightbox-content').innerHTML = '';
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // =========================================================================
-    // 13. INITIALIZE ON LOAD
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      initSmartHeaderBehavior();
-      initCloudListeners();
-    });
-  </script>
-</body>
-</html>
+// ... existing code ... -->
