@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="max-w-full overflow-x-hidden">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>ADEXT — Safety In Every Move</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Firebase SDK v10 Compat (Firestore) -->
+  <!-- Firebase SDK v10.12.2 Compat (Firestore) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -20,19 +20,39 @@
       --apple-teal: #0d9488;
       --apple-emerald: #10b981;
       --apple-bg: #f5f5f7;
-      --header-bg: rgba(18, 18, 20, 0.96);
+      --header-bg: rgba(11, 11, 12, 0.96);
     }
 
-    body {
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100dvh;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background-color: #ffffff;
       color: #1d1d1f;
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Prevent iOS Safari auto-zoom on input focus */
+    @media screen and (max-width: 1023px) {
+      input[type="text"],
+      input[type="password"],
+      input[type="email"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Custom Scrollbars */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -45,16 +65,41 @@
       background: #86868b;
     }
 
-    .apple-card {
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-      transition: transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), border-color 0.25s ease;
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .apple-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    /* Rich Text Word-like Editor Styling */
+    /* Smart Auto-Hide Header */
+    #global-header {
+      background-color: var(--header-bg);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #global-header.header-hidden {
+      transform: translateY(-105%);
+    }
+
+    .apple-card {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    @media (hover: hover) {
+      .apple-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+      }
+    }
+
+    /* Word-like Rich Text Editor */
+    #doc-editor-body {
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
     #doc-editor-body:empty:before {
       content: attr(data-placeholder);
       color: #86868b;
@@ -62,26 +107,23 @@
       display: block;
     }
     #doc-editor-body h1 {
-      font-size: 1.75rem;
+      font-size: 1.5rem;
       font-weight: 700;
-      margin-top: 0.85rem;
-      margin-bottom: 0.5rem;
+      margin: 0.85rem 0 0.45rem;
       line-height: 1.25;
       color: #1d1d1f;
     }
     #doc-editor-body h2 {
-      font-size: 1.35rem;
+      font-size: 1.22rem;
       font-weight: 600;
-      margin-top: 0.75rem;
-      margin-bottom: 0.4rem;
+      margin: 0.7rem 0 0.4rem;
       line-height: 1.3;
       color: #1d1d1f;
     }
     #doc-editor-body h3 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      margin-top: 0.6rem;
-      margin-bottom: 0.35rem;
+      margin: 0.55rem 0 0.3rem;
       line-height: 1.35;
       color: #1d1d1f;
     }
@@ -91,20 +133,20 @@
     }
     #doc-editor-body ul {
       list-style-type: disc;
-      padding-left: 1.6rem;
+      padding-left: 1.4rem;
       margin-bottom: 0.55rem;
     }
     #doc-editor-body ol {
       list-style-type: decimal;
-      padding-left: 1.6rem;
+      padding-left: 1.4rem;
       margin-bottom: 0.55rem;
     }
     #doc-editor-body blockquote {
       border-left: 3px solid #0071e3;
-      padding-left: 1rem;
+      padding-left: 0.9rem;
       color: #515154;
       font-style: italic;
-      margin: 0.75rem 0;
+      margin: 0.7rem 0;
     }
     #doc-editor-body a {
       color: #0071e3;
@@ -114,11 +156,16 @@
       width: 100%;
       border-collapse: collapse;
       margin: 0.85rem 0;
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     #doc-editor-body th, #doc-editor-body td {
       border: 1px solid #d2d2d7;
-      padding: 8px 12px;
+      padding: 8px 10px;
       text-align: left;
+      min-width: 105px;
+      font-size: 13px;
     }
     #doc-editor-body th {
       background-color: #f5f5f7;
@@ -131,6 +178,7 @@
     }
     #doc-editor-body img {
       max-width: 100%;
+      height: auto;
       border-radius: 0.75rem;
       margin: 0.75rem 0;
     }
@@ -139,13 +187,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 7px;
-      border-radius: 6px;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
       font-size: 12px;
       color: #1d1d1f;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
     }
     .word-btn:hover {
       background-color: #e8e8ed;
@@ -153,15 +202,20 @@
     .word-btn:active {
       background-color: #d2d2d7;
     }
+
+    .safe-pb {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#f5f5f7]/60 text-[#1d1d1f] selection:bg-[#0071e3] selection:text-white">
+<body class="min-h-[100dvh] flex flex-col bg-[#f5f5f7]/60 text-[#1d1d1f] selection:bg-[#0071e3] selection:text-white">
 
-  <!-- ==================== GLOBAL BLACK HEADER (FIXED 64PX) ==================== -->
-  <header style="background-color: var(--header-bg);" class="w-full text-white h-16 px-4 sm:px-8 flex items-center justify-between gap-3 sticky top-0 z-50 backdrop-blur-md border-b border-white/10">
-    <!-- Left: Exact ADEXT Sea Turtle Logo (White Inverted on Black Bar) + Brand Name + Slogan -->
-    <div id="header-brand" onclick="navigateHome()" class="flex items-center gap-3 cursor-pointer select-none group shrink-0 min-w-0">
-      <svg width="48" height="36" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-300 group-hover:scale-105 shrink-0">
+  <!-- ==================== GLOBAL SMART BLACK HEADER (#0B0B0C) ==================== -->
+  <!-- Completely hidden when on Login/Register screen -->
+  <header id="global-header" class="hidden w-full text-white min-h-[60px] px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sticky top-0 z-40 backdrop-blur-md border-b border-white/10">
+    <!-- Left: Exact ADEXT Sea Turtle Logo (White) + Brand -->
+    <div onclick="navigateHome()" class="flex items-center gap-2 sm:gap-2.5 cursor-pointer select-none group shrink-0 py-2">
+      <svg width="42" height="31" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-300 group-hover:scale-105 shrink-0">
         <!-- Upper Separate Curved Fin -->
         <path d="M84 19 C105 16 128 24 142 38 C128 36 112 36 98 39 C92 31 87 24 84 19 Z" fill="#FFFFFF"/>
         <!-- Main Hollow Shell + Neck + Hooked Head + Sweeping Front Flipper + Rear Notch & Hind Flipper -->
@@ -193,30 +247,56 @@
         " fill="#FFFFFF"/>
       </svg>
 
-      <div class="flex flex-col justify-center min-w-0">
-        <span class="text-base sm:text-lg font-semibold tracking-[0.26em] leading-none text-white truncate">ADEXT</span>
-        <span class="text-[10px] tracking-[0.04em] text-neutral-400 mt-1 hidden sm:block truncate">Safety In Every Move</span>
+      <div class="flex flex-col justify-center">
+        <span class="text-sm sm:text-base font-semibold tracking-[0.25em] leading-none text-white">ADEXT</span>
+        <span class="text-[10px] tracking-[0.04em] text-neutral-400 mt-1 hidden xl:block">Safety In Every Move</span>
       </div>
     </div>
 
-    <!-- Center: Clean Breadcrumb Navigation -->
-    <div id="header-breadcrumb" class="hidden lg:flex items-center gap-2 text-xs text-neutral-400 truncate max-w-sm"></div>
+    <!-- Center: Desktop Horizontal Menu Bar (>= 1024px ONLY) -->
+    <nav id="desktop-menu-bar" class="hidden lg:flex items-center gap-1 bg-white/[0.06] border border-white/10 p-1 rounded-full">
+      <button id="nav-btn-dashboard" onclick="navigateHome()" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <span>Trang chủ</span>
+      </button>
 
-    <!-- Right: Cloud Status + User Controls -->
-    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-white/10 border border-white/10 px-2.5 py-1 rounded-full text-[11px] text-neutral-300 shrink-0" title="Trạng thái đồng bộ Cloud">
+      <button id="nav-btn-acc" onclick="openModule('acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <span>1. ACC & AEB</span>
+        <span id="nav-lock-acc" class="hidden text-[10px]">🔒</span>
+      </button>
+
+      <button id="nav-btn-lda" onclick="openModule('lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <span>2. LDA & LTA</span>
+        <span id="nav-lock-lda" class="hidden text-[10px]">🔒</span>
+      </button>
+
+      <button id="nav-btn-meet" onclick="openMeetRoom()" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <span>ADEXT Meet</span>
+        <span id="nav-lock-meet" class="hidden text-[10px]">🔒</span>
+      </button>
+
+      <button id="nav-btn-general-chat" onclick="toggleGeneralChatModal(true)" class="px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5">
+        <span>Chat Tổng</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+      </button>
+
+      <button id="nav-btn-admin" onclick="openAdminPanel()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <span>Cấp quyền Admin</span>
+      </button>
+    </nav>
+
+    <!-- Right: Cloud Badge + Desktop Account + Mobile Hamburger (< 1024px) -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Cloud Status Pill -->
+      <div class="flex items-center gap-1.5 bg-white/10 border border-white/10 px-2.5 py-1.5 rounded-full text-[11px] text-neutral-300 shrink-0" title="Trạng thái đồng bộ Cloud">
         <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
         <span id="cloud-status-text" class="hidden sm:inline">Connecting...</span>
       </div>
 
-      <div id="header-user-controls" class="hidden flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <button id="btn-back-dashboard" onclick="navigateHome()" class="hidden text-xs bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3 py-1.5 rounded-full transition whitespace-nowrap">
-          ← Trang chính
-        </button>
-
-        <div class="flex items-center gap-2 bg-white/10 border border-white/10 px-2.5 sm:px-3 py-1.5 rounded-full">
+      <!-- Desktop User Pill & Logout (>= 1024px) -->
+      <div class="hidden lg:flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 bg-white/10 border border-white/10 px-3 py-1.5 rounded-full">
           <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-[#0071e3] text-white text-[11px] font-semibold flex items-center justify-center shrink-0"></span>
-          <span id="header-user-name" class="text-xs font-medium text-white max-w-[85px] sm:max-w-[130px] truncate"></span>
+          <span id="header-user-name" class="text-xs font-medium text-white max-w-[110px] truncate"></span>
           <span id="header-admin-badge" class="hidden text-[10px] font-semibold uppercase tracking-wider bg-amber-400 text-black px-2 py-0.5 rounded-full shrink-0">Admin</span>
         </div>
 
@@ -224,18 +304,102 @@
           Đăng xuất
         </button>
       </div>
+
+      <!-- Mobile Hamburger Trigger (< 1024px) -->
+      <button onclick="openMobileDrawer()" aria-label="Mở menu điều hướng" class="lg:hidden w-10 h-10 rounded-full bg-white/10 active:bg-white/25 text-white flex items-center justify-center border border-white/10 shrink-0">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
     </div>
   </header>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast-container" class="fixed bottom-6 right-6 z-50 pointer-events-none flex flex-col gap-2"></div>
+  <!-- ==================== MOBILE SLIDE-OVER DRAWER (100dvh, < 1024px) ==================== -->
+  <div id="mobile-drawer-backdrop" onclick="closeMobileDrawer()" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 right-0 h-[100dvh] w-[295px] max-w-[86vw] bg-[#0B0B0C] text-white z-50 lg:hidden transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-white/10 shadow-2xl">
+    <!-- Account Header -->
+    <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2" style="padding-top: max(1rem, env(safe-area-inset-top, 1rem));">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="mobile-drawer-avatar" class="w-9 h-9 rounded-full bg-[#0071e3] text-white text-sm font-semibold flex items-center justify-center shrink-0"></span>
+        <div class="min-w-0">
+          <p id="mobile-drawer-fullname" class="text-sm font-semibold text-white truncate"></p>
+          <p id="mobile-drawer-role" class="text-[11px] text-neutral-400 truncate"></p>
+        </div>
+      </div>
+      <button onclick="closeMobileDrawer()" aria-label="Đóng menu" class="w-9 h-9 rounded-full bg-white/10 active:bg-white/20 text-neutral-200 flex items-center justify-center text-sm shrink-0">
+        ✕
+      </button>
+    </div>
 
-  <!-- ==================== VIEW 1: LOGIN & REGISTER ==================== -->
-  <main id="view-auth" class="flex-1 flex flex-col items-center justify-center px-4 py-12 bg-white">
-    <div class="w-full max-w-[410px]">
-      <!-- Centered Large Brand Identity matching Exact ADEXT Sea Turtle Logo -->
-      <div class="flex flex-col items-center text-center mb-8">
-        <svg width="160" height="120" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
+    <!-- Navigation Links -->
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-2">
+      <p class="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Điều hướng hệ thống</p>
+
+      <button id="mnav-btn-dashboard" onclick="navigateHome(); closeMobileDrawer();" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
+        <span>Trang chủ ADEXT</span>
+        <span class="text-xs opacity-60">→</span>
+      </button>
+
+      <button id="mnav-btn-acc" onclick="handleMobileNavModule('acc_aeb')" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
+        <div class="min-w-0 pr-2">
+          <span class="block">1. ACC & AEB</span>
+          <span class="text-[11px] text-neutral-400 font-normal block truncate">Cruise Control & Emergency Braking</span>
+        </div>
+        <span id="mnav-status-acc" class="text-xs shrink-0"></span>
+      </button>
+
+      <button id="mnav-btn-lda" onclick="handleMobileNavModule('lda_lta')" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
+        <div class="min-w-0 pr-2">
+          <span class="block">2. LDA & LTA</span>
+          <span class="text-[11px] text-neutral-400 font-normal block truncate">Lane Departure & Tracing Assist</span>
+        </div>
+        <span id="mnav-status-lda" class="text-xs shrink-0"></span>
+      </button>
+
+      <button id="mnav-btn-meet" onclick="handleMobileNavMeet()" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
+        <div class="min-w-0 pr-2">
+          <span class="block">3. ADEXT Meet</span>
+          <span class="text-[11px] text-neutral-400 font-normal block truncate">Phòng họp trực tuyến WebRTC</span>
+        </div>
+        <span id="mnav-status-meet" class="text-xs shrink-0"></span>
+      </button>
+
+      <button onclick="closeMobileDrawer(); toggleGeneralChatModal(true);" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 active:bg-white/15 flex items-center justify-between transition">
+        <div class="min-w-0 pr-2">
+          <span class="block">Kênh Chat Tổng</span>
+          <span class="text-[11px] text-neutral-400 font-normal block truncate">Thảo luận chung cả 2 phân hệ</span>
+        </div>
+        <span class="text-xs text-sky-400 shrink-0">Mở</span>
+      </button>
+
+      <button id="mnav-btn-admin" onclick="openAdminPanel(); closeMobileDrawer();" class="hidden w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium bg-amber-400/15 text-amber-300 border border-amber-400/30 flex items-center justify-between transition mt-2">
+        <div class="min-w-0 pr-2">
+          <span class="block">4. Quản lý & Cấp quyền</span>
+          <span class="text-[11px] text-amber-200/75 font-normal block truncate">Đặc quyền Admin Anduong123</span>
+        </div>
+        <span class="text-xs shrink-0">→</span>
+      </button>
+    </div>
+
+    <!-- Large Finger-Friendly Logout Footer -->
+    <div class="p-4 border-t border-white/10 safe-pb">
+      <button onclick="closeMobileDrawer(); logout();" class="w-full py-3.5 rounded-2xl bg-red-500/15 active:bg-red-500/25 border border-red-500/30 text-sm font-semibold text-red-400 transition">
+        Đăng xuất tài khoản
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-20 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-24 z-50 pointer-events-none flex flex-col items-center sm:items-end gap-2"></div>
+
+  <!-- ==================== VIEW 1: LOGIN & REGISTER (100dvh, NO HEADER) ==================== -->
+  <main id="view-auth" class="flex-1 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 bg-white">
+    <div class="w-full max-w-[400px]">
+      <!-- Centered Exact ADEXT Sea Turtle Logo (Black) -->
+      <div class="flex flex-col items-center text-center mb-7">
+        <svg width="144" height="108" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
           <!-- Upper Separate Curved Fin -->
           <path d="M84 19 C105 16 128 24 142 38 C128 36 112 36 98 39 C92 31 87 24 84 19 Z" fill="#000000"/>
           <!-- Main Hollow Shell + Neck + Hooked Head + Sweeping Front Flipper + Rear Notch & Hind Flipper -->
@@ -280,19 +444,19 @@
         </button>
       </div>
 
-      <div id="auth-error-box" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs"></div>
+      <div id="auth-error-box" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs leading-relaxed"></div>
 
       <!-- Login Form -->
       <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Tên đăng nhập</label>
-          <input id="login-username" type="text" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <input id="login-username" type="text" required autocomplete="username" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Mật khẩu</label>
-          <input id="login-password" type="password" required class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <input id="login-password" type="password" required autocomplete="current-password" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
-        <button id="btn-login-submit" type="submit" class="w-full bg-[#0071e3] hover:bg-[#0077ed] text-white py-3.5 rounded-xl text-sm font-medium active:scale-[0.99] transition shadow-xs mt-2">
+        <button id="btn-login-submit" type="submit" class="w-full bg-[#0071e3] hover:bg-[#0077ed] text-white py-3.5 rounded-xl text-sm font-semibold active:scale-[0.99] transition shadow-xs mt-2">
           Đăng nhập
         </button>
       </form>
@@ -301,44 +465,44 @@
       <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Họ và tên</label>
-          <input id="reg-fullname" type="text" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <input id="reg-fullname" type="text" required autocomplete="name" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Tên đăng nhập</label>
-          <input id="reg-username" type="text" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <input id="reg-username" type="text" required autocomplete="username" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Mật khẩu</label>
-          <input id="reg-password" type="password" required class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <input id="reg-password" type="password" required autocomplete="new-password" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
-        <button id="btn-register-submit" type="submit" class="w-full bg-[#0071e3] hover:bg-[#0077ed] text-white py-3.5 rounded-xl text-sm font-medium active:scale-[0.99] transition shadow-xs mt-2">
+        <button id="btn-register-submit" type="submit" class="w-full bg-[#0071e3] hover:bg-[#0077ed] text-white py-3.5 rounded-xl text-sm font-semibold active:scale-[0.99] transition shadow-xs mt-2">
           Tạo tài khoản
         </button>
       </form>
     </div>
   </main>
 
-  <!-- ==================== VIEW 2: DASHBOARD (MODULE SELECTION + MEET) ==================== -->
-  <main id="view-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
-    <div class="mb-10 pb-6 border-b border-neutral-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <!-- ==================== VIEW 2: DASHBOARD ==================== -->
+  <main id="view-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-12 pb-24">
+    <div class="mb-6 sm:mb-10 pb-5 sm:pb-6 border-b border-neutral-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <span class="inline-block text-xs font-semibold uppercase tracking-widest text-[#0071e3] mb-2">
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-[#0071e3] mb-1">
           ADEXT ADAS Cloud Workspace
         </span>
-        <h1 id="dashboard-greeting" class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]"></h1>
-        <p class="text-[#6e6e73] text-sm sm:text-base mt-2">
+        <h1 id="dashboard-greeting" class="text-2xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]"></h1>
+        <p class="text-[#6e6e73] text-xs sm:text-base mt-1.5 leading-relaxed">
           Chọn phân hệ ADAS để đồng soạn thảo tài liệu, lưu trữ thực nghiệm hoặc tham gia họp trực tuyến.
         </p>
       </div>
     </div>
 
-    <div id="dashboard-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
       <!-- Card 1: ACC & AEB -->
-      <div id="card-acc-aeb" onclick="openModule('acc_aeb')" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px]">
+      <div id="card-acc-aeb" onclick="openModule('acc_aeb')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px]">
         <div>
-          <div class="flex items-center justify-between mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0071e3] border border-blue-100 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="flex items-center justify-between mb-4 sm:mb-6">
+            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-[#0071e3] border border-blue-100 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="9"></circle>
                 <path d="M12 7v5l3 3"></path>
               </svg>
@@ -346,23 +510,23 @@
             <span id="badge-acc-aeb" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]">Phân hệ 01</span>
-          <h2 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">1. ACC & AEB</h2>
-          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-3">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">1. ACC & AEB</h2>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-[#86868b] mb-2.5">
             Adaptive Cruise Control & Autonomous Emergency Braking
           </p>
-          <p class="text-sm text-[#515154] leading-relaxed">
-            Soạn thảo tài liệu đặc tả, cấu trúc Outline thử nghiệm và lưu trữ video, hình ảnh thực nghiệm ACC & AEB.
+          <p class="text-xs sm:text-sm text-[#515154] leading-relaxed">
+            Soạn thảo tài liệu đặc tả, cây thư mục Outline, kênh chat nội bộ và kho lưu trữ video, hình ảnh ACC & AEB.
           </p>
         </div>
-        <div id="footer-acc-aeb" class="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
+        <div id="footer-acc-aeb" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
       <!-- Card 2: LDA & LTA -->
-      <div id="card-lda-lta" onclick="openModule('lda_lta')" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px]">
+      <div id="card-lda-lta" onclick="openModule('lda_lta')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px]">
         <div>
-          <div class="flex items-center justify-between mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="flex items-center justify-between mb-4 sm:mb-6">
+            <div class="w-11 h-11 rounded-2xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 19L9 5"></path>
                 <path d="M20 19L15 5"></path>
                 <path d="M12 6v3"></path>
@@ -372,23 +536,23 @@
             <span id="badge-lda-lta" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0d9488]">Phân hệ 02</span>
-          <h2 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">2. LDA & LTA</h2>
-          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-3">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">2. LDA & LTA</h2>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-[#86868b] mb-2.5">
             Lane Departure Alert & Lane Tracing Assist
           </p>
-          <p class="text-sm text-[#515154] leading-relaxed">
-            Soạn thảo tài liệu kỹ thuật, cây thư mục Outline và lưu trữ dữ liệu hình ảnh, video thử nghiệm LDA & LTA.
+          <p class="text-xs sm:text-sm text-[#515154] leading-relaxed">
+            Soạn thảo tài liệu kỹ thuật, cây thư mục Outline, kênh chat nội bộ và kho lưu trữ hình ảnh, video LDA & LTA.
           </p>
         </div>
-        <div id="footer-lda-lta" class="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
+        <div id="footer-lda-lta" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
-      <!-- Card 3: ADEXT Meet (Video Conference Room) -->
-      <div id="card-meet" onclick="openMeetRoom()" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px]">
+      <!-- Card 3: ADEXT Meet -->
+      <div id="card-meet" onclick="openMeetRoom()" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px]">
         <div>
-          <div class="flex items-center justify-between mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#10b981] border border-emerald-100 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="flex items-center justify-between mb-4 sm:mb-6">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-[#10b981] border border-emerald-100 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="23 7 16 12 23 17 23 7"></polygon>
                 <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
               </svg>
@@ -396,38 +560,38 @@
             <span id="badge-meet" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Họp trực tuyến</span>
-          <h2 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">3. ADEXT Meet</h2>
-          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-3">
-            Video Conference & Screen Sharing
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">3. ADEXT Meet</h2>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-[#86868b] mb-2.5">
+            WebRTC Video Conference & Screen Share
           </p>
-          <p class="text-sm text-[#515154] leading-relaxed">
-            Phòng họp trực tuyến nhóm nghiên cứu ADAS (Micro, Camera, Chia sẻ màn hình & Chat trực tiếp) do Admin cấp quyền tham gia.
+          <p class="text-xs sm:text-sm text-[#515154] leading-relaxed">
+            Phòng họp trực tuyến nhóm nghiên cứu ADAS (Micro, Camera, Chia sẻ màn hình & Chat nhóm) do Admin cấp quyền.
           </p>
         </div>
-        <div id="footer-meet" class="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
+        <div id="footer-meet" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
       <!-- Card 4: Admin Permission Control (Visible ONLY for Anduong123) -->
-      <div id="card-admin-panel" onclick="openAdminPanel()" class="hidden apple-card rounded-3xl p-8 bg-[#1d1d1f] text-white border border-neutral-800 flex flex-col justify-between min-h-[290px] cursor-pointer lg:col-span-3">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="flex items-start gap-5">
-            <div class="w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-400 border border-amber-400/30 flex items-center justify-center shrink-0">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <div id="card-admin-panel" onclick="openAdminPanel()" class="hidden apple-card rounded-3xl p-5 sm:p-8 bg-[#1d1d1f] text-white border border-neutral-800 flex flex-col justify-between cursor-pointer md:col-span-2 lg:col-span-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+          <div class="flex items-start gap-3.5 sm:gap-5">
+            <div class="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-400 border border-amber-400/30 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               </svg>
             </div>
             <div>
-              <div class="flex items-center gap-2.5 mb-1">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
                 <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Đặc quyền Admin</span>
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400 text-black">Anduong123</span>
               </div>
-              <h2 class="text-2xl font-semibold tracking-tight text-white">4. Quản lý & Cấp quyền truy cập</h2>
-              <p class="text-sm text-neutral-300 mt-1 max-w-2xl">
-                Cấp quyền cho từng tài khoản vào phân hệ <strong>1. ACC & AEB</strong>, <strong>2. LDA & LTA</strong> và điều chỉnh quyền tham gia phòng họp <strong>3. ADEXT Meet</strong> theo nhóm hoặc từng thành viên.
+              <h2 class="text-lg sm:text-2xl font-semibold tracking-tight text-white">4. Quản lý & Cấp quyền truy cập</h2>
+              <p class="text-xs sm:text-sm text-neutral-300 mt-1 max-w-2xl leading-relaxed">
+                Cấp quyền cho từng thành viên vào <strong>1. ACC & AEB</strong>, <strong>2. LDA & LTA</strong> và điều chỉnh quyền vào phòng họp <strong>3. ADEXT Meet</strong> theo nhóm hoặc từng tài khoản.
               </p>
             </div>
           </div>
-          <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-white/10">
             <span id="admin-user-count-label" class="text-xs text-neutral-400">Quản lý thành viên</span>
             <span class="px-4 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-semibold">Mở bảng điều khiển →</span>
           </div>
@@ -436,41 +600,41 @@
     </div>
   </main>
 
-  <!-- ==================== VIEW 3: ADMIN PERMISSION PANEL ==================== -->
-  <main id="view-admin" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+  <!-- ==================== VIEW 3: ADMIN PERMISSION PANEL (DESKTOP TABLE + MOBILE VERTICAL CARDS) ==================== -->
+  <main id="view-admin" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-12 pb-24">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 sm:mb-8">
       <div>
         <span class="text-xs font-semibold uppercase tracking-widest text-[#0071e3]">Admin Control</span>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1d1d1f] mt-1">Quản lý & Cấp quyền truy cập</h1>
-        <p class="text-sm text-[#6e6e73] mt-1">
-          Điều chỉnh quyền truy cập từng phân hệ và quyền tham gia phòng họp trực tuyến <strong>ADEXT Meet</strong>.
+        <p class="text-xs sm:text-sm text-[#6e6e73] mt-1">
+          Bật/tắt quyền truy cập từng phân hệ và quyền tham gia phòng họp <strong>ADEXT Meet</strong>.
         </p>
       </div>
       <button onclick="navigateHome()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white border border-[#d2d2d7] text-xs font-medium hover:border-[#1d1d1f] transition shadow-2xs">
-        ← Quay lại
+        ← Quay lại Trang chủ
       </button>
     </div>
 
     <!-- Quick Group Controls for ADEXT Meet -->
-    <div class="bg-white border border-neutral-200/90 rounded-3xl p-6 mb-8 apple-card">
+    <div class="bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 mb-6 apple-card">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Phân quyền nhanh Phòng Họp</span>
-          <h2 class="text-base font-semibold text-[#1d1d1f] mt-0.5">Cấu hình nhóm được phép vào ADEXT Meet</h2>
+          <h2 class="text-base font-semibold text-[#1d1d1f] mt-0.5">Nhóm được phép vào ADEXT Meet</h2>
           <p class="text-xs text-[#6e6e73] mt-0.5">
-            Cho phép nhanh toàn bộ thành viên thuộc nhóm ACC & AEB, nhóm LDA & LTA, hoặc cả 2 nhóm vào phòng họp trực tuyến.
+            Cho phép nhanh toàn bộ thành viên thuộc nhóm ACC & AEB, nhóm LDA & LTA, hoặc cả 2 nhóm vào họp.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button id="btn-meet-group-acc" onclick="toggleMeetGroupPolicy('allowAccGroup')" class="px-4 py-2.5 rounded-xl text-xs font-medium border transition">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <button id="btn-meet-group-acc" onclick="toggleMeetGroupPolicy('allowAccGroup')" class="px-3.5 py-2.5 rounded-xl text-xs font-medium border transition">
             Nhóm 1. ACC & AEB
           </button>
-          <button id="btn-meet-group-lda" onclick="toggleMeetGroupPolicy('allowLdaGroup')" class="px-4 py-2.5 rounded-xl text-xs font-medium border transition">
+          <button id="btn-meet-group-lda" onclick="toggleMeetGroupPolicy('allowLdaGroup')" class="px-3.5 py-2.5 rounded-xl text-xs font-medium border transition">
             Nhóm 2. LDA & LTA
           </button>
-          <button onclick="setMeetBothGroups(true)" class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-medium transition shadow-2xs">
-            Cho phép Cả 2 Nhóm
+          <button onclick="setMeetBothGroups(true)" class="px-3.5 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-medium transition shadow-2xs">
+            Mở Cả 2 Nhóm
           </button>
           <button onclick="setMeetBothGroups(false)" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#515154] text-xs font-medium transition">
             Tắt theo nhóm
@@ -479,76 +643,81 @@
       </div>
     </div>
 
-    <!-- Individual User Permission Table -->
-    <div class="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden apple-card">
+    <!-- Empty State -->
+    <div id="admin-empty-users" class="hidden bg-white border border-neutral-200/90 rounded-3xl py-14 px-6 text-center text-sm text-[#86868b]">
+      Chưa có tài khoản thành viên nào đăng ký ngoài tài khoản quản trị Anduong123.
+    </div>
+
+    <!-- Mobile Vertical Cards List (< 768px) -->
+    <div id="admin-users-mobile-cards" class="grid grid-cols-1 gap-3.5 md:hidden"></div>
+
+    <!-- Desktop Multi-Column Table (>= 768px) -->
+    <div id="admin-users-desktop-wrap" class="hidden md:block bg-white border border-neutral-200/90 rounded-3xl overflow-hidden apple-card">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-[#f5f5f7] border-b border-neutral-200 text-[11px] font-semibold uppercase tracking-wider text-[#6e6e73]">
-              <th class="py-4 px-6">Thành viên</th>
-              <th class="py-4 px-6">Tên đăng nhập</th>
-              <th class="py-4 px-6 text-center">1. ACC & AEB</th>
-              <th class="py-4 px-6 text-center">2. LDA & LTA</th>
-              <th class="py-4 px-6 text-center">3. ADEXT Meet</th>
-              <th class="py-4 px-6 text-right">Thao tác</th>
+              <th class="py-4 px-5">Thành viên</th>
+              <th class="py-4 px-5">Tên đăng nhập</th>
+              <th class="py-4 px-5 text-center">1. ACC & AEB</th>
+              <th class="py-4 px-5 text-center">2. LDA & LTA</th>
+              <th class="py-4 px-5 text-center">3. ADEXT Meet</th>
+              <th class="py-4 px-5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody id="admin-users-tbody" class="divide-y divide-neutral-100 text-sm"></tbody>
         </table>
       </div>
-      <div id="admin-empty-users" class="hidden py-14 px-6 text-center text-sm text-[#86868b]">
-        Chưa có tài khoản thành viên nào đăng ký ngoài tài khoản quản trị Anduong123.
-      </div>
     </div>
   </main>
 
-  <!-- ==================== VIEW 4: ADEXT MEET (VIDEO CONFERENCE + LIVE CHAT) ==================== -->
-  <div id="view-meet" class="hidden flex-1 flex flex-col bg-[#121214] text-white">
+  <!-- ==================== VIEW 4: ADEXT MEET (RESPONSIVE WEBRTC + CHAT) ==================== -->
+  <div id="view-meet" class="hidden flex-1 flex flex-col bg-[#0B0B0C] text-white">
     <!-- Top Meet Bar -->
-    <div class="border-b border-white/10 bg-[#18181b] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse"></span>
-        <span class="text-sm font-semibold text-white">ADEXT Meet — Phòng họp dự án ADAS</span>
-        <span id="meet-access-scope-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10"></span>
+    <div class="border-b border-white/10 bg-[#161618] px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse shrink-0"></span>
+        <span class="text-xs sm:text-sm font-semibold text-white truncate">ADEXT Meet — Phòng họp dự án</span>
+        <span id="meet-access-scope-badge" class="hidden md:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10"></span>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button onclick="toggleMeetChatDrawer()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
-          💬 Chat nhóm
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleMeetChatDrawer()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
+          💬 Chat
         </button>
-        <button onclick="leaveMeetRoom()" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-medium text-white transition">
-          Rời phòng họp
+        <button onclick="leaveMeetRoom()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-medium text-white transition">
+          Rời phòng
         </button>
       </div>
     </div>
 
     <!-- Main Video & Chat Layout -->
-    <div class="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-116px)]">
-      <!-- Jitsi WebRTC Embedded Conference Frame -->
-      <div class="flex-1 bg-black relative min-h-[480px]">
+    <div class="flex-1 flex flex-col lg:flex-row">
+      <!-- Jitsi WebRTC Frame: h-[72dvh] on mobile, h-[78vh] on desktop -->
+      <div class="flex-1 bg-black relative">
         <iframe
           id="jitsi-meet-iframe"
           allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-write"
-          class="w-full h-full min-h-[520px] lg:min-h-[calc(100vh-116px)] border-0"
+          class="w-full h-[72dvh] lg:h-[78vh] border-0 block"
         ></iframe>
       </div>
 
       <!-- Real-time Firestore Meeting Chat Sidebar -->
-      <aside id="meet-chat-sidebar" class="w-full lg:w-80 bg-[#18181b] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0">
-        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <aside id="meet-chat-sidebar" class="w-full lg:w-80 bg-[#161618] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0">
+        <div class="p-3.5 border-b border-white/10 flex items-center justify-between">
           <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-white">Thảo luận trong cuộc họp</h3>
-            <p class="text-[11px] text-neutral-400 mt-0.5">Đồng bộ thời gian thực qua Cloud</p>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-white">Chat trong cuộc họp</h3>
+            <p class="text-[11px] text-neutral-400 mt-0.5">Đồng bộ trực tuyến</p>
           </div>
-          <button onclick="clearMeetChatIfAdmin()" id="btn-clear-meet-chat" class="hidden text-[11px] text-neutral-400 hover:text-red-400">
+          <button onclick="clearMeetChatIfAdmin()" id="btn-clear-meet-chat" class="hidden text-[11px] text-neutral-400 hover:text-red-400 px-2 py-1">
             Xóa chat
           </button>
         </div>
 
-        <div id="meet-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 max-h-[300px] lg:max-h-[calc(100vh-230px)]"></div>
+        <div id="meet-chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 max-h-[240px] lg:max-h-[calc(78vh-115px)]"></div>
 
-        <form onsubmit="sendMeetChatMessage(event)" class="p-3 border-t border-white/10 flex items-center gap-2">
-          <input id="meet-chat-input" type="text" required autocomplete="off" placeholder="Nhập tin nhắn..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#10b981]" />
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-xs font-semibold text-white transition">
+        <form onsubmit="sendMeetChatMessage(event)" class="p-3 border-t border-white/10 flex items-center gap-2 safe-pb">
+          <input id="meet-chat-input" type="text" required autocomplete="off" placeholder="Nhập tin nhắn..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#10b981]" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-xs font-semibold text-white transition shrink-0">
             Gửi
           </button>
         </form>
@@ -556,53 +725,86 @@
     </div>
   </div>
 
-  <!-- ==================== VIEW 5: MODULE WORKSPACE (DOCS + MEDIA) ==================== -->
+  <!-- ==================== VIEW 5: MODULE WORKSPACE (DOCS + MEDIA + INTERNAL CHAT) ==================== -->
   <div id="view-workspace" class="hidden flex-1 flex flex-col bg-white">
-    <div class="border-b border-neutral-200 bg-[#f5f5f7]/90 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 flex-wrap">
-        <span id="workspace-module-badge" class="w-2.5 h-2.5 rounded-full bg-[#0071e3]"></span>
-        <span id="workspace-module-title" class="text-sm font-semibold tracking-tight text-[#1d1d1f]"></span>
-        <span class="text-neutral-300 hidden sm:inline">|</span>
-        <div class="bg-neutral-200/80 p-1 rounded-xl inline-flex items-center">
-          <button id="ws-tab-docs" onclick="switchWorkspaceTab('docs')" class="px-4 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition">
-            Tài liệu & Outline (Docs)
+    <!-- Workspace Sub-Header (Horizontal Scrollable Tabs on Mobile) -->
+    <div class="border-b border-neutral-200 bg-[#f5f5f7] px-3 sm:px-8 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar py-0.5 flex-1">
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="workspace-module-badge" class="w-2.5 h-2.5 rounded-full bg-[#0071e3]"></span>
+          <span id="workspace-module-title" class="text-xs sm:text-sm font-semibold tracking-tight text-[#1d1d1f] whitespace-nowrap"></span>
+        </div>
+        <span class="text-neutral-300 shrink-0">|</span>
+        <div class="bg-neutral-200/80 p-1 rounded-xl inline-flex items-center shrink-0">
+          <button id="ws-tab-docs" onclick="switchWorkspaceTab('docs')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition whitespace-nowrap">
+            Soạn thảo Docs
           </button>
-          <button id="ws-tab-media" onclick="switchWorkspaceTab('media')" class="px-4 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition">
-            Kho Ảnh & Video Thực nghiệm
+          <button id="ws-tab-media" onclick="switchWorkspaceTab('media')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap">
+            Kho Ảnh/Video
+          </button>
+          <button id="ws-tab-chat" onclick="switchWorkspaceTab('chat')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap flex items-center gap-1.5">
+            <span>Chat nội bộ</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           </button>
         </div>
       </div>
 
-      <div id="docs-save-indicator" class="text-xs text-[#6e6e73] flex items-center gap-1.5">
+      <div id="docs-save-indicator" class="text-[11px] text-[#6e6e73] flex items-center gap-1.5 shrink-0 pl-1">
         <span id="docs-save-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        <span id="docs-save-text">Đồng bộ Cloud</span>
+        <span id="docs-save-text" class="hidden sm:inline">Đã đồng bộ Cloud</span>
       </div>
     </div>
 
-    <!-- TAB A: FILE EXPLORER OUTLINE + WORD-LIKE COLLABORATIVE DOCS EDITOR -->
-    <div id="workspace-docs-panel" class="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-116px)]">
-      <aside class="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-neutral-200 bg-[#fbfbfd] flex flex-col shrink-0">
-        <div class="p-4 border-b border-neutral-200/80 flex items-center justify-between">
-          <div>
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">Outline Thư mục</h2>
-            <p class="text-[11px] text-[#86868b] mt-0.5">Cấu trúc phân cấp đa tầng</p>
-          </div>
-          <button onclick="promptCreateNode('folder', null)" class="px-3 py-1.5 rounded-lg bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition shadow-2xs">
-            + Thư mục gốc
+    <!-- TAB A: OUTLINE DRAWER + FULL-WIDTH MOBILE WORD DOCS EDITOR -->
+    <div id="workspace-docs-panel" class="flex-1 flex flex-col lg:flex-row min-h-[calc(100dvh-115px)] relative">
+      <!-- Mobile Outline Drawer Trigger Bar (< 1024px) -->
+      <div class="lg:hidden bg-white border-b border-neutral-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <button onclick="toggleMobileOutlineDrawer()" class="px-3.5 py-2 rounded-xl bg-[#1d1d1f] text-white text-xs font-medium flex items-center gap-2 active:scale-[0.99] transition">
+          <span>📁</span>
+          <span>Mục lục / Outline</span>
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="promptCreateNode('folder', null)" class="px-2.5 py-2 rounded-xl bg-blue-50 text-[#0071e3] text-xs font-semibold">
+            + Thư mục
+          </button>
+          <button onclick="promptCreateNode('doc', null)" class="px-2.5 py-2 rounded-xl border border-neutral-300 text-xs font-medium text-[#1d1d1f]">
+            + Trang Docs
           </button>
         </div>
+      </div>
 
-        <div id="outline-tree-container" class="flex-1 p-2.5 overflow-y-auto max-h-[320px] lg:max-h-none"></div>
+      <!-- Mobile Outline Backdrop -->
+      <div id="mobile-outline-backdrop" onclick="closeMobileOutlineDrawer()" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
-        <div class="p-3 border-t border-neutral-200/80 bg-white">
-          <button onclick="promptCreateNode('doc', null)" class="w-full py-2 px-3 rounded-xl border border-dashed border-neutral-300 hover:border-[#0071e3] hover:text-[#0071e3] text-xs font-medium text-[#515154] transition">
+      <!-- Outline Sidebar (Slide-over Drawer on Mobile < 1024px, Fixed Sidebar on Desktop >= 1024px) -->
+      <aside id="outline-sidebar-drawer" class="fixed lg:static top-0 left-0 h-[100dvh] lg:h-auto w-[290px] max-w-[85vw] lg:w-80 border-r border-neutral-200 bg-[#fbfbfd] flex flex-col shrink-0 z-50 lg:z-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shadow-2xl lg:shadow-none">
+        <div class="p-4 border-b border-neutral-200/80 flex items-center justify-between gap-2" style="padding-top: max(1rem, env(safe-area-inset-top, 1rem));">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">Mục lục / Outline</h2>
+            <p class="text-[11px] text-[#86868b] mt-0.5">Cây thư mục phân cấp</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="promptCreateNode('folder', null)" class="px-2.5 py-1.5 rounded-lg bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition">
+              + Thư mục
+            </button>
+            <button onclick="closeMobileOutlineDrawer()" class="lg:hidden w-8 h-8 rounded-lg bg-neutral-200 text-xs font-semibold text-[#1d1d1f] flex items-center justify-center">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="outline-tree-container" class="flex-1 p-2.5 overflow-y-auto"></div>
+
+        <div class="p-3 border-t border-neutral-200/80 bg-white safe-pb">
+          <button onclick="promptCreateNode('doc', null)" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-neutral-300 hover:border-[#0071e3] hover:text-[#0071e3] text-xs font-medium text-[#515154] transition">
             + Tạo trang Docs mới
           </button>
         </div>
       </aside>
 
-      <section class="flex-1 flex flex-col bg-[#f5f5f7] min-w-0">
-        <div id="doc-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+      <!-- Document Editor Canvas (100% Width on Mobile) -->
+      <section class="flex-1 flex flex-col bg-[#f5f5f7] min-w-0 w-full">
+        <div id="doc-empty-state" class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center">
           <div class="w-14 h-14 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center text-[#0071e3] mb-4 shadow-xs">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -613,37 +815,38 @@
           </div>
           <h3 class="text-base font-semibold text-[#1d1d1f]">Chưa chọn trang tài liệu nào</h3>
           <p class="text-xs text-[#6e6e73] max-w-sm mt-1.5 leading-relaxed">
-            Tạo một <strong>Thư mục gốc (Outline)</strong> ở cột bên trái, sau đó tạo các thư mục con hoặc trang <strong>Docs</strong> để bắt đầu soạn thảo đồng bộ trực tuyến.
+            Nhấn nút <strong>Mục lục / Outline</strong> để mở cây thư mục hoặc tạo trang <strong>Docs</strong> mới và bắt đầu soạn thảo đồng bộ trực tuyến.
           </p>
         </div>
 
-        <div id="doc-active-editor" class="hidden flex-1 flex flex-col">
-          <div class="bg-white border-b border-neutral-200 px-4 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6e6e73]">
-            <div id="doc-breadcrumb-path" class="truncate font-medium text-[#1d1d1f]"></div>
-            <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+        <div id="doc-active-editor" class="hidden flex-1 flex flex-col w-full min-w-0">
+          <!-- Breadcrumb & Export Actions -->
+          <div class="bg-white border-b border-neutral-200 px-3.5 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6e6e73]">
+            <div id="doc-breadcrumb-path" class="truncate font-medium text-[#1d1d1f] max-w-full sm:max-w-md"></div>
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
               <span id="doc-remote-update-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-medium">
-                Có cập nhật mới từ thành viên khác
+                Có cập nhật mới
               </span>
               <span id="doc-word-count" class="text-[11px] text-[#86868b]">0 từ</span>
-              <span class="text-neutral-300">|</span>
-              <span id="doc-meta-info" class="text-[11px] text-[#86868b]"></span>
-              <button type="button" onclick="forceSyncDocNow()" class="px-2.5 py-1 rounded-lg bg-[#0071e3] text-white hover:bg-[#0077ed] text-[11px] font-medium transition">
+              <span class="text-neutral-300 hidden sm:inline">|</span>
+              <span id="doc-meta-info" class="text-[11px] text-[#86868b] hidden sm:inline"></span>
+              <button type="button" onclick="forceSyncDocNow()" class="px-2.5 py-1.5 rounded-lg bg-[#0071e3] text-white hover:bg-[#0077ed] text-[11px] font-medium transition">
                 Lưu Cloud
               </button>
-              <button type="button" onclick="exportDocToWord()" class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0071e3] hover:bg-blue-100 text-[11px] font-medium transition">
+              <button type="button" onclick="exportDocToWord()" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#0071e3] hover:bg-blue-100 text-[11px] font-medium transition">
                 Xuất .DOC
               </button>
             </div>
           </div>
 
-          <!-- Full Microsoft Word-Style Formatting Ribbon -->
-          <div class="bg-[#fbfbfd] border-b border-neutral-200 px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1 sticky top-16 z-30 shadow-2xs">
-            <button type="button" onclick="execDocCmd('undo')" class="word-btn" title="Hoàn tác (Ctrl+Z)">↩</button>
-            <button type="button" onclick="execDocCmd('redo')" class="word-btn" title="Làm lại (Ctrl+Y)">↪</button>
+          <!-- Horizontal Scrollable Word Formatting Ribbon -->
+          <div class="bg-[#fbfbfd] border-b border-neutral-200 px-3 sm:px-6 py-2 flex items-center lg:flex-wrap gap-1 overflow-x-auto no-scrollbar z-20">
+            <button type="button" onclick="execDocCmd('undo')" class="word-btn" title="Hoàn tác">↩</button>
+            <button type="button" onclick="execDocCmd('redo')" class="word-btn" title="Làm lại">↪</button>
 
-            <span class="w-px h-5 bg-neutral-300 mx-1"></span>
+            <span class="w-px h-5 bg-neutral-300 mx-1 shrink-0"></span>
 
-            <select onchange="execDocCmd('fontName', this.value)" class="h-7 px-2 rounded-md border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]" title="Phông chữ">
+            <select onchange="execDocCmd('fontName', this.value)" class="h-8 px-2 rounded-lg border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3] shrink-0" title="Phông chữ">
               <option value="Inter">Inter</option>
               <option value="Times New Roman">Times New Roman</option>
               <option value="Arial">Arial</option>
@@ -651,7 +854,7 @@
               <option value="Courier New">Courier New</option>
             </select>
 
-            <select onchange="execDocCmd('fontSize', this.value)" class="h-7 px-1.5 rounded-md border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]" title="Cỡ chữ">
+            <select onchange="execDocCmd('fontSize', this.value)" class="h-8 px-1.5 rounded-lg border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3] shrink-0" title="Cỡ chữ">
               <option value="3" selected>12pt</option>
               <option value="1">8pt</option>
               <option value="2">10pt</option>
@@ -661,7 +864,7 @@
               <option value="7">36pt</option>
             </select>
 
-            <select onchange="execDocCmd('formatBlock', this.value)" class="h-7 px-2 rounded-md border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]" title="Kiểu đoạn văn">
+            <select onchange="execDocCmd('formatBlock', this.value)" class="h-8 px-2 rounded-lg border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3] shrink-0" title="Kiểu đoạn văn">
               <option value="P">Normal</option>
               <option value="H1">Heading 1</option>
               <option value="H2">Heading 2</option>
@@ -669,91 +872,88 @@
               <option value="BLOCKQUOTE">Quote</option>
             </select>
 
-            <span class="w-px h-5 bg-neutral-300 mx-1"></span>
+            <span class="w-px h-5 bg-neutral-300 mx-1 shrink-0"></span>
 
-            <button type="button" onclick="execDocCmd('bold')" class="word-btn font-bold" title="In đậm (Ctrl+B)">B</button>
-            <button type="button" onclick="execDocCmd('italic')" class="word-btn italic font-serif" title="In nghiêng (Ctrl+I)">I</button>
-            <button type="button" onclick="execDocCmd('underline')" class="word-btn underline" title="Gạch chân (Ctrl+U)">U</button>
+            <button type="button" onclick="execDocCmd('bold')" class="word-btn font-bold" title="In đậm">B</button>
+            <button type="button" onclick="execDocCmd('italic')" class="word-btn italic font-serif" title="In nghiêng">I</button>
+            <button type="button" onclick="execDocCmd('underline')" class="word-btn underline" title="Gạch chân">U</button>
             <button type="button" onclick="execDocCmd('strikeThrough')" class="word-btn line-through" title="Gạch ngang">S</button>
-            <button type="button" onclick="execDocCmd('subscript')" class="word-btn text-[11px]" title="Chỉ số dưới">X₂</button>
-            <button type="button" onclick="execDocCmd('superscript')" class="word-btn text-[11px]" title="Chỉ số trên">X²</button>
 
-            <span class="w-px h-5 bg-neutral-300 mx-1"></span>
+            <span class="w-px h-5 bg-neutral-300 mx-1 shrink-0"></span>
 
             <label class="word-btn cursor-pointer relative" title="Màu chữ">
               <span class="font-semibold border-b-2 border-[#0071e3] leading-none">A</span>
               <input type="color" value="#0071e3" onchange="execDocCmd('foreColor', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
             </label>
-            <label class="word-btn cursor-pointer relative" title="Màu nền chữ (Highlight)">
+            <label class="word-btn cursor-pointer relative" title="Màu nền chữ">
               <span class="px-1 bg-yellow-200 rounded-xs text-[11px] font-medium">ab</span>
               <input type="color" value="#fef08a" onchange="execDocCmd('hiliteColor', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
             </label>
 
-            <span class="w-px h-5 bg-neutral-300 mx-1"></span>
+            <span class="w-px h-5 bg-neutral-300 mx-1 shrink-0"></span>
 
             <button type="button" onclick="execDocCmd('justifyLeft')" class="word-btn" title="Căn trái">≡</button>
             <button type="button" onclick="execDocCmd('justifyCenter')" class="word-btn" title="Căn giữa">≣</button>
             <button type="button" onclick="execDocCmd('justifyRight')" class="word-btn" title="Căn phải">≢</button>
-            <button type="button" onclick="execDocCmd('justifyFull')" class="word-btn" title="Căn đều hai bên">☰</button>
+            <button type="button" onclick="execDocCmd('justifyFull')" class="word-btn" title="Căn đều">☰</button>
 
-            <span class="w-px h-5 bg-neutral-300 mx-1"></span>
+            <span class="w-px h-5 bg-neutral-300 mx-1 shrink-0"></span>
 
-            <button type="button" onclick="execDocCmd('insertUnorderedList')" class="word-btn" title="Danh sách dấu chấm">• List</button>
-            <button type="button" onclick="execDocCmd('insertOrderedList')" class="word-btn" title="Danh sách đánh số">1. List</button>
+            <button type="button" onclick="execDocCmd('insertUnorderedList')" class="word-btn whitespace-nowrap" title="Danh sách chấm">• List</button>
+            <button type="button" onclick="execDocCmd('insertOrderedList')" class="word-btn whitespace-nowrap" title="Danh sách số">1. List</button>
             <button type="button" onclick="execDocCmd('outdent')" class="word-btn" title="Giảm thụt lề">⇤</button>
             <button type="button" onclick="execDocCmd('indent')" class="word-btn" title="Tăng thụt lề">⇥</button>
 
-            <span class="w-px h-5 bg-neutral-300 mx-1"></span>
+            <span class="w-px h-5 bg-neutral-300 mx-1 shrink-0"></span>
 
-            <button type="button" onclick="insertDocTable()" class="word-btn bg-white border border-neutral-200 font-medium" title="Chèn bảng">
+            <button type="button" onclick="insertDocTable()" class="word-btn bg-white border border-neutral-200 font-medium whitespace-nowrap" title="Chèn bảng">
               + Bảng
             </button>
-            <button type="button" onclick="promptInsertLink()" class="word-btn bg-white border border-neutral-200 font-medium" title="Chèn liên kết">
+            <button type="button" onclick="promptInsertLink()" class="word-btn bg-white border border-neutral-200 font-medium whitespace-nowrap" title="Chèn liên kết">
               + Link
             </button>
-            <button type="button" onclick="triggerInlineDocImage()" class="word-btn bg-white border border-neutral-200 font-medium" title="Chèn hình ảnh trực tiếp lên Cloud">
+            <button type="button" onclick="triggerInlineDocImage()" class="word-btn bg-white border border-neutral-200 font-medium whitespace-nowrap" title="Chèn hình ảnh">
               + Ảnh
             </button>
-            <button type="button" onclick="execDocCmd('insertHorizontalRule')" class="word-btn" title="Chèn đường kẻ ngang">―</button>
+            <button type="button" onclick="execDocCmd('insertHorizontalRule')" class="word-btn" title="Đường kẻ ngang">―</button>
             <button type="button" onclick="execDocCmd('removeFormat')" class="word-btn text-red-600" title="Xóa định dạng">Tx</button>
             <input id="inline-doc-image-input" type="file" accept="image/*" class="hidden" onchange="handleInsertInlineDocImage(event)" />
           </div>
 
-          <div class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center">
-            <div class="w-full max-w-[840px] bg-white rounded-2xl border border-neutral-200/90 shadow-sm p-6 sm:p-14 min-h-[760px]">
-              <input id="doc-title-input" type="text" oninput="handleDocTitleInput(this.value)" class="w-full text-2xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] border-none focus:outline-none mb-5 pb-3 border-b border-neutral-100" />
-              <div id="doc-editor-body" contenteditable="true" data-placeholder="Bắt đầu nhập nội dung tài liệu tại đây..." oninput="handleDocContentInput()" class="text-sm sm:text-[15px] text-[#1d1d1f] focus:outline-none min-h-[540px]"></div>
+          <!-- Paper Sheet (Full width on mobile, centered A4 feel on desktop) -->
+          <div class="flex-1 overflow-y-auto p-2.5 sm:p-8 flex justify-center pb-24">
+            <div class="w-full max-w-[840px] bg-white rounded-2xl border border-neutral-200/90 shadow-xs p-4 sm:p-14 min-h-[62dvh] sm:min-h-[760px]">
+              <input id="doc-title-input" type="text" oninput="handleDocTitleInput(this.value)" class="w-full text-xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] border-none focus:outline-none mb-4 pb-3 border-b border-neutral-100" />
+              <div id="doc-editor-body" contenteditable="true" data-placeholder="Bắt đầu nhập nội dung tài liệu tại đây..." oninput="handleDocContentInput()" class="text-base sm:text-[15px] text-[#1d1d1f] focus:outline-none min-h-[45dvh]"></div>
             </div>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- TAB B: EXPERIMENTAL MEDIA GALLERY -->
-    <div id="workspace-media-panel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-      <div class="bg-[#fbfbfd] border border-neutral-200 rounded-3xl p-6 mb-8 apple-card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-semibold text-[#1d1d1f]">Tải lên Ảnh & Video thực nghiệm (Cloudinary Cloud)</h2>
-            <p class="text-xs text-[#6e6e73] mt-0.5">
-              Chọn tệp ảnh hoặc video từ thiết bị, đặt tên mô tả và tải trực tiếp lên đám mây để toàn bộ thành viên cùng xem.
-            </p>
-          </div>
+    <!-- TAB B: EXPERIMENTAL MEDIA GALLERY (1 COL MOBILE, 2 COL TABLET, 3 COL DESKTOP) -->
+    <div id="workspace-media-panel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24">
+      <div class="bg-[#fbfbfd] border border-neutral-200 rounded-3xl p-4 sm:p-6 mb-6 apple-card">
+        <div class="mb-4">
+          <h2 class="text-base font-semibold text-[#1d1d1f]">Tải lên Ảnh & Video thực nghiệm (Cloudinary)</h2>
+          <p class="text-xs text-[#6e6e73] mt-0.5 leading-relaxed">
+            Chọn tệp ảnh hoặc video từ điện thoại/máy tính, đặt tên mô tả và tải lên đám mây để cả nhóm cùng xem.
+          </p>
         </div>
 
-        <form id="media-upload-form" onsubmit="handleMediaUpload(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <form id="media-upload-form" onsubmit="handleMediaUpload(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
           <div class="md:col-span-5">
             <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5">1. Chọn tệp Ảnh / Video *</label>
-            <input id="media-file-input" type="file" accept="image/*,video/*" required onchange="onMediaFilePicked(event)" class="w-full text-xs text-[#6e6e73] file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-medium file:bg-[#1d1d1f] file:text-white hover:file:bg-black bg-white border border-[#d2d2d7] rounded-xl cursor-pointer" />
+            <input id="media-file-input" type="file" accept="image/*,video/*" required onchange="onMediaFilePicked(event)" class="w-full text-xs text-[#6e6e73] file:mr-3 file:py-3 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#1d1d1f] file:text-white active:file:bg-black bg-white border border-[#d2d2d7] rounded-xl cursor-pointer" />
           </div>
 
           <div class="md:col-span-5">
-            <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5">2. Đặt tên cho Ảnh / Video *</label>
-            <input id="media-name-input" type="text" required autocomplete="off" class="w-full px-4 py-2.5 rounded-xl border border-[#d2d2d7] bg-white text-xs focus:outline-none focus:border-[#0071e3]" />
+            <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5">2. Đặt tên mô tả *</label>
+            <input id="media-name-input" type="text" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-base focus:outline-none focus:border-[#0071e3]" />
           </div>
 
           <div class="md:col-span-2">
-            <button id="btn-media-upload" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition shadow-2xs disabled:opacity-60">
+            <button id="btn-media-upload" type="submit" class="w-full py-3.5 px-4 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold transition shadow-2xs disabled:opacity-60">
               Tải lên Cloud
             </button>
           </div>
@@ -761,7 +961,7 @@
 
         <div id="media-upload-progress-wrap" class="hidden mt-4">
           <div class="flex items-center justify-between text-xs text-[#6e6e73] mb-1.5">
-            <span id="media-upload-status-label">Đang tải tệp lên Cloudinary...</span>
+            <span>Đang tải tệp lên Cloudinary...</span>
             <span id="media-upload-percent" class="font-semibold text-[#0071e3]">0%</span>
           </div>
           <div class="w-full h-2 bg-neutral-200 rounded-full overflow-hidden">
@@ -770,7 +970,8 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-3 mb-6">
+      <!-- Filter Bar -->
+      <div class="flex items-center justify-between gap-3 mb-5">
         <div class="bg-neutral-200/70 p-1 rounded-xl inline-flex items-center">
           <button id="filter-media-all" onclick="setMediaFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition">
             Tất cả
@@ -785,45 +986,120 @@
         <span id="media-total-count" class="text-xs text-[#6e6e73]">0 tệp</span>
       </div>
 
-      <div id="media-empty-state" class="py-16 text-center border border-dashed border-neutral-300 rounded-3xl bg-[#fbfbfd]">
+      <div id="media-empty-state" class="py-14 px-4 text-center border border-dashed border-neutral-300 rounded-3xl bg-[#fbfbfd]">
         <p class="text-sm font-medium text-[#1d1d1f]">Chưa có ảnh hoặc video thực nghiệm nào trên Cloud</p>
-        <p class="text-xs text-[#86868b] mt-1">Sử dụng khung tải lên phía trên để lưu trữ dữ liệu hình ảnh và video thử nghiệm.</p>
+        <p class="text-xs text-[#86868b] mt-1">Sử dụng khung tải lên phía trên để lưu trữ dữ liệu thực nghiệm.</p>
       </div>
 
-      <div id="media-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <!-- Responsive Grid: 1 col mobile, 2 col md, 3 col lg -->
+      <div id="media-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+    </div>
+
+    <!-- TAB C: DEDICATED MODULE INTERNAL CHAT CHANNEL -->
+    <div id="workspace-chat-panel" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 flex flex-col">
+      <div class="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden apple-card flex-1 flex flex-col min-h-[72dvh]">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-neutral-100 bg-[#fbfbfd] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span id="module-chat-channel-tag" class="text-[10px] font-semibold uppercase tracking-widest text-[#0071e3] block">Kênh nội bộ phân hệ</span>
+            <h2 id="module-chat-channel-title" class="text-sm sm:text-base font-semibold text-[#1d1d1f] truncate">Thảo luận chuyên môn</h2>
+          </div>
+          <button onclick="toggleGeneralChatModal(true)" class="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-xs font-medium text-[#1d1d1f] transition shrink-0">
+            Chat Tổng →
+          </button>
+        </div>
+
+        <div id="module-chat-messages" class="flex-1 p-3.5 sm:p-6 overflow-y-auto space-y-3 bg-[#f5f5f7]/40 max-h-[56dvh]"></div>
+
+        <form onsubmit="sendModuleChatMessage(event)" class="p-3 sm:p-4 border-t border-neutral-200/80 bg-white flex items-center gap-2 safe-pb">
+          <input id="module-chat-input" type="text" required autocomplete="off" placeholder="Nhắn tin cho nhóm phân hệ..." class="flex-1 px-4 py-3 rounded-2xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] transition" />
+          <button type="submit" class="px-5 py-3 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs sm:text-sm font-semibold transition shrink-0">
+            Gửi
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING GENERAL CHAT BUTTON (SAFE-AREA AWARE) ==================== -->
+  <button
+    id="floating-general-chat-btn"
+    onclick="toggleGeneralChatModal(true)"
+    aria-label="Mở Kênh Chat Tổng"
+    style="bottom: max(1rem, env(safe-area-inset-bottom, 1rem));"
+    class="hidden fixed right-4 sm:right-6 z-30 bg-[#1d1d1f] hover:bg-black text-white px-4 py-3 rounded-full shadow-xl border border-white/15 flex items-center gap-2 text-xs font-semibold active:scale-95 transition"
+  >
+    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+    <span>Chat Tổng</span>
+  </button>
+
+  <!-- ==================== GLOBAL GENERAL CHAT MODAL (MOBILE NEAR-FULLSCREEN / DESKTOP CORNER) ==================== -->
+  <div id="general-chat-modal" onclick="toggleGeneralChatModal(false)" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50">
+    <div
+      onclick="event.stopPropagation()"
+      class="fixed inset-x-3 bottom-3 h-[80dvh] sm:inset-auto sm:right-6 sm:bottom-6 sm:w-[400px] sm:h-[540px] bg-white rounded-3xl border border-neutral-200 shadow-2xl overflow-hidden flex flex-col"
+    >
+      <div class="bg-[#0B0B0C] text-white px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0"></span>
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold truncate">Kênh Chat Tổng ADEXT</h3>
+            <p class="text-[11px] text-neutral-400 truncate">Chung cho cả 2 nhóm ACC & AEB và LDA & LTA</p>
+          </div>
+        </div>
+        <button onclick="toggleGeneralChatModal(false)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs text-white flex items-center justify-center transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div id="general-chat-messages" class="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#f5f5f7]"></div>
+
+      <form onsubmit="sendGeneralChatMessage(event)" class="p-3 border-t border-neutral-200 bg-white flex items-center gap-2 safe-pb shrink-0">
+        <input id="general-chat-input" type="text" required autocomplete="off" placeholder="Nhập tin nhắn chung..." class="flex-1 px-3.5 py-2.5 rounded-2xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3]" />
+        <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#1d1d1f] hover:bg-black text-white text-xs font-semibold transition shrink-0">
+          Gửi
+        </button>
+      </form>
     </div>
   </div>
 
   <!-- ==================== CUSTOM MODAL ==================== -->
-  <div id="custom-modal-backdrop" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-neutral-200 max-w-md w-full p-6 shadow-2xl">
+  <div id="custom-modal-backdrop" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-neutral-200 max-w-md w-full p-5 sm:p-6 shadow-2xl">
       <h3 id="modal-title" class="text-base font-semibold text-[#1d1d1f] mb-1"></h3>
-      <p id="modal-desc" class="text-xs text-[#6e6e73] mb-4"></p>
-      <input id="modal-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3] mb-5" />
+      <p id="modal-desc" class="text-xs text-[#6e6e73] mb-4 leading-relaxed"></p>
+      <input id="modal-input" type="text" class="w-full px-3.5 py-3 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] mb-5" />
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl border border-neutral-200 text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f]">
+        <button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f]">
           Hủy
         </button>
-        <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium">
+        <button id="modal-confirm-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold">
           Xác nhận
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== LIGHTBOX MODAL ==================== -->
-  <div id="media-lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-neutral-800">
-      <div class="bg-[#1d1d1f] text-white px-6 py-4 flex items-center justify-between gap-4">
+  <!-- ==================== LIGHTBOX MODAL (WITH DOWNLOAD & DELETE) ==================== -->
+  <div id="media-lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-neutral-800 flex flex-col max-h-[90dvh]">
+      <div class="bg-[#0B0B0C] text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 shrink-0">
         <div class="min-w-0">
           <h3 id="lightbox-title" class="text-sm font-semibold truncate"></h3>
-          <p id="lightbox-meta" class="text-xs text-neutral-400 mt-0.5 truncate"></p>
+          <p id="lightbox-meta" class="text-[11px] text-neutral-400 mt-0.5 truncate"></p>
         </div>
-        <button onclick="closeLightbox()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3.5 py-1.5 rounded-full transition shrink-0">
-          Đóng ✕
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="lightbox-download-btn" href="#" target="_blank" download class="text-xs bg-[#0071e3] hover:bg-[#0077ed] text-white px-3 py-1.5 rounded-full font-medium transition">
+            Tải về
+          </a>
+          <button id="lightbox-delete-btn" type="button" class="hidden text-xs bg-red-600/90 hover:bg-red-600 text-white px-3 py-1.5 rounded-full font-medium transition">
+            Xóa
+          </button>
+          <button onclick="closeLightbox()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-full transition">
+            ✕
+          </button>
+        </div>
       </div>
-      <div id="lightbox-content" class="bg-neutral-950 flex items-center justify-center max-h-[75vh] overflow-hidden"></div>
+      <div id="lightbox-content" class="bg-neutral-950 flex items-center justify-center flex-1 overflow-hidden"></div>
     </div>
   </div>
 
@@ -872,13 +1148,18 @@
     let meetConfig = {
       allowAccGroup: false,
       allowLdaGroup: false,
-      roomName: 'ADEXT-ADAS-Research-Room-2026'
+      roomName: 'ADEXT-ADAS-Global-Room'
     };
     let meetMessages = [];
+    let moduleChatMessages = {
+      acc_aeb: [],
+      lda_lta: []
+    };
+    let generalChatMessages = [];
 
     let activeView = 'auth'; // 'auth' | 'dashboard' | 'admin' | 'workspace' | 'meet'
     let activeModule = null; // 'acc_aeb' | 'lda_lta'
-    let activeWorkspaceTab = 'docs';
+    let activeWorkspaceTab = 'docs'; // 'docs' | 'media' | 'chat'
     let selectedDocId = null;
     let mediaFilter = 'all';
 
@@ -886,7 +1167,104 @@
     let isLocalTyping = false;
 
     // =========================================================================
-    // 2. REAL-TIME CLOUD LISTENERS (FIRESTORE)
+    // 2. SMART AUTO-HIDE STICKY HEADER (SCROLL REACTIVE)
+    // =========================================================================
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    function initSmartHeaderBehavior() {
+      const header = document.getElementById('global-header');
+
+      window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+          window.requestAnimationFrame(() => {
+            const currentScrollY = window.scrollY;
+            if (activeView === 'auth' || activeView === 'meet') {
+              header.classList.remove('header-hidden');
+            } else if (currentScrollY > 95 && currentScrollY > lastScrollY + 8) {
+              header.classList.add('header-hidden');
+            } else if (currentScrollY < lastScrollY - 4 || currentScrollY <= 50) {
+              header.classList.remove('header-hidden');
+            }
+            lastScrollY = currentScrollY;
+            scrollTicking = false;
+          });
+          scrollTicking = true;
+        }
+      }, { passive: true });
+
+      window.addEventListener('mousemove', (e) => {
+        if (e.clientY <= 24 && activeView !== 'auth') {
+          header.classList.remove('header-hidden');
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // 3. MOBILE DRAWER & OUTLINE DRAWER CONTROLLERS
+    // =========================================================================
+    function openMobileDrawer() {
+      if (!currentUser) return;
+      document.getElementById('mobile-drawer-avatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
+      document.getElementById('mobile-drawer-fullname').textContent = currentUser.fullName;
+      document.getElementById('mobile-drawer-role').textContent = currentUser.isAdmin
+        ? 'Quản trị viên cao nhất (Admin)'
+        : `@${currentUser.username}`;
+      updateMobileDrawerNavState();
+
+      document.getElementById('mobile-drawer-backdrop').classList.remove('hidden');
+      requestAnimationFrame(() => {
+        document.getElementById('mobile-drawer').classList.remove('translate-x-full');
+      });
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('mobile-drawer-backdrop').classList.add('hidden');
+      }, 280);
+    }
+
+    function handleMobileNavModule(moduleKey) {
+      const allowed = currentUser?.isAdmin || Boolean(currentUser?.permissions?.[moduleKey]);
+      if (!allowed) {
+        showToast('Bạn chưa được Admin Anduong123 cấp quyền truy cập mục này.', true);
+        return;
+      }
+      closeMobileDrawer();
+      openModule(moduleKey);
+    }
+
+    function handleMobileNavMeet() {
+      if (!canUserJoinMeet(currentUser)) {
+        showToast('Bạn chưa được Admin Anduong123 cấp quyền vào phòng họp.', true);
+        return;
+      }
+      closeMobileDrawer();
+      openMeetRoom();
+    }
+
+    function toggleMobileOutlineDrawer() {
+      const sidebar = document.getElementById('outline-sidebar-drawer');
+      const backdrop = document.getElementById('mobile-outline-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => sidebar.classList.remove('-translate-x-full'));
+      } else {
+        closeMobileOutlineDrawer();
+      }
+    }
+
+    function closeMobileOutlineDrawer() {
+      const sidebar = document.getElementById('outline-sidebar-drawer');
+      const backdrop = document.getElementById('mobile-outline-backdrop');
+      sidebar.classList.add('-translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 260);
+    }
+
+    // =========================================================================
+    // 4. REAL-TIME CLOUD LISTENERS (FIRESTORE)
     // =========================================================================
     function setCloudStatus(state, label) {
       const dot = document.getElementById('cloud-status-dot');
@@ -927,19 +1305,23 @@
         firestore.collection('adext_users').onSnapshot(
           (snapshot) => {
             users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setCloudStatus('synced', 'Cloud Synced');
+            setCloudStatus('synced', 'Cloud Live');
 
             const savedUid = localStorage.getItem(SESSION_KEY);
             if (savedUid) {
               const matched = users.find(u => u.id === savedUid);
               if (matched) {
                 currentUser = matched;
+                updateNavigationPermissionsUI();
                 if (activeView === 'auth') {
                   showView('dashboard');
                 } else if (activeView === 'dashboard') {
                   renderDashboard();
                 } else if (activeView === 'admin') {
                   renderAdminTable();
+                } else if (activeView === 'workspace' && !currentUser.isAdmin && !currentUser.permissions?.[activeModule]) {
+                  showToast('Admin đã thu hồi quyền truy cập phân hệ này.', true);
+                  navigateHome();
                 } else if (activeView === 'meet' && !canUserJoinMeet(currentUser)) {
                   showToast('Admin đã thu hồi quyền tham gia phòng họp của bạn.', true);
                   leaveMeetRoom();
@@ -959,8 +1341,9 @@
         firestore.collection('adext_settings').doc('meet_config').onSnapshot(
           (doc) => {
             if (doc.exists) {
-              meetConfig = { ...meetConfig, ...doc.data() };
+              meetConfig = { ...meetConfig, ...doc.data(), roomName: 'ADEXT-ADAS-Global-Room' };
               if (currentUser) {
+                updateNavigationPermissionsUI();
                 if (activeView === 'dashboard') renderDashboard();
                 if (activeView === 'admin') renderAdminMeetControls();
                 if (activeView === 'meet') {
@@ -986,7 +1369,33 @@
           }
         );
 
-        // 4. Modules Outlines & Docs Listener
+        // 4. Module Internal Chats Listener
+        firestore.collection('adext_module_chats').orderBy('timestamp', 'asc').limitToLast(150).onSnapshot(
+          (snapshot) => {
+            moduleChatMessages = { acc_aeb: [], lda_lta: [] };
+            snapshot.docs.forEach(d => {
+              const data = { id: d.id, ...d.data() };
+              if (data.module === 'acc_aeb' || data.module === 'lda_lta') {
+                moduleChatMessages[data.module].push(data);
+              }
+            });
+            if (activeView === 'workspace' && activeWorkspaceTab === 'chat') {
+              renderModuleChatMessages();
+            }
+          }
+        );
+
+        // 5. General Chat Listener
+        firestore.collection('adext_general_chat').orderBy('timestamp', 'asc').limitToLast(150).onSnapshot(
+          (snapshot) => {
+            generalChatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (!document.getElementById('general-chat-modal').classList.contains('hidden')) {
+              renderGeneralChatMessages();
+            }
+          }
+        );
+
+        // 6. Modules Outlines & Docs Listener
         firestore.collection('adext_modules').onSnapshot(
           (snapshot) => {
             snapshot.docs.forEach(doc => {
@@ -995,7 +1404,7 @@
                 trees[doc.id] = Array.isArray(data.tree) ? data.tree : [];
               }
             });
-            setCloudStatus('synced', 'Cloud Synced');
+            setCloudStatus('synced', 'Cloud Live');
 
             if (activeView === 'workspace' && activeWorkspaceTab === 'docs') {
               renderOutlineTree();
@@ -1004,11 +1413,11 @@
           }
         );
 
-        // 5. Experimental Media Gallery Listener
+        // 7. Experimental Media Gallery Listener
         firestore.collection('adext_media').onSnapshot(
           (snapshot) => {
             mediaList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            setCloudStatus('synced', 'Cloud Synced');
+            setCloudStatus('synced', 'Cloud Live');
 
             if (activeView === 'workspace' && activeWorkspaceTab === 'media') {
               renderMediaGallery();
@@ -1030,7 +1439,7 @@
           tree: trees[moduleKey],
           updatedAt: new Date().toISOString()
         });
-        setCloudStatus('synced', 'Cloud Synced');
+        setCloudStatus('synced', 'Cloud Live');
         updateSaveIndicator('saved');
       } catch (err) {
         console.error('Save tree error:', err);
@@ -1053,7 +1462,7 @@
     }
 
     // =========================================================================
-    // 3. MEET PERMISSION HELPER LOGIC
+    // 5. NAVIGATION MENU BAR & PERMISSION UI SYNC
     // =========================================================================
     function canUserJoinMeet(user) {
       if (!user) return false;
@@ -1071,13 +1480,98 @@
       return 'Chỉ tài khoản được cấp quyền riêng';
     }
 
+    function updateNavigationPermissionsUI() {
+      if (!currentUser) return;
+      const canAcc = currentUser.isAdmin || Boolean(currentUser.permissions?.acc_aeb);
+      const canLda = currentUser.isAdmin || Boolean(currentUser.permissions?.lda_lta);
+      const canMeet = canUserJoinMeet(currentUser);
+
+      // Desktop Menu Bar Buttons
+      const btnHome = document.getElementById('nav-btn-dashboard');
+      const btnAcc = document.getElementById('nav-btn-acc');
+      const btnLda = document.getElementById('nav-btn-lda');
+      const btnMeet = document.getElementById('nav-btn-meet');
+      const btnAdmin = document.getElementById('nav-btn-admin');
+
+      btnHome.className = activeView === 'dashboard'
+        ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1d1d1f] transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
+
+      applyNavBtnAccess(btnAcc, 'nav-lock-acc', canAcc, activeView === 'workspace' && activeModule === 'acc_aeb', 'bg-[#0071e3] text-white');
+      applyNavBtnAccess(btnLda, 'nav-lock-lda', canLda, activeView === 'workspace' && activeModule === 'lda_lta', 'bg-[#0d9488] text-white');
+      applyNavBtnAccess(btnMeet, 'nav-lock-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
+
+      if (currentUser.isAdmin) {
+        btnAdmin.classList.remove('hidden');
+        btnAdmin.className = activeView === 'admin'
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-400 text-black transition flex items-center gap-1.5'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-amber-300 hover:bg-amber-400/15 transition flex items-center gap-1.5';
+      } else {
+        btnAdmin.classList.add('hidden');
+      }
+
+      updateMobileDrawerNavState();
+    }
+
+    function applyNavBtnAccess(btn, lockId, isAllowed, isActive, activeClasses) {
+      const lockIcon = document.getElementById(lockId);
+      if (!isAllowed) {
+        btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-500 opacity-45 cursor-not-allowed flex items-center gap-1.5';
+        btn.title = 'Chưa được Admin Anduong123 cấp quyền';
+        if (lockIcon) lockIcon.classList.remove('hidden');
+      } else {
+        btn.title = '';
+        if (lockIcon) lockIcon.classList.add('hidden');
+        btn.className = isActive
+          ? `px-3.5 py-1.5 rounded-full text-xs font-semibold ${activeClasses} transition flex items-center gap-1.5`
+          : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
+      }
+    }
+
+    function updateMobileDrawerNavState() {
+      if (!currentUser) return;
+      const canAcc = currentUser.isAdmin || Boolean(currentUser.permissions?.acc_aeb);
+      const canLda = currentUser.isAdmin || Boolean(currentUser.permissions?.lda_lta);
+      const canMeet = canUserJoinMeet(currentUser);
+
+      const mHome = document.getElementById('mnav-btn-dashboard');
+      mHome.className = activeView === 'dashboard'
+        ? 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-semibold bg-white text-[#1d1d1f] flex items-center justify-between transition'
+        : 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 flex items-center justify-between transition';
+
+      applyMobileNavState('mnav-btn-acc', 'mnav-status-acc', canAcc, activeView === 'workspace' && activeModule === 'acc_aeb', 'bg-[#0071e3] text-white');
+      applyMobileNavState('mnav-btn-lda', 'mnav-status-lda', canLda, activeView === 'workspace' && activeModule === 'lda_lta', 'bg-[#0d9488] text-white');
+      applyMobileNavState('mnav-btn-meet', 'mnav-status-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
+
+      const mAdmin = document.getElementById('mnav-btn-admin');
+      if (currentUser.isAdmin) {
+        mAdmin.classList.remove('hidden');
+      } else {
+        mAdmin.classList.add('hidden');
+      }
+    }
+
+    function applyMobileNavState(btnId, statusId, allowed, isActive, activeClass) {
+      const btn = document.getElementById(btnId);
+      const status = document.getElementById(statusId);
+      if (!allowed) {
+        btn.className = 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-500 opacity-45 cursor-not-allowed flex items-center justify-between';
+        status.textContent = '🔒 Khóa';
+      } else {
+        status.textContent = isActive ? 'Đang mở' : '→';
+        btn.className = isActive
+          ? `w-full px-4 py-3.5 rounded-2xl text-left text-sm font-semibold ${activeClass} flex items-center justify-between transition`
+          : 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 flex items-center justify-between transition';
+      }
+    }
+
     // =========================================================================
-    // 4. TOAST & CUSTOM MODAL
+    // 6. TOAST & CUSTOM MODAL
     // =========================================================================
     function showToast(message, isError = false) {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-2xl shadow-xl border text-xs font-medium transition-all duration-300 ${
+      el.className = `px-4 py-3 rounded-2xl shadow-xl border text-xs font-medium transition-all duration-300 max-w-sm ${
         isError ? 'bg-red-950 text-white border-red-800' : 'bg-[#1d1d1f] text-white border-neutral-700'
       }`;
       el.textContent = message;
@@ -1125,7 +1619,7 @@
     }
 
     // =========================================================================
-    // 5. AUTHENTICATION & VIEW ROUTER
+    // 7. AUTHENTICATION & VIEW ROUTER
     // =========================================================================
     function switchAuthTab(mode) {
       const loginForm = document.getElementById('form-login');
@@ -1282,30 +1776,33 @@
       activeModule = null;
       selectedDocId = null;
       showView('dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function showView(viewName) {
       activeView = viewName;
+      const header = document.getElementById('global-header');
+      const floatChatBtn = document.getElementById('floating-general-chat-btn');
+      header.classList.remove('header-hidden');
+
       document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
       document.getElementById('view-workspace').classList.add('hidden');
       document.getElementById('view-meet').classList.add('hidden');
 
-      const userControls = document.getElementById('header-user-controls');
-      const backBtn = document.getElementById('btn-back-dashboard');
-      const breadcrumb = document.getElementById('header-breadcrumb');
-
       if (viewName === 'auth') {
-        userControls.classList.add('hidden');
-        breadcrumb.classList.add('hidden');
+        header.classList.add('hidden');
+        floatChatBtn.classList.add('hidden');
         document.getElementById('view-auth').classList.remove('hidden');
         return;
       }
 
       currentUser = users.find(u => u.id === currentUser.id) || currentUser;
 
-      userControls.classList.remove('hidden');
+      header.classList.remove('hidden');
+      floatChatBtn.classList.remove('hidden');
+
       document.getElementById('header-user-avatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
       document.getElementById('header-user-name').textContent = currentUser.fullName;
 
@@ -1315,29 +1812,19 @@
         document.getElementById('header-admin-badge').classList.add('hidden');
       }
 
+      updateNavigationPermissionsUI();
+
       if (viewName === 'dashboard') {
-        backBtn.classList.add('hidden');
-        breadcrumb.classList.add('hidden');
         renderDashboard();
         document.getElementById('view-dashboard').classList.remove('hidden');
       } else if (viewName === 'admin') {
-        backBtn.classList.remove('hidden');
-        breadcrumb.classList.remove('hidden');
-        breadcrumb.innerHTML = '<span>/</span><span class="text-amber-400 font-medium">Quản lý & Cấp quyền</span>';
         renderAdminTable();
         document.getElementById('view-admin').classList.remove('hidden');
       } else if (viewName === 'meet') {
-        backBtn.classList.remove('hidden');
-        breadcrumb.classList.remove('hidden');
-        breadcrumb.innerHTML = '<span>/</span><span class="text-emerald-400 font-medium">3. ADEXT Meet</span>';
         document.getElementById('view-meet').classList.remove('hidden');
       } else if (viewName === 'workspace') {
-        backBtn.classList.remove('hidden');
-        breadcrumb.classList.remove('hidden');
         const isAcc = activeModule === 'acc_aeb';
         const label = isAcc ? '1. ACC & AEB' : '2. LDA & LTA';
-        const accentText = isAcc ? 'text-blue-400' : 'text-teal-400';
-        breadcrumb.innerHTML = `<span>/</span><span class="${accentText} font-medium">${label}</span>`;
         document.getElementById('workspace-module-title').textContent = label;
         document.getElementById('workspace-module-badge').className = `w-2.5 h-2.5 rounded-full ${isAcc ? 'bg-[#0071e3]' : 'bg-[#0d9488]'}`;
         renderWorkspace();
@@ -1346,7 +1833,7 @@
     }
 
     // =========================================================================
-    // 6. DASHBOARD & ADMIN PERMISSION PANEL
+    // 8. DASHBOARD & ADMIN PERMISSION PANEL (MOBILE CARDS + DESKTOP TABLE)
     // =========================================================================
     function renderDashboard() {
       document.getElementById('dashboard-greeting').textContent = `Xin chào, ${currentUser.fullName}`;
@@ -1355,7 +1842,7 @@
       if (currentUser.isAdmin) {
         adminCard.classList.remove('hidden');
         const memberCount = users.filter(u => !u.isAdmin).length;
-        document.getElementById('admin-user-count-label').textContent = `${memberCount} tài khoản thành viên`;
+        document.getElementById('admin-user-count-label').textContent = `${memberCount} thành viên`;
       } else {
         adminCard.classList.add('hidden');
       }
@@ -1373,7 +1860,7 @@
       const isAcc = moduleKey === 'acc_aeb';
 
       if (hasAccess) {
-        card.className = `apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px] cursor-pointer ${
+        card.className = `apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-pointer ${
           isAcc ? 'hover:border-[#0071e3]' : 'hover:border-[#0d9488]'
         }`;
         badge.className = `text-xs font-semibold px-3 py-1 rounded-full ${
@@ -1382,7 +1869,7 @@
         badge.textContent = 'Đã cấp quyền';
         footer.innerHTML = `<span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">Truy cập không gian làm việc</span><span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">→</span>`;
       } else {
-        card.className = 'rounded-3xl p-8 border border-neutral-200 bg-white/70 opacity-75 flex flex-col justify-between min-h-[290px] cursor-not-allowed';
+        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-not-allowed';
         badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
         badge.textContent = 'Chưa được cấp quyền';
         footer.innerHTML = `<span class="text-[#86868b]">Liên hệ Admin Anduong123 để mở quyền</span>`;
@@ -1396,12 +1883,12 @@
       const footer = document.getElementById('footer-meet');
 
       if (allowed) {
-        card.className = 'apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px] cursor-pointer hover:border-[#10b981]';
+        card.className = 'apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-pointer hover:border-[#10b981]';
         badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-[#10b981]';
         badge.textContent = 'Được phép họp';
         footer.innerHTML = `<span class="text-[#10b981]">Tham gia phòng họp ngay</span><span class="text-[#10b981]">→</span>`;
       } else {
-        card.className = 'rounded-3xl p-8 border border-neutral-200 bg-white/70 opacity-75 flex flex-col justify-between min-h-[290px] cursor-not-allowed';
+        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-not-allowed';
         badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
         badge.textContent = 'Chưa được cấp quyền';
         footer.innerHTML = `<span class="text-[#86868b]">Chờ Admin Anduong123 cho phép</span>`;
@@ -1414,15 +1901,23 @@
         showToast('Bạn chưa được Admin Anduong123 cấp quyền truy cập mục này.', true);
         return;
       }
+      if (activeView === 'meet') {
+        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
+      }
       activeModule = moduleKey;
       activeWorkspaceTab = 'docs';
       selectedDocId = findFirstDocId(trees[moduleKey]);
       showView('workspace');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openAdminPanel() {
       if (!currentUser.isAdmin) return;
+      if (activeView === 'meet') {
+        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
+      }
       showView('admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderAdminMeetControls() {
@@ -1430,14 +1925,14 @@
       const ldaBtn = document.getElementById('btn-meet-group-lda');
 
       accBtn.className = meetConfig.allowAccGroup
-        ? 'px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#0071e3] text-white border border-[#0071e3] transition'
-        : 'px-4 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0071e3] transition';
-      accBtn.textContent = meetConfig.allowAccGroup ? '✓ Nhóm 1. ACC & AEB (Đang mở)' : 'Nhóm 1. ACC & AEB (Đang tắt)';
+        ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#0071e3] text-white border border-[#0071e3] transition'
+        : 'px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0071e3] transition';
+      accBtn.textContent = meetConfig.allowAccGroup ? '✓ Nhóm 1. ACC & AEB' : 'Nhóm 1. ACC & AEB';
 
       ldaBtn.className = meetConfig.allowLdaGroup
-        ? 'px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#0d9488] text-white border border-[#0d9488] transition'
-        : 'px-4 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0d9488] transition';
-      ldaBtn.textContent = meetConfig.allowLdaGroup ? '✓ Nhóm 2. LDA & LTA (Đang mở)' : 'Nhóm 2. LDA & LTA (Đang tắt)';
+        ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#0d9488] text-white border border-[#0d9488] transition'
+        : 'px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0d9488] transition';
+      ldaBtn.textContent = meetConfig.allowLdaGroup ? '✓ Nhóm 2. LDA & LTA' : 'Nhóm 2. LDA & LTA';
     }
 
     async function toggleMeetGroupPolicy(field) {
@@ -1473,10 +1968,13 @@
     function renderAdminTable() {
       renderAdminMeetControls();
       const tbody = document.getElementById('admin-users-tbody');
+      const mobileCards = document.getElementById('admin-users-mobile-cards');
       const emptyBox = document.getElementById('admin-empty-users');
       const nonAdminUsers = users.filter(u => !u.isAdmin);
 
       tbody.innerHTML = '';
+      mobileCards.innerHTML = '';
+
       if (nonAdminUsers.length === 0) {
         emptyBox.classList.remove('hidden');
         return;
@@ -1490,12 +1988,13 @@
           (meetConfig.allowLdaGroup && u.permissions?.lda_lta);
         const effectiveMeet = directMeet || groupMeet;
 
+        // 1. Desktop Row
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#f5f5f7]/60 transition';
         tr.innerHTML = `
-          <td class="py-4 px-6 font-medium text-[#1d1d1f]">${escapeHtml(u.fullName)}</td>
-          <td class="py-4 px-6 text-[#6e6e73]">@${escapeHtml(u.username)}</td>
-          <td class="py-4 px-6 text-center">
+          <td class="py-4 px-5 font-medium text-[#1d1d1f]">${escapeHtml(u.fullName)}</td>
+          <td class="py-4 px-5 text-[#6e6e73]">@${escapeHtml(u.username)}</td>
+          <td class="py-4 px-5 text-center">
             <button onclick="togglePermission('${u.id}', 'acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
               u.permissions?.acc_aeb
                 ? 'bg-[#0071e3] text-white border-[#0071e3]'
@@ -1504,7 +2003,7 @@
               ${u.permissions?.acc_aeb ? '✓ Cho phép' : 'Đã khóa'}
             </button>
           </td>
-          <td class="py-4 px-6 text-center">
+          <td class="py-4 px-5 text-center">
             <button onclick="togglePermission('${u.id}', 'lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
               u.permissions?.lda_lta
                 ? 'bg-[#0d9488] text-white border-[#0d9488]'
@@ -1513,7 +2012,7 @@
               ${u.permissions?.lda_lta ? '✓ Cho phép' : 'Đã khóa'}
             </button>
           </td>
-          <td class="py-4 px-6 text-center">
+          <td class="py-4 px-5 text-center">
             <button onclick="togglePermission('${u.id}', 'meet')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
               effectiveMeet
                 ? 'bg-[#10b981] text-white border-[#10b981]'
@@ -1522,13 +2021,69 @@
               ${directMeet ? '✓ Cấp riêng' : groupMeet ? '✓ Theo nhóm' : 'Đã khóa'}
             </button>
           </td>
-          <td class="py-4 px-6 text-right">
+          <td class="py-4 px-5 text-right">
             <button onclick="deleteUserAccount('${u.id}', '${escapeHtml(u.username)}')" class="text-xs text-red-600 hover:underline">
               Xóa
             </button>
           </td>
         `;
         tbody.appendChild(tr);
+
+        // 2. Mobile Vertical Card (< 768px)
+        const mCard = document.createElement('div');
+        mCard.className = 'bg-white border border-neutral-200/90 rounded-3xl p-4 apple-card flex flex-col gap-3.5';
+        mCard.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-[#1d1d1f] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                ${escapeHtml(u.fullName.charAt(0).toUpperCase())}
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-[#1d1d1f] truncate">${escapeHtml(u.fullName)}</p>
+                <p class="text-xs text-[#6e6e73] truncate">@${escapeHtml(u.username)}</p>
+              </div>
+            </div>
+            <button onclick="deleteUserAccount('${u.id}', '${escapeHtml(u.username)}')" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-medium shrink-0">
+              Xóa
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2.5 rounded-2xl">
+              <span class="text-xs font-medium text-[#1d1d1f]">1. ACC & AEB</span>
+              <button onclick="togglePermission('${u.id}', 'acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                u.permissions?.acc_aeb
+                  ? 'bg-[#0071e3] text-white border-[#0071e3]'
+                  : 'bg-white text-[#6e6e73] border-neutral-300'
+              }">
+                ${u.permissions?.acc_aeb ? '✓ Cho phép' : 'Đã khóa'}
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2.5 rounded-2xl">
+              <span class="text-xs font-medium text-[#1d1d1f]">2. LDA & LTA</span>
+              <button onclick="togglePermission('${u.id}', 'lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                u.permissions?.lda_lta
+                  ? 'bg-[#0d9488] text-white border-[#0d9488]'
+                  : 'bg-white text-[#6e6e73] border-neutral-300'
+              }">
+                ${u.permissions?.lda_lta ? '✓ Cho phép' : 'Đã khóa'}
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2.5 rounded-2xl">
+              <span class="text-xs font-medium text-[#1d1d1f]">3. ADEXT Meet</span>
+              <button onclick="togglePermission('${u.id}', 'meet')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+                effectiveMeet
+                  ? 'bg-[#10b981] text-white border-[#10b981]'
+                  : 'bg-white text-[#6e6e73] border-neutral-300'
+              }">
+                ${directMeet ? '✓ Cấp riêng' : groupMeet ? '✓ Theo nhóm' : 'Đã khóa'}
+              </button>
+            </div>
+          </div>
+        `;
+        mobileCards.appendChild(mCard);
       });
     }
 
@@ -1571,7 +2126,7 @@
     }
 
     // =========================================================================
-    // 7. ADEXT MEET (VIDEO CALL + REAL-TIME CHAT)
+    // 9. ADEXT MEET (JITSI WEBRTC + REAL-TIME CHAT)
     // =========================================================================
     function openMeetRoom() {
       if (!canUserJoinMeet(currentUser)) {
@@ -1580,8 +2135,7 @@
       }
 
       const displayName = encodeURIComponent(currentUser.fullName + (currentUser.isAdmin ? ' (Admin)' : ''));
-      const roomSlug = encodeURIComponent(meetConfig.roomName || 'ADEXT-ADAS-Research-Room-2026');
-      const jitsiUrl = `https://meet.jit.si/${roomSlug}#userInfo.displayName="${displayName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
+      const jitsiUrl = `https://meet.jit.si/ADEXT-ADAS-Global-Room#userInfo.displayName="${displayName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
 
       document.getElementById('jitsi-meet-iframe').src = jitsiUrl;
       updateMeetScopeBadge();
@@ -1677,30 +2231,168 @@
     }
 
     // =========================================================================
-    // 8. WORKSPACE: OUTLINE FILE EXPLORER & WORD-LIKE DOCS
+    // 10. MODULE INTERNAL CHAT & GLOBAL GENERAL CHAT
+    // =========================================================================
+    function renderModuleChatMessages() {
+      const box = document.getElementById('module-chat-messages');
+      if (!box || !activeModule) return;
+
+      const isAcc = activeModule === 'acc_aeb';
+      document.getElementById('module-chat-channel-tag').textContent = isAcc ? 'Kênh nội bộ 1. ACC & AEB' : 'Kênh nội bộ 2. LDA & LTA';
+      document.getElementById('module-chat-channel-tag').className = `text-[10px] font-semibold uppercase tracking-widest block ${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}`;
+      document.getElementById('module-chat-channel-title').textContent = isAcc ? 'Thảo luận nhóm ACC & AEB' : 'Thảo luận nhóm LDA & LTA';
+
+      const msgs = moduleChatMessages[activeModule] || [];
+      if (msgs.length === 0) {
+        box.innerHTML = `<div class="py-12 text-center text-xs text-[#86868b]">Chưa có tin nhắn nào trong kênh nội bộ này. Hãy bắt đầu cuộc trò chuyện!</div>`;
+        return;
+      }
+
+      const myBubbleClass = isAcc ? 'bg-[#0071e3] text-white' : 'bg-[#0d9488] text-white';
+
+      box.innerHTML = msgs
+        .map(m => {
+          const isMe = m.senderId === currentUser?.id;
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <span class="text-[11px] text-[#6e6e73] mb-1 px-1">
+                ${escapeHtml(m.senderName)} ${m.isAdmin ? '• Admin' : ''} • ${escapeHtml(m.time || '')}
+              </span>
+              <div class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm max-w-[84%] break-words shadow-2xs ${
+                isMe ? myBubbleClass : 'bg-white border border-neutral-200/80 text-[#1d1d1f]'
+              }">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendModuleChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('module-chat-input');
+      const text = input.value.trim();
+      if (!text || !currentUser || !activeModule) return;
+
+      input.value = '';
+      try {
+        const msgId = 'modmsg-' + Date.now();
+        await firestore.collection('adext_module_chats').doc(msgId).set({
+          module: activeModule,
+          senderId: currentUser.id,
+          senderName: currentUser.fullName,
+          isAdmin: Boolean(currentUser.isAdmin),
+          text,
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        console.error(err);
+        showToast('Không gửi được tin nhắn.', true);
+      }
+    }
+
+    function toggleGeneralChatModal(open) {
+      const modal = document.getElementById('general-chat-modal');
+      if (open) {
+        modal.classList.remove('hidden');
+        renderGeneralChatMessages();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderGeneralChatMessages() {
+      const box = document.getElementById('general-chat-messages');
+      if (!box) return;
+
+      if (generalChatMessages.length === 0) {
+        box.innerHTML = `<div class="py-12 text-center text-xs text-[#86868b]">Chưa có tin nhắn nào trong Kênh Chat Tổng.</div>`;
+        return;
+      }
+
+      box.innerHTML = generalChatMessages
+        .map(m => {
+          const isMe = m.senderId === currentUser?.id;
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <span class="text-[11px] text-[#6e6e73] mb-1 px-1">
+                ${escapeHtml(m.senderName)} ${m.isAdmin ? '• Admin' : ''} • ${escapeHtml(m.time || '')}
+              </span>
+              <div class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm max-w-[84%] break-words shadow-2xs ${
+                isMe ? 'bg-[#1d1d1f] text-white' : 'bg-white border border-neutral-200/80 text-[#1d1d1f]'
+              }">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendGeneralChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('general-chat-input');
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      input.value = '';
+      try {
+        const msgId = 'genmsg-' + Date.now();
+        await firestore.collection('adext_general_chat').doc(msgId).set({
+          senderId: currentUser.id,
+          senderName: currentUser.fullName,
+          isAdmin: Boolean(currentUser.isAdmin),
+          text,
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        console.error(err);
+        showToast('Không gửi được tin nhắn.', true);
+      }
+    }
+
+    // =========================================================================
+    // 11. WORKSPACE: OUTLINE FILE EXPLORER & WORD-LIKE DOCS
     // =========================================================================
     function switchWorkspaceTab(tab) {
       activeWorkspaceTab = tab;
       const docsBtn = document.getElementById('ws-tab-docs');
       const mediaBtn = document.getElementById('ws-tab-media');
+      const chatBtn = document.getElementById('ws-tab-chat');
+
       const docsPanel = document.getElementById('workspace-docs-panel');
       const mediaPanel = document.getElementById('workspace-media-panel');
+      const chatPanel = document.getElementById('workspace-chat-panel');
       const saveIndicator = document.getElementById('docs-save-indicator');
 
+      const activeClass = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition whitespace-nowrap';
+      const inactiveClass = 'px-3 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap';
+
+      docsBtn.className = tab === 'docs' ? activeClass : inactiveClass;
+      mediaBtn.className = tab === 'media' ? activeClass : inactiveClass;
+      chatBtn.className = tab === 'chat' ? activeClass + ' flex items-center gap-1.5' : inactiveClass + ' flex items-center gap-1.5';
+
+      docsPanel.classList.add('hidden');
+      mediaPanel.classList.add('hidden');
+      chatPanel.classList.add('hidden');
+
       if (tab === 'docs') {
-        docsBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition';
-        mediaBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition';
         docsPanel.classList.remove('hidden');
-        mediaPanel.classList.add('hidden');
         saveIndicator.classList.remove('hidden');
         renderWorkspaceDocs();
-      } else {
-        mediaBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition';
-        docsBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition';
+      } else if (tab === 'media') {
         mediaPanel.classList.remove('hidden');
-        docsPanel.classList.add('hidden');
         saveIndicator.classList.add('hidden');
         renderMediaGallery();
+      } else if (tab === 'chat') {
+        chatPanel.classList.remove('hidden');
+        saveIndicator.classList.add('hidden');
+        renderModuleChatMessages();
       }
     }
 
@@ -1777,6 +2469,7 @@
 
           if (!isFolder) {
             selectedDocId = newNode.id;
+            closeMobileOutlineDrawer();
           }
           renderWorkspaceDocs();
           await persistModuleTree(activeModule);
@@ -1830,6 +2523,7 @@
     function selectDoc(docId) {
       selectedDocId = docId;
       document.getElementById('doc-remote-update-badge').classList.add('hidden');
+      closeMobileOutlineDrawer();
       renderWorkspaceDocs();
     }
 
@@ -1845,7 +2539,7 @@
       if (rootNodes.length === 0) {
         container.innerHTML = `
           <div class="py-10 px-4 text-center text-xs text-[#86868b]">
-            Chưa có mục Outline nào.<br/>Nhấn <strong>+ Thư mục gốc</strong> để tạo cấu trúc.
+            Chưa có mục Outline nào.<br/>Nhấn <strong>+ Thư mục</strong> để tạo cấu trúc.
           </div>
         `;
         return;
@@ -1874,8 +2568,8 @@
 
           const folderBtns = isFolder
             ? `
-              <button onclick="event.stopPropagation(); promptCreateNode('folder', '${node.id}')" title="Tạo thư mục con" class="px-1.5 py-0.5 rounded hover:bg-black/10 text-[11px]">+Mục</button>
-              <button onclick="event.stopPropagation(); promptCreateNode('doc', '${node.id}')" title="Tạo trang Docs" class="px-1.5 py-0.5 rounded hover:bg-black/10 text-[11px]">+Docs</button>
+              <button onclick="event.stopPropagation(); promptCreateNode('folder', '${node.id}')" title="Tạo thư mục con" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">+Mục</button>
+              <button onclick="event.stopPropagation(); promptCreateNode('doc', '${node.id}')" title="Tạo trang Docs" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">+Docs</button>
             `
             : '';
 
@@ -1888,15 +2582,15 @@
             <div>
               <div onclick="${isFolder ? `toggleFolder('${node.id}')` : `selectDoc('${node.id}')`}"
                    style="padding-left: ${padLeft}px"
-                   class="group flex items-center justify-between pr-2 py-1.5 my-0.5 rounded-lg cursor-pointer text-xs transition ${rowClass}">
+                   class="group flex items-center justify-between pr-2 py-2.5 my-0.5 rounded-xl cursor-pointer text-xs transition ${rowClass}">
                 <div class="flex items-center gap-1.5 min-w-0 flex-1">
                   ${iconHtml}
                   <span class="truncate">${escapeHtml(node.title)}</span>
                 </div>
-                <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                <div class="flex items-center gap-0.5 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity shrink-0">
                   ${folderBtns}
-                  <button onclick="event.stopPropagation(); promptRenameNode('${node.id}', '${escapeHtml(node.title)}')" title="Đổi tên" class="px-1 py-0.5 rounded hover:bg-black/10 text-[11px]">✎</button>
-                  <button onclick="event.stopPropagation(); promptDeleteNode('${node.id}', '${escapeHtml(node.title)}')" title="Xóa" class="px-1 py-0.5 rounded hover:text-red-500 text-[11px]">✕</button>
+                  <button onclick="event.stopPropagation(); promptRenameNode('${node.id}', '${escapeHtml(node.title)}')" title="Đổi tên" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">✎</button>
+                  <button onclick="event.stopPropagation(); promptDeleteNode('${node.id}', '${escapeHtml(node.title)}')" title="Xóa" class="px-1.5 py-1 rounded hover:text-red-500 text-[11px]">✕</button>
                 </div>
               </div>
               ${childrenHtml}
@@ -2107,7 +2801,7 @@
     }
 
     // =========================================================================
-    // 9. EXPERIMENTAL MEDIA GALLERY (CLOUDINARY UPLOAD + FIRESTORE SYNC)
+    // 12. EXPERIMENTAL MEDIA GALLERY (CLOUDINARY UPLOAD + LIGHTBOX)
     // =========================================================================
     function onMediaFilePicked(e) {
       const file = e.target.files?.[0];
@@ -2187,6 +2881,7 @@
           url: cloudRes.secure_url,
           publicId: cloudRes.public_id || '',
           uploader: currentUser.fullName,
+          uploaderId: currentUser.id,
           createdAt: new Date().toLocaleString('vi-VN'),
           timestamp: Date.now()
         };
@@ -2245,12 +2940,13 @@
       emptyBox.classList.add('hidden');
 
       items.forEach(item => {
+        const canDelete = currentUser?.isAdmin || item.uploaderId === currentUser?.id || item.uploader === currentUser?.fullName;
         const card = document.createElement('div');
         card.className = 'apple-card bg-white border border-neutral-200/90 rounded-2xl overflow-hidden flex flex-col';
 
         const previewHtml =
           item.mediaType === 'video'
-            ? `<video src="${escapeHtml(item.url)}" controls preload="metadata" class="w-full h-48 object-cover bg-black"></video>`
+            ? `<video src="${escapeHtml(item.url)}" controls playsinline preload="metadata" class="w-full h-48 object-cover bg-black"></video>`
             : `<img src="${escapeHtml(item.url)}" onclick="openLightbox('${item.id}')" alt="${escapeHtml(item.title)}" class="w-full h-48 object-cover cursor-pointer hover:opacity-95 transition" />`;
 
         const badgeColor = item.mediaType === 'video' ? 'bg-[#0071e3] text-white' : 'bg-[#0d9488] text-white';
@@ -2268,8 +2964,9 @@
                 ${escapeHtml(item.title)}
               </h3>
               <div class="flex items-center gap-1 shrink-0">
-                <button onclick="renameMediaItem('${item.id}', '${escapeHtml(item.title)}')" title="Đổi tên" class="p-1 text-[#86868b] hover:text-[#1d1d1f] text-xs">✎</button>
-                <button onclick="deleteMediaItem('${item.id}')" title="Xóa" class="p-1 text-[#86868b] hover:text-red-600 text-xs">✕</button>
+                <a href="${escapeHtml(item.url)}" target="_blank" download title="Tải về" class="p-1.5 text-[#86868b] hover:text-[#0071e3] text-xs">⬇</a>
+                <button onclick="renameMediaItem('${item.id}', '${escapeHtml(item.title)}')" title="Đổi tên" class="p-1.5 text-[#86868b] hover:text-[#1d1d1f] text-xs">✎</button>
+                ${canDelete ? `<button onclick="deleteMediaItem('${item.id}')" title="Xóa" class="p-1.5 text-[#86868b] hover:text-red-600 text-xs">✕</button>` : ''}
               </div>
             </div>
             <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-[#86868b]">
@@ -2309,6 +3006,7 @@
         onConfirm: async () => {
           try {
             await firestore.collection('adext_media').doc(id).delete();
+            closeLightbox();
             showToast('Đã xóa tệp.');
           } catch (err) {
             console.error(err);
@@ -2324,11 +3022,22 @@
 
       document.getElementById('lightbox-title').textContent = item.title;
       document.getElementById('lightbox-meta').textContent = `Tải lên bởi ${item.uploader} • ${item.createdAt}`;
+      document.getElementById('lightbox-download-btn').href = item.url;
+
+      const delBtn = document.getElementById('lightbox-delete-btn');
+      const canDelete = currentUser?.isAdmin || item.uploaderId === currentUser?.id || item.uploader === currentUser?.fullName;
+      if (canDelete) {
+        delBtn.classList.remove('hidden');
+        delBtn.onclick = () => deleteMediaItem(item.id);
+      } else {
+        delBtn.classList.add('hidden');
+      }
+
       const content = document.getElementById('lightbox-content');
       content.innerHTML =
         item.mediaType === 'video'
-          ? `<video src="${escapeHtml(item.url)}" controls autoplay class="max-h-[72vh] w-full"></video>`
-          : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="max-h-[72vh] object-contain" />`;
+          ? `<video src="${escapeHtml(item.url)}" controls autoplay playsinline class="max-h-[72dvh] w-full"></video>`
+          : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title)}" class="max-h-[72dvh] object-contain" />`;
       document.getElementById('media-lightbox').classList.remove('hidden');
     }
 
@@ -2348,9 +3057,10 @@
     }
 
     // =========================================================================
-    // 10. INITIALIZE ON LOAD
+    // 13. INITIALIZE ON LOAD
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      initSmartHeaderBehavior();
       initCloudListeners();
     });
   </script>
