@@ -749,10 +749,10 @@
       </div>
     </div>
 
-    <!-- TAB A: LOCKED STICKY LEFT OUTLINE + MULTI-USER GOOGLE DOCS EDITOR -->
-    <div id="workspace-docs-panel" class="flex-1 flex flex-col lg:flex-row lg:items-start min-h-[calc(100dvh-115px)] relative">
-      <!-- Mobile Outline Drawer Trigger Bar (< 1024px) -->
-      <div class="lg:hidden bg-white border-b border-neutral-200 px-3.5 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-30">
+    <!-- TAB A: LOCKED PINNED LEFT OUTLINE + MULTI-USER GOOGLE DOCS EDITOR -->
+    <div id="workspace-docs-panel" class="flex-1 flex flex-col md:flex-row md:h-[calc(100dvh-106px)] md:overflow-hidden relative">
+      <!-- Mobile Outline Drawer Trigger Bar (< 768px) -->
+      <div class="md:hidden bg-white border-b border-neutral-200 px-3.5 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-30">
         <button onclick="toggleMobileOutlineDrawer()" class="px-3.5 py-2 rounded-xl bg-[#1d1d1f] text-white text-xs font-medium flex items-center gap-2 active:scale-[0.99] transition">
           <span>📁</span>
           <span>Mục lục / Outline</span>
@@ -767,41 +767,45 @@
         </div>
       </div>
 
-      <!-- Mobile Outline Backdrop -->
-      <div id="mobile-outline-backdrop" onclick="closeMobileOutlineDrawer()" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
+      <!-- Mobile Outline Backdrop (< 768px) -->
+      <div id="mobile-outline-backdrop" onclick="closeMobileOutlineDrawer()" class="hidden fixed inset-0 bg-black/50 z-40 md:hidden"></div>
 
-      <!-- Locked Sticky Left Outline Sidebar (Fixed on Desktop >= 1024px, Slide-over Drawer on Mobile) -->
-      <aside id="outline-sidebar-drawer" class="fixed lg:sticky top-0 lg:top-[60px] left-0 h-[100dvh] lg:h-[calc(100dvh-60px)] w-[290px] max-w-[85vw] lg:w-80 border-r border-neutral-200 bg-[#fbfbfd] flex flex-col shrink-0 z-50 lg:z-20 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shadow-2xl lg:shadow-none">
-        <div class="p-4 border-b border-neutral-200/80 flex items-center justify-between gap-2" style="padding-top: max(1rem, env(safe-area-inset-top, 1rem));">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">Mục lục / Outline</h2>
-              <span class="hidden lg:inline-block text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/80 text-[#6e6e73] font-medium">Ghim</span>
+      <!-- Locked Left Outline Sidebar (Always pinned & scrollable independently on Tablet/Desktop >= 768px) -->
+      <aside id="outline-sidebar-drawer" class="fixed md:static top-0 left-0 h-[100dvh] md:h-full w-[290px] max-w-[85vw] md:w-72 lg:w-80 border-r border-neutral-200 bg-[#fbfbfd] flex flex-col shrink-0 z-50 md:z-20 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-out shadow-2xl md:shadow-none select-none">
+        <div class="p-3.5 border-b border-neutral-200/80 bg-[#fbfbfd] shrink-0" style="padding-top: max(0.875rem, env(safe-area-inset-top, 0.875rem));">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f] truncate">Mục lục / Outline</h2>
+              <span class="hidden md:inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium shrink-0" title="Thanh mục lục được ghim cố định">🔒 Ghim</span>
             </div>
-            <p class="text-[11px] text-[#86868b] mt-0.5">Truy cập nhanh các mục</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="promptCreateNode('folder', null)" class="px-2.5 py-1.5 rounded-lg bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-medium transition">
-              + Thư mục
-            </button>
-            <button onclick="closeMobileOutlineDrawer()" class="lg:hidden w-8 h-8 rounded-lg bg-neutral-200 text-xs font-semibold text-[#1d1d1f] flex items-center justify-center">
+            <button onclick="closeMobileOutlineDrawer()" class="md:hidden w-8 h-8 rounded-lg bg-neutral-200 text-xs font-semibold text-[#1d1d1f] flex items-center justify-center shrink-0">
               ✕
+            </button>
+          </div>
+          <!-- Quick Create Action Bar (Locked at top of sidebar) -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="promptCreateNode('folder', null)" class="py-2 px-2.5 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold transition flex items-center justify-center gap-1 shadow-2xs">
+              <span>+</span>
+              <span>Thư mục</span>
+            </button>
+            <button onclick="promptCreateNode('doc', null)" class="py-2 px-2.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-300 text-[#1d1d1f] text-xs font-semibold transition flex items-center justify-center gap-1">
+              <span>+</span>
+              <span>Trang Docs</span>
             </button>
           </div>
         </div>
 
         <div id="outline-tree-container" class="flex-1 p-2.5 overflow-y-auto"></div>
 
-        <div class="p-3 border-t border-neutral-200/80 bg-white safe-pb">
-          <button onclick="promptCreateNode('doc', null)" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-neutral-300 hover:border-[#0071e3] hover:text-[#0071e3] text-xs font-medium text-[#515154] transition">
-            + Tạo trang Docs mới
-          </button>
+        <div class="px-3.5 py-2.5 border-t border-neutral-200/80 bg-white text-[11px] text-[#86868b] flex items-center justify-between shrink-0 safe-pb">
+          <span>Đồng bộ cấu trúc tự động</span>
+          <span id="outline-node-count" class="font-medium text-[#1d1d1f]">0 mục</span>
         </div>
       </aside>
 
-      <!-- Document Editor Canvas -->
-      <section class="flex-1 flex flex-col bg-[#f5f5f7] min-w-0 w-full">
-        <div id="doc-empty-state" class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center min-h-[60dvh]">
+      <!-- Document Editor Canvas (Independent Scroll Container) -->
+      <section class="flex-1 flex flex-col bg-[#f5f5f7] min-w-0 w-full md:h-full md:overflow-hidden">
+        <div id="doc-empty-state" class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center min-h-[60dvh] md:min-h-0">
           <div class="w-14 h-14 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center text-[#0071e3] mb-4 shadow-xs">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -812,13 +816,13 @@
           </div>
           <h3 class="text-base font-semibold text-[#1d1d1f]">Chưa chọn trang tài liệu nào</h3>
           <p class="text-xs text-[#6e6e73] max-w-sm mt-1.5 leading-relaxed">
-            Chọn một mục ở thanh <strong>Mục lục / Outline</strong> bên trái hoặc tạo trang <strong>Docs</strong> mới để bắt đầu đồng soạn thảo nhiều người cùng lúc.
+            Chọn một mục ở thanh <strong>Mục lục / Outline</strong> bên trái hoặc nhấn <strong>+ Trang Docs</strong> để bắt đầu đồng soạn thảo nhiều người cùng lúc.
           </p>
         </div>
 
-        <div id="doc-active-editor" class="hidden flex-1 flex flex-col w-full min-w-0">
+        <div id="doc-active-editor" class="hidden flex-1 flex flex-col w-full min-w-0 md:h-full md:overflow-hidden">
           <!-- Breadcrumb, Live Collaborators Presence & Export Actions -->
-          <div class="bg-white border-b border-neutral-200 px-3.5 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6e6e73]">
+          <div class="bg-white border-b border-neutral-200 px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6e6e73] shrink-0">
             <div class="flex items-center gap-2.5 flex-wrap min-w-0">
               <div id="doc-breadcrumb-path" class="truncate font-medium text-[#1d1d1f] max-w-full sm:max-w-xs"></div>
               <!-- Live Collaborator Avatars -->
@@ -838,7 +842,7 @@
           </div>
 
           <!-- Horizontal Scrollable Word Formatting Ribbon -->
-          <div class="bg-[#fbfbfd] border-b border-neutral-200 px-3 sm:px-6 py-2 flex items-center lg:flex-wrap gap-1 overflow-x-auto no-scrollbar z-20 sticky top-0">
+          <div class="bg-[#fbfbfd] border-b border-neutral-200 px-3 sm:px-6 py-2 flex items-center lg:flex-wrap gap-1 overflow-x-auto no-scrollbar z-20 shrink-0">
             <button type="button" onclick="execDocCmd('undo')" class="word-btn" title="Hoàn tác">↩</button>
             <button type="button" onclick="execDocCmd('redo')" class="word-btn" title="Làm lại">↪</button>
 
@@ -918,9 +922,9 @@
             <input id="inline-doc-image-input" type="file" accept="image/*" class="hidden" onchange="handleInsertInlineDocImage(event)" />
           </div>
 
-          <!-- Paper Sheet -->
+          <!-- Paper Sheet (Scrolls independently while Left Outline + Ribbon stay locked!) -->
           <div class="flex-1 overflow-y-auto p-2.5 sm:p-8 flex justify-center pb-24">
-            <div class="w-full max-w-[840px] bg-white rounded-2xl border border-neutral-200/90 shadow-xs p-4 sm:p-14 min-h-[62dvh] sm:min-h-[760px]">
+            <div class="w-full max-w-[840px] bg-white rounded-2xl border border-neutral-200/90 shadow-xs p-4 sm:p-14 min-h-[62dvh] sm:min-h-[760px] h-fit">
               <input id="doc-title-input" type="text" oninput="handleDocTitleInput(this.value)" class="w-full text-xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] border-none focus:outline-none mb-4 pb-3 border-b border-neutral-100" />
               <div id="doc-editor-body" contenteditable="true" data-placeholder="Bắt đầu nhập nội dung tài liệu tại đây..." oninput="handleDocContentInput()" class="text-base sm:text-[15px] text-[#1d1d1f] focus:outline-none min-h-[45dvh]"></div>
             </div>
@@ -1320,7 +1324,7 @@
         if (!scrollTicking) {
           window.requestAnimationFrame(() => {
             const currentScrollY = window.scrollY;
-            if (activeView === 'auth' || activeView === 'meet') {
+            if (activeView === 'auth' || activeView === 'meet' || activeView === 'workspace') {
               header.classList.remove('header-hidden');
             } else if (currentScrollY > 95 && currentScrollY > lastScrollY + 8) {
               header.classList.add('header-hidden');
@@ -1572,23 +1576,51 @@
       }
     }
 
-    async function persistModuleTree(moduleKey) {
+    // Local per-user expanded folder states so expanding/collapsing never triggers Cloud write conflicts
+    const EXPANDED_FOLDERS_KEY = 'adext_expanded_folders_v1';
+    function getLocalExpandedFolders() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(EXPANDED_FOLDERS_KEY) || '[]'));
+      } catch (_) {
+        return new Set();
+      }
+    }
+    function setLocalFolderExpanded(folderId, isExpanded) {
+      const set = getLocalExpandedFolders();
+      if (isExpanded) set.add(folderId);
+      else set.delete(folderId);
+      try {
+        localStorage.setItem(EXPANDED_FOLDERS_KEY, JSON.stringify([...set]));
+      } catch (_) {}
+    }
+
+    // Atomic Firestore Transaction for Tree mutations -> 100% conflict-free when many users add/rename/delete simultaneously!
+    async function transactModuleTree(moduleKey, mutatorFn) {
+      const docRef = firestore.collection('adext_modules').doc(moduleKey);
       try {
         setCloudStatus('syncing', 'Saving...');
         updateSaveIndicator('saving');
-        // Strip content strictly from tree metadata so outline updates never clobber CRDT content
-        const lightTree = stripContentFromTree(trees[moduleKey]);
-        await firestore.collection('adext_modules').doc(moduleKey).set({
-          tree: lightTree,
-          updatedAt: new Date().toISOString()
+        await firestore.runTransaction(async (tx) => {
+          const snap = await tx.get(docRef);
+          const currentTree = snap.exists && Array.isArray(snap.data().tree) ? snap.data().tree : [];
+          const nextTree = stripContentFromTree(mutatorFn(JSON.parse(JSON.stringify(currentTree))));
+          tx.set(docRef, {
+            tree: nextTree,
+            updatedAt: new Date().toISOString()
+          });
+          trees[moduleKey] = nextTree;
         });
         setCloudStatus('synced', 'Cloud Live');
         updateSaveIndicator('saved');
       } catch (err) {
-        console.error('Save tree error:', err);
+        console.error('Atomic tree transaction error:', err);
         setCloudStatus('error', 'Save Failed');
-        showToast('Lỗi đồng bộ cây thư mục lên Cloud.', true);
+        showToast('Lỗi đồng bộ cấu trúc thư mục lên Cloud.', true);
       }
+    }
+
+    async function persistModuleTree(moduleKey) {
+      await transactModuleTree(moduleKey, () => trees[moduleKey]);
     }
 
     function stripContentFromTree(nodes) {
@@ -2604,20 +2636,31 @@
         desc: isFolder ? 'Nhập tên thư mục phân loại nội dung:' : 'Nhập tiêu đề trang tài liệu mới:',
         confirmText: 'Tạo mới',
         onConfirm: async (title) => {
+          const modKey = activeModule;
+          const newId = (isFolder ? 'folder-' : 'doc-') + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
           const newNode = isFolder
-            ? { id: 'folder-' + Date.now(), type: 'folder', title, expanded: true, children: [] }
+            ? { id: newId, type: 'folder', title, expanded: true, children: [] }
             : {
-                id: 'doc-' + Date.now(),
+                id: newId,
                 type: 'doc',
                 title,
                 author: currentUser.fullName,
                 updatedAt: new Date().toLocaleString('vi-VN')
               };
 
-          if (!parentId) {
-            trees[activeModule].push(newNode);
-          } else {
-            trees[activeModule] = mutateTree(trees[activeModule], n => {
+          if (isFolder) {
+            setLocalFolderExpanded(newId, true);
+          }
+          if (parentId) {
+            setLocalFolderExpanded(parentId, true);
+          }
+
+          await transactModuleTree(modKey, (latestTree) => {
+            if (!parentId) {
+              latestTree.push(newNode);
+              return latestTree;
+            }
+            return mutateTree(latestTree, n => {
               if (n.id === parentId) {
                 n.expanded = true;
                 n.children = n.children || [];
@@ -2625,15 +2668,14 @@
               }
               return n;
             });
-          }
+          });
 
           if (!isFolder) {
             await flushCrdtUpdatesNow(false);
-            selectedDocId = newNode.id;
+            selectedDocId = newId;
             closeMobileOutlineDrawer();
           }
           renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
         }
       });
     }
@@ -2645,12 +2687,14 @@
         defaultValue: currentTitle,
         confirmText: 'Lưu tên',
         onConfirm: async (newTitle) => {
-          trees[activeModule] = mutateTree(trees[activeModule], n => {
-            if (n.id === nodeId) n.title = newTitle;
-            return n;
+          const modKey = activeModule;
+          await transactModuleTree(modKey, (latestTree) => {
+            return mutateTree(latestTree, n => {
+              if (n.id === nodeId) n.title = newTitle;
+              return n;
+            });
           });
           renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
         }
       });
     }
@@ -2662,24 +2706,25 @@
         showInput: false,
         confirmText: 'Xóa',
         onConfirm: async () => {
-          trees[activeModule] = mutateTree(trees[activeModule], n => (n.id === nodeId ? null : n));
-          if (selectedDocId === nodeId || !findNodeAndPath(trees[activeModule], selectedDocId)) {
+          const modKey = activeModule;
+          await transactModuleTree(modKey, (latestTree) => {
+            return mutateTree(latestTree, n => (n.id === nodeId ? null : n));
+          });
+          if (selectedDocId === nodeId || !findNodeAndPath(trees[modKey], selectedDocId)) {
             teardownCollaborativeDocSession();
-            selectedDocId = findFirstDocId(trees[activeModule]);
+            selectedDocId = findFirstDocId(trees[modKey]);
           }
           renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
         }
       });
     }
 
-    async function toggleFolder(folderId) {
-      trees[activeModule] = mutateTree(trees[activeModule], n => {
-        if (n.id === folderId) n.expanded = !n.expanded;
-        return n;
-      });
+    function toggleFolder(folderId) {
+      const expandedSet = getLocalExpandedFolders();
+      const targetNode = findNodeAndPath(trees[activeModule], folderId)?.node;
+      const currentlyExpanded = expandedSet.has(folderId) || (targetNode?.expanded && !localStorage.getItem(EXPANDED_FOLDERS_KEY));
+      setLocalFolderExpanded(folderId, !currentlyExpanded);
       renderOutlineTree();
-      await persistModuleTree(activeModule);
     }
 
     async function selectDoc(docId) {
@@ -2696,23 +2741,39 @@
       renderDocEditor();
     }
 
+    function countTreeNodes(nodes) {
+      let total = 0;
+      for (const n of (nodes || [])) {
+        total += 1;
+        if (n.children) total += countTreeNodes(n.children);
+      }
+      return total;
+    }
+
     function renderOutlineTree() {
       const container = document.getElementById('outline-tree-container');
+      const countBadge = document.getElementById('outline-node-count');
       const rootNodes = trees[activeModule] || [];
+
+      if (countBadge) {
+        countBadge.textContent = `${countTreeNodes(rootNodes)} mục`;
+      }
 
       if (rootNodes.length === 0) {
         container.innerHTML = `
           <div class="py-10 px-4 text-center text-xs text-[#86868b]">
-            Chưa có mục Outline nào.<br/>Nhấn <strong>+ Thư mục</strong> để tạo cấu trúc.
+            Chưa có mục Outline nào.<br/>Nhấn <strong>+ Thư mục</strong> hoặc <strong>+ Trang Docs</strong> ở trên để tạo.
           </div>
         `;
         return;
       }
 
-      container.innerHTML = buildTreeHtml(rootNodes, 0);
+      const expandedSet = getLocalExpandedFolders();
+      const hasLocalPref = Boolean(localStorage.getItem(EXPANDED_FOLDERS_KEY));
+      container.innerHTML = buildTreeHtml(rootNodes, 0, expandedSet, hasLocalPref);
     }
 
-    function buildTreeHtml(nodes, depth) {
+    function buildTreeHtml(nodes, depth, expandedSet, hasLocalPref) {
       const isAcc = activeModule === 'acc_aeb';
       const activeBg = isAcc ? 'bg-[#0071e3]' : 'bg-[#0d9488]';
 
@@ -2720,6 +2781,7 @@
         .map(node => {
           const isFolder = node.type === 'folder';
           const isSelected = node.id === selectedDocId;
+          const isExpanded = isFolder ? (hasLocalPref ? expandedSet.has(node.id) : Boolean(node.expanded)) : false;
           const padLeft = depth * 14 + 10;
 
           const rowClass = isSelected
@@ -2727,7 +2789,7 @@
             : 'text-[#1d1d1f] hover:bg-neutral-200/70';
 
           const iconHtml = isFolder
-            ? `<span class="text-[10px] w-3 inline-block opacity-75">${node.expanded ? '▼' : '▶'}</span> <span>📁</span>`
+            ? `<span class="text-[10px] w-3 inline-block opacity-75">${isExpanded ? '▼' : '▶'}</span> <span>📁</span>`
             : `<span class="w-3 inline-block"></span> <span>📄</span>`;
 
           const folderBtns = isFolder
@@ -2738,8 +2800,8 @@
             : '';
 
           const childrenHtml =
-            isFolder && node.expanded && node.children && node.children.length > 0
-              ? `<div class="border-l border-neutral-200 ml-4">${buildTreeHtml(node.children, depth + 1)}</div>`
+            isFolder && isExpanded && node.children && node.children.length > 0
+              ? `<div class="border-l border-neutral-200 ml-4">${buildTreeHtml(node.children, depth + 1, expandedSet, hasLocalPref)}</div>`
               : '';
 
           return `
@@ -2751,7 +2813,7 @@
                   ${iconHtml}
                   <span class="truncate">${escapeHtml(node.title)}</span>
                 </div>
-                <div class="flex items-center gap-0.5 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity shrink-0">
+                <div class="flex items-center gap-0.5 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                   ${folderBtns}
                   <button onclick="event.stopPropagation(); promptRenameNode('${node.id}', '${escapeHtml(node.title)}')" title="Đổi tên" class="px-1.5 py-1 rounded hover:bg-black/10 text-[11px]">✎</button>
                   <button onclick="event.stopPropagation(); promptDeleteNode('${node.id}', '${escapeHtml(node.title)}')" title="Xóa" class="px-1.5 py-1 rounded hover:text-red-500 text-[11px]">✕</button>
@@ -2962,8 +3024,48 @@
         renderDocCollaborators(activeList);
       });
 
-      // 2. Hydrate Initial Snapshot + All Existing Updates Before Listening
+      // 2. Attach Real-Time Listeners FIRST (buffering deltas during hydration) so ZERO edits are missed when 10+ users type simultaneously!
       let initialSynced = false;
+      const bufferedRemotePackets = [];
+
+      activeCrdtSnapUnsub = crdtDocRef.onSnapshot((snap) => {
+        if (!snap.exists) return;
+        const data = snap.data();
+        if (data && data.snapshotB64 && data.sessionId !== CLIENT_SESSION_ID) {
+          try {
+            Y.applyUpdate(ydoc, base64ToUint8(data.snapshotB64), 'remote');
+            if (initialSynced) renderYjsToEditor();
+          } catch (err) {
+            console.error('CRDT snapshot sync error:', err);
+          }
+        }
+      });
+
+      activeCrdtUpdatesUnsub = crdtDocRef.collection('updates').orderBy('ts', 'asc').onSnapshot((snap) => {
+        snap.docChanges().forEach((change) => {
+          if (change.type !== 'added') return;
+          const opId = change.doc.id;
+          if (appliedUpdateIds.has(opId)) return;
+          appliedUpdateIds.add(opId);
+
+          const opData = change.doc.data();
+          if (!opData || opData.sessionId === CLIENT_SESSION_ID) return;
+
+          if (Array.isArray(opData.packets) && opData.packets.length > 0) {
+            const joinedB64 = opData.packets.join('');
+            if (!initialSynced) {
+              bufferedRemotePackets.push(joinedB64);
+              return;
+            }
+            try {
+              Y.applyUpdate(ydoc, base64ToUint8(joinedB64), 'remote');
+              renderYjsToEditor();
+            } catch (err) {
+              console.error('CRDT remote delta apply error:', err);
+            }
+          }
+        });
+      });
 
       const hydrateInitialState = async () => {
         try {
@@ -2984,6 +3086,11 @@
             }
           });
 
+          while (bufferedRemotePackets.length > 0) {
+            const pkt = bufferedRemotePackets.shift();
+            Y.applyUpdate(ydoc, base64ToUint8(pkt), 'remote');
+          }
+
           if (!rootSnap.exists && updatesSnap.empty && ytext.length === 0) {
             const migrated = await loadLegacyDocContentIfAny(docKey, legacyInlineContent);
             if (migrated && ytext.length === 0) {
@@ -2994,50 +3101,17 @@
             }
           }
 
-          renderYjsToEditor();
           initialSynced = true;
+          renderYjsToEditor();
         } catch (err) {
+          initialSynced = true;
           console.error('Lỗi tải dữ liệu đồng bộ ban đầu:', err);
         }
       };
 
       hydrateInitialState();
 
-      // 3. Real-Time Listeners for Subsequent Remote Edits
-      activeCrdtSnapUnsub = crdtDocRef.onSnapshot((snap) => {
-        if (!initialSynced || !snap.exists) return;
-        const data = snap.data();
-        if (data && data.snapshotB64 && data.sessionId !== CLIENT_SESSION_ID) {
-          try {
-            Y.applyUpdate(ydoc, base64ToUint8(data.snapshotB64), 'remote');
-            renderYjsToEditor();
-          } catch (err) {
-            console.error('CRDT snapshot sync error:', err);
-          }
-        }
-      });
 
-      activeCrdtUpdatesUnsub = crdtDocRef.collection('updates').orderBy('ts', 'asc').onSnapshot((snap) => {
-        snap.docChanges().forEach((change) => {
-          if (change.type !== 'added') return;
-          const opId = change.doc.id;
-          if (appliedUpdateIds.has(opId)) return;
-          appliedUpdateIds.add(opId);
-
-          const opData = change.doc.data();
-          if (!opData || opData.sessionId === CLIENT_SESSION_ID) return;
-
-          if (Array.isArray(opData.packets) && opData.packets.length > 0) {
-            try {
-              const joinedB64 = opData.packets.join('');
-              Y.applyUpdate(ydoc, base64ToUint8(joinedB64), 'remote');
-              renderYjsToEditor();
-            } catch (err) {
-              console.error('CRDT remote delta apply error:', err);
-            }
-          }
-        });
-      });
     }
 
     function applyLocalEditorDiffToYjs(newHtml) {
@@ -3129,7 +3203,8 @@
         pendingLocalUpdates.unshift(...updatesToSend);
         updateSaveIndicator('error');
         setCloudStatus('error', 'Sync Error');
-        showToast('Mạng chập chờn, hệ thống đang tự thử đồng bộ lại...', true);
+        clearTimeout(crdtFlushTimer);
+        crdtFlushTimer = setTimeout(() => flushCrdtUpdatesNow(false), 1500);
       }
     }
 
@@ -3179,17 +3254,32 @@
 
     function handleDocTitleInput(newTitle) {
       if (!selectedDocId) return;
-      trees[activeModule] = mutateTree(trees[activeModule], n => {
-        if (n.id === selectedDocId) {
-          n.title = newTitle || 'Tài liệu không tiêu đề';
-          n.updatedAt = new Date().toLocaleString('vi-VN');
-          n.author = currentUser.fullName;
+      const docIdSnap = selectedDocId;
+      const modSnap = activeModule;
+      const cleanTitle = newTitle || 'Tài liệu không tiêu đề';
+      const nowStr = new Date().toLocaleString('vi-VN');
+      const authorName = currentUser.fullName;
+
+      trees[modSnap] = mutateTree(trees[modSnap], n => {
+        if (n.id === docIdSnap) {
+          n.title = cleanTitle;
+          n.updatedAt = nowStr;
+          n.author = authorName;
         }
         return n;
       });
       renderOutlineTree();
       clearTimeout(window._titleSyncT);
-      window._titleSyncT = setTimeout(() => persistModuleTree(activeModule), 700);
+      window._titleSyncT = setTimeout(() => {
+        transactModuleTree(modSnap, (latestTree) => mutateTree(latestTree, n => {
+          if (n.id === docIdSnap) {
+            n.title = cleanTitle;
+            n.updatedAt = nowStr;
+            n.author = authorName;
+          }
+          return n;
+        }));
+      }, 650);
     }
 
     function handleDocContentInput() {
