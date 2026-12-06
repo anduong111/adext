@@ -18,8 +18,9 @@
       --apple-blue: #0071e3;
       --apple-blue-hover: #0077ed;
       --apple-teal: #0d9488;
+      --apple-emerald: #10b981;
       --apple-bg: #f5f5f7;
-      --header-bg: rgba(18, 18, 20, 0.95);
+      --header-bg: rgba(18, 18, 20, 0.96);
     }
 
     body {
@@ -29,7 +30,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Custom Scrollbar Apple Style */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -45,7 +45,6 @@
       background: #86868b;
     }
 
-    /* Apple Soft Elevated Card Shadows */
     .apple-card {
       box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
       transition: transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), border-color 0.25s ease;
@@ -136,7 +135,6 @@
       margin: 0.75rem 0;
     }
 
-    /* Word Toolbar Button Styling */
     .word-btn {
       display: inline-flex;
       align-items: center;
@@ -159,29 +157,40 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#f5f5f7]/60 text-[#1d1d1f] selection:bg-[#0071e3] selection:text-white">
 
-  <!-- ==================== GLOBAL BLACK HEADER (FIXED 64PX, NO OVERFLOW) ==================== -->
+  <!-- ==================== GLOBAL BLACK HEADER (FIXED 64PX) ==================== -->
   <header style="background-color: var(--header-bg);" class="w-full text-white h-16 px-4 sm:px-8 flex items-center justify-between gap-3 sticky top-0 z-50 backdrop-blur-md border-b border-white/10">
-    <!-- Left: Exact ADEXT Sea Turtle Logo (White Inverted) + Brand Name + Slogan -->
+    <!-- Left: Exact ADEXT Sea Turtle Logo (White Inverted on Black Bar) + Brand Name + Slogan -->
     <div id="header-brand" onclick="navigateHome()" class="flex items-center gap-3 cursor-pointer select-none group shrink-0 min-w-0">
-      <svg width="46" height="34" viewBox="0 0 180 125" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-300 group-hover:scale-105 shrink-0">
-        <!-- Segmented Hexagonal Carapace (No Top Flipper) -->
-        <path d="M40 53 C46 39 58 31 70 29 L66 47 L48 56 Z" fill="#FFFFFF"/>
-        <path d="M74 28 C86 27 97 29 106 34 L96 47 L70 47 Z" fill="#FFFFFF"/>
-        <path d="M109 36 C115 40 119 46 121 53 L103 55 L99 49 Z" fill="#FFFFFF"/>
-        <path d="M46 60 L66 51 L78 65 L61 74 L41 68 Z" fill="#FFFFFF"/>
-        <path d="M70 50 L95 50 L101 64 L82 74 L69 65 Z" fill="#FFFFFF"/>
-        <path d="M104 58 L121 56 C121 63 118 69 113 74 L103 66 Z" fill="#FFFFFF"/>
-        <path d="M36 71 L58 77 L54 83 C45 81 38 78 33 74 Z" fill="#FFFFFF"/>
-        <path d="M62 77 L81 77 L79 84 C72 85 65 85 58 84 Z" fill="#FFFFFF"/>
-        <path d="M85 76 L101 69 L109 76 C102 80 93 83 83 84 Z" fill="#FFFFFF"/>
-        <!-- Curved Rim Border -->
-        <path d="M31 77 C54 89 88 90 112 78 L110 82 C87 94 53 93 29 80 Z" fill="#FFFFFF"/>
-        <!-- Small Rear Flipper -->
-        <path d="M34 83 C26 89 17 95 7 98 C16 101 28 100 38 94 C43 91 46 88 48 85 Z" fill="#FFFFFF"/>
-        <!-- Head & Neck -->
-        <path d="M119 48 C124 38 134 31 146 31 C156 31 163 36 164 43 C164 46 162 48 159 47 C155 46 149 48 144 53 C139 58 135 63 132 68 L119 57 Z" fill="#FFFFFF"/>
-        <!-- Long Sweeping Front Flipper -->
-        <path d="M116 61 C124 62 130 67 128 74 C124 88 108 102 82 111 C79 112 77 110 79 107 C91 95 101 81 106 67 Z" fill="#FFFFFF"/>
+      <svg width="48" height="36" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-300 group-hover:scale-105 shrink-0">
+        <!-- Upper Separate Curved Fin -->
+        <path d="M84 19 C105 16 128 24 142 38 C128 36 112 36 98 39 C92 31 87 24 84 19 Z" fill="#FFFFFF"/>
+        <!-- Main Hollow Shell + Neck + Hooked Head + Sweeping Front Flipper + Rear Notch & Hind Flipper -->
+        <path fill-rule="evenodd" clip-rule="evenodd" d="
+          M46 95
+          C64 60 96 42 126 43
+          C141 43 151 49 154 60
+          C160 51 169 44 182 43
+          C195 42 204 49 205 61
+          C205 65 204 68 202 68
+          C197 65 191 66 186 71
+          C178 78 168 81 160 90
+          C156 95 154 99 154 102
+          C159 108 160 117 156 128
+          C150 144 134 156 112 160
+          C110 160 109 159 111 157
+          C123 146 131 131 131 114
+          C115 130 92 136 69 131
+          C62 145 45 155 24 154
+          C22 154 22 152 24 151
+          C34 143 41 133 45 123
+          L31 123
+          C38 115 44 107 48 100
+          C68 113 95 114 116 102
+          C132 93 141 79 139 67
+          C137 56 125 51 108 55
+          C87 60 66 75 49 97
+          C47 98 45 97 46 95 Z
+        " fill="#FFFFFF"/>
       </svg>
 
       <div class="flex flex-col justify-center min-w-0">
@@ -195,13 +204,11 @@
 
     <!-- Right: Cloud Status + User Controls -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-      <!-- Real-time Cloud Status Pill -->
-      <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-white/10 border border-white/10 px-2.5 py-1 rounded-full text-[11px] text-neutral-300 shrink-0" title="Trạng thái kết nối Firebase Firestore & Cloudinary">
+      <div id="cloud-status-pill" class="flex items-center gap-1.5 bg-white/10 border border-white/10 px-2.5 py-1 rounded-full text-[11px] text-neutral-300 shrink-0" title="Trạng thái đồng bộ Cloud">
         <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
         <span id="cloud-status-text" class="hidden sm:inline">Connecting...</span>
       </div>
 
-      <!-- User Controls (Hidden on Login Screen) -->
       <div id="header-user-controls" class="hidden flex items-center gap-2 sm:gap-2.5 shrink-0">
         <button id="btn-back-dashboard" onclick="navigateHome()" class="hidden text-xs bg-white/10 hover:bg-white/20 text-white border border-white/15 px-3 py-1.5 rounded-full transition whitespace-nowrap">
           ← Trang chính
@@ -226,27 +233,38 @@
   <!-- ==================== VIEW 1: LOGIN & REGISTER ==================== -->
   <main id="view-auth" class="flex-1 flex flex-col items-center justify-center px-4 py-12 bg-white">
     <div class="w-full max-w-[410px]">
-      <!-- Centered Large Brand Identity matching ADEXT Logo -->
+      <!-- Centered Large Brand Identity matching Exact ADEXT Sea Turtle Logo -->
       <div class="flex flex-col items-center text-center mb-8">
-        <svg width="136" height="96" viewBox="0 0 180 125" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
-          <!-- Segmented Hexagonal Carapace (Black on White) -->
-          <path d="M40 53 C46 39 58 31 70 29 L66 47 L48 56 Z" fill="#111111"/>
-          <path d="M74 28 C86 27 97 29 106 34 L96 47 L70 47 Z" fill="#111111"/>
-          <path d="M109 36 C115 40 119 46 121 53 L103 55 L99 49 Z" fill="#111111"/>
-          <path d="M46 60 L66 51 L78 65 L61 74 L41 68 Z" fill="#111111"/>
-          <path d="M70 50 L95 50 L101 64 L82 74 L69 65 Z" fill="#111111"/>
-          <path d="M104 58 L121 56 C121 63 118 69 113 74 L103 66 Z" fill="#111111"/>
-          <path d="M36 71 L58 77 L54 83 C45 81 38 78 33 74 Z" fill="#111111"/>
-          <path d="M62 77 L81 77 L79 84 C72 85 65 85 58 84 Z" fill="#111111"/>
-          <path d="M85 76 L101 69 L109 76 C102 80 93 83 83 84 Z" fill="#111111"/>
-          <!-- Curved Rim Border -->
-          <path d="M31 77 C54 89 88 90 112 78 L110 82 C87 94 53 93 29 80 Z" fill="#111111"/>
-          <!-- Small Rear Flipper -->
-          <path d="M34 83 C26 89 17 95 7 98 C16 101 28 100 38 94 C43 91 46 88 48 85 Z" fill="#111111"/>
-          <!-- Head & Neck -->
-          <path d="M119 48 C124 38 134 31 146 31 C156 31 163 36 164 43 C164 46 162 48 159 47 C155 46 149 48 144 53 C139 58 135 63 132 68 L119 57 Z" fill="#111111"/>
-          <!-- Long Sweeping Front Flipper -->
-          <path d="M116 61 C124 62 130 67 128 74 C124 88 108 102 82 111 C79 112 77 110 79 107 C91 95 101 81 106 67 Z" fill="#111111"/>
+        <svg width="160" height="120" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-2">
+          <!-- Upper Separate Curved Fin -->
+          <path d="M84 19 C105 16 128 24 142 38 C128 36 112 36 98 39 C92 31 87 24 84 19 Z" fill="#000000"/>
+          <!-- Main Hollow Shell + Neck + Hooked Head + Sweeping Front Flipper + Rear Notch & Hind Flipper -->
+          <path fill-rule="evenodd" clip-rule="evenodd" d="
+            M46 95
+            C64 60 96 42 126 43
+            C141 43 151 49 154 60
+            C160 51 169 44 182 43
+            C195 42 204 49 205 61
+            C205 65 204 68 202 68
+            C197 65 191 66 186 71
+            C178 78 168 81 160 90
+            C156 95 154 99 154 102
+            C159 108 160 117 156 128
+            C150 144 134 156 112 160
+            C110 160 109 159 111 157
+            C123 146 131 131 131 114
+            C115 130 92 136 69 131
+            C62 145 45 155 24 154
+            C22 154 22 152 24 151
+            C34 143 41 133 45 123
+            L31 123
+            C38 115 44 107 48 100
+            C68 113 95 114 116 102
+            C132 93 141 79 139 67
+            C137 56 125 51 108 55
+            C87 60 66 75 49 97
+            C47 98 45 97 46 95 Z
+          " fill="#000000"/>
         </svg>
         <h1 class="text-3xl font-semibold tracking-[0.3em] text-[#1d1d1f] pl-2">ADEXT</h1>
         <p class="text-sm text-[#6e6e73] tracking-[0.05em] mt-1.5">Safety In Every Move</p>
@@ -262,10 +280,9 @@
         </button>
       </div>
 
-      <!-- Auth Error Message -->
       <div id="auth-error-box" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs"></div>
 
-      <!-- Login Form (Zero hints, zero pre-filled values) -->
+      <!-- Login Form -->
       <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Tên đăng nhập</label>
@@ -301,7 +318,7 @@
     </div>
   </main>
 
-  <!-- ==================== VIEW 2: DASHBOARD (MODULE SELECTION) ==================== -->
+  <!-- ==================== VIEW 2: DASHBOARD (MODULE SELECTION + MEET) ==================== -->
   <main id="view-dashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <div class="mb-10 pb-6 border-b border-neutral-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
@@ -310,14 +327,14 @@
         </span>
         <h1 id="dashboard-greeting" class="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]"></h1>
         <p class="text-[#6e6e73] text-sm sm:text-base mt-2">
-          Chọn phân hệ ADAS để đồng soạn thảo tài liệu và lưu trữ dữ liệu thực nghiệm trực tuyến.
+          Chọn phân hệ ADAS để đồng soạn thảo tài liệu, lưu trữ thực nghiệm hoặc tham gia họp trực tuyến.
         </p>
       </div>
     </div>
 
-    <div id="dashboard-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Card 1: ACC & AEB (Apple Blue Accent) -->
-      <div id="card-acc-aeb" onclick="openModule('acc_aeb')" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[300px]">
+    <div id="dashboard-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Card 1: ACC & AEB -->
+      <div id="card-acc-aeb" onclick="openModule('acc_aeb')" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px]">
         <div>
           <div class="flex items-center justify-between mb-6">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0071e3] border border-blue-100 flex items-center justify-center">
@@ -329,19 +346,19 @@
             <span id="badge-acc-aeb" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]">Phân hệ 01</span>
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">1. ACC & AEB</h2>
-          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-4">
+          <h2 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">1. ACC & AEB</h2>
+          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-3">
             Adaptive Cruise Control & Autonomous Emergency Braking
           </p>
           <p class="text-sm text-[#515154] leading-relaxed">
-            Soạn thảo tài liệu đặc tả, cấu trúc Outline thử nghiệm và lưu trữ video, hình ảnh thực nghiệm hệ thống kiểm soát hành trình thích ứng & phanh khẩn cấp tự động.
+            Soạn thảo tài liệu đặc tả, cấu trúc Outline thử nghiệm và lưu trữ video, hình ảnh thực nghiệm ACC & AEB.
           </p>
         </div>
         <div id="footer-acc-aeb" class="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
-      <!-- Card 2: LDA & LTA (Teal Accent) -->
-      <div id="card-lda-lta" onclick="openModule('lda_lta')" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[300px]">
+      <!-- Card 2: LDA & LTA -->
+      <div id="card-lda-lta" onclick="openModule('lda_lta')" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px]">
         <div>
           <div class="flex items-center justify-between mb-6">
             <div class="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center">
@@ -355,53 +372,78 @@
             <span id="badge-lda-lta" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0d9488]">Phân hệ 02</span>
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">2. LDA & LTA</h2>
-          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-4">
+          <h2 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">2. LDA & LTA</h2>
+          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-3">
             Lane Departure Alert & Lane Tracing Assist
           </p>
           <p class="text-sm text-[#515154] leading-relaxed">
-            Soạn thảo tài liệu kỹ thuật, cây thư mục Outline và lưu trữ dữ liệu hình ảnh, video thử nghiệm cảnh báo lệch làn & hỗ trợ bám tâm làn đường.
+            Soạn thảo tài liệu kỹ thuật, cây thư mục Outline và lưu trữ dữ liệu hình ảnh, video thử nghiệm LDA & LTA.
           </p>
         </div>
         <div id="footer-lda-lta" class="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
-      <!-- Card 3: Admin Permission Control (Visible ONLY for Anduong123) -->
-      <div id="card-admin-panel" onclick="openAdminPanel()" class="hidden apple-card rounded-3xl p-8 bg-[#1d1d1f] text-white border border-neutral-800 flex flex-col justify-between min-h-[300px] cursor-pointer">
+      <!-- Card 3: ADEXT Meet (Video Conference Room) -->
+      <div id="card-meet" onclick="openMeetRoom()" class="apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px]">
         <div>
           <div class="flex items-center justify-between mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-400 border border-amber-400/30 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#10b981] border border-emerald-100 flex items-center justify-center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+            </div>
+            <span id="badge-meet" class="text-xs font-medium px-3 py-1 rounded-full"></span>
+          </div>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Họp trực tuyến</span>
+          <h2 class="text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-2">3. ADEXT Meet</h2>
+          <p class="text-xs font-medium uppercase tracking-wider text-[#86868b] mb-3">
+            Video Conference & Screen Sharing
+          </p>
+          <p class="text-sm text-[#515154] leading-relaxed">
+            Phòng họp trực tuyến nhóm nghiên cứu ADAS (Micro, Camera, Chia sẻ màn hình & Chat trực tiếp) do Admin cấp quyền tham gia.
+          </p>
+        </div>
+        <div id="footer-meet" class="pt-5 mt-6 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
+      </div>
+
+      <!-- Card 4: Admin Permission Control (Visible ONLY for Anduong123) -->
+      <div id="card-admin-panel" onclick="openAdminPanel()" class="hidden apple-card rounded-3xl p-8 bg-[#1d1d1f] text-white border border-neutral-800 flex flex-col justify-between min-h-[290px] cursor-pointer lg:col-span-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex items-start gap-5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-400 border border-amber-400/30 flex items-center justify-center shrink-0">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               </svg>
             </div>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-400 text-black">Quản trị viên</span>
+            <div>
+              <div class="flex items-center gap-2.5 mb-1">
+                <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Đặc quyền Admin</span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400 text-black">Anduong123</span>
+              </div>
+              <h2 class="text-2xl font-semibold tracking-tight text-white">4. Quản lý & Cấp quyền truy cập</h2>
+              <p class="text-sm text-neutral-300 mt-1 max-w-2xl">
+                Cấp quyền cho từng tài khoản vào phân hệ <strong>1. ACC & AEB</strong>, <strong>2. LDA & LTA</strong> và điều chỉnh quyền tham gia phòng họp <strong>3. ADEXT Meet</strong> theo nhóm hoặc từng thành viên.
+              </p>
+            </div>
           </div>
-          <span class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Đặc quyền Admin</span>
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white mt-1 mb-2">Quản lý & Cấp quyền truy cập</h2>
-          <p class="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-4">
-            Permission Management
-          </p>
-          <p class="text-sm text-neutral-300 leading-relaxed">
-            Quản lý danh sách tài khoản đã đăng ký và cấp quyền truy cập vào hai phân hệ ACC & AEB và LDA & LTA.
-          </p>
-        </div>
-        <div class="pt-5 mt-6 border-t border-white/10 flex items-center justify-between text-xs font-medium text-amber-400">
-          <span id="admin-user-count-label">Quản lý thành viên</span>
-          <span>Mở bảng điều khiển →</span>
+          <div class="flex items-center gap-3 shrink-0">
+            <span id="admin-user-count-label" class="text-xs text-neutral-400">Quản lý thành viên</span>
+            <span class="px-4 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-semibold">Mở bảng điều khiển →</span>
+          </div>
         </div>
       </div>
     </div>
   </main>
 
   <!-- ==================== VIEW 3: ADMIN PERMISSION PANEL ==================== -->
-  <main id="view-admin" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12">
+  <main id="view-admin" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
         <span class="text-xs font-semibold uppercase tracking-widest text-[#0071e3]">Admin Control</span>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1d1d1f] mt-1">Quản lý & Cấp quyền truy cập</h1>
         <p class="text-sm text-[#6e6e73] mt-1">
-          Bật hoặc tắt quyền truy cập cho từng tài khoản thành viên vào mục <strong>1. ACC & AEB</strong> và <strong>2. LDA & LTA</strong>.
+          Điều chỉnh quyền truy cập từng phân hệ và quyền tham gia phòng họp trực tuyến <strong>ADEXT Meet</strong>.
         </p>
       </div>
       <button onclick="navigateHome()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white border border-[#d2d2d7] text-xs font-medium hover:border-[#1d1d1f] transition shadow-2xs">
@@ -409,6 +451,35 @@
       </button>
     </div>
 
+    <!-- Quick Group Controls for ADEXT Meet -->
+    <div class="bg-white border border-neutral-200/90 rounded-3xl p-6 mb-8 apple-card">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Phân quyền nhanh Phòng Họp</span>
+          <h2 class="text-base font-semibold text-[#1d1d1f] mt-0.5">Cấu hình nhóm được phép vào ADEXT Meet</h2>
+          <p class="text-xs text-[#6e6e73] mt-0.5">
+            Cho phép nhanh toàn bộ thành viên thuộc nhóm ACC & AEB, nhóm LDA & LTA, hoặc cả 2 nhóm vào phòng họp trực tuyến.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-meet-group-acc" onclick="toggleMeetGroupPolicy('allowAccGroup')" class="px-4 py-2.5 rounded-xl text-xs font-medium border transition">
+            Nhóm 1. ACC & AEB
+          </button>
+          <button id="btn-meet-group-lda" onclick="toggleMeetGroupPolicy('allowLdaGroup')" class="px-4 py-2.5 rounded-xl text-xs font-medium border transition">
+            Nhóm 2. LDA & LTA
+          </button>
+          <button onclick="setMeetBothGroups(true)" class="px-4 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-medium transition shadow-2xs">
+            Cho phép Cả 2 Nhóm
+          </button>
+          <button onclick="setMeetBothGroups(false)" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#515154] text-xs font-medium transition">
+            Tắt theo nhóm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual User Permission Table -->
     <div class="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden apple-card">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -418,6 +489,7 @@
               <th class="py-4 px-6">Tên đăng nhập</th>
               <th class="py-4 px-6 text-center">1. ACC & AEB</th>
               <th class="py-4 px-6 text-center">2. LDA & LTA</th>
+              <th class="py-4 px-6 text-center">3. ADEXT Meet</th>
               <th class="py-4 px-6 text-right">Thao tác</th>
             </tr>
           </thead>
@@ -430,9 +502,62 @@
     </div>
   </main>
 
-  <!-- ==================== VIEW 4: MODULE WORKSPACE (DOCS + MEDIA) ==================== -->
+  <!-- ==================== VIEW 4: ADEXT MEET (VIDEO CONFERENCE + LIVE CHAT) ==================== -->
+  <div id="view-meet" class="hidden flex-1 flex flex-col bg-[#121214] text-white">
+    <!-- Top Meet Bar -->
+    <div class="border-b border-white/10 bg-[#18181b] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse"></span>
+        <span class="text-sm font-semibold text-white">ADEXT Meet — Phòng họp dự án ADAS</span>
+        <span id="meet-access-scope-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10"></span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMeetChatDrawer()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
+          💬 Chat nhóm
+        </button>
+        <button onclick="leaveMeetRoom()" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-medium text-white transition">
+          Rời phòng họp
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Video & Chat Layout -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-116px)]">
+      <!-- Jitsi WebRTC Embedded Conference Frame -->
+      <div class="flex-1 bg-black relative min-h-[480px]">
+        <iframe
+          id="jitsi-meet-iframe"
+          allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-write"
+          class="w-full h-full min-h-[520px] lg:min-h-[calc(100vh-116px)] border-0"
+        ></iframe>
+      </div>
+
+      <!-- Real-time Firestore Meeting Chat Sidebar -->
+      <aside id="meet-chat-sidebar" class="w-full lg:w-80 bg-[#18181b] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-white">Thảo luận trong cuộc họp</h3>
+            <p class="text-[11px] text-neutral-400 mt-0.5">Đồng bộ thời gian thực qua Cloud</p>
+          </div>
+          <button onclick="clearMeetChatIfAdmin()" id="btn-clear-meet-chat" class="hidden text-[11px] text-neutral-400 hover:text-red-400">
+            Xóa chat
+          </button>
+        </div>
+
+        <div id="meet-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 max-h-[300px] lg:max-h-[calc(100vh-230px)]"></div>
+
+        <form onsubmit="sendMeetChatMessage(event)" class="p-3 border-t border-white/10 flex items-center gap-2">
+          <input id="meet-chat-input" type="text" required autocomplete="off" placeholder="Nhập tin nhắn..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#10b981]" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-xs font-semibold text-white transition">
+            Gửi
+          </button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 5: MODULE WORKSPACE (DOCS + MEDIA) ==================== -->
   <div id="view-workspace" class="hidden flex-1 flex flex-col bg-white">
-    <!-- Workspace Sub-Header -->
     <div class="border-b border-neutral-200 bg-[#f5f5f7]/90 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 flex-wrap">
         <span id="workspace-module-badge" class="w-2.5 h-2.5 rounded-full bg-[#0071e3]"></span>
@@ -456,7 +581,6 @@
 
     <!-- TAB A: FILE EXPLORER OUTLINE + WORD-LIKE COLLABORATIVE DOCS EDITOR -->
     <div id="workspace-docs-panel" class="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-116px)]">
-      <!-- Left Sidebar: Outline File Explorer -->
       <aside class="w-full lg:w-80 border-b lg:border-b-0 lg:border-r border-neutral-200 bg-[#fbfbfd] flex flex-col shrink-0">
         <div class="p-4 border-b border-neutral-200/80 flex items-center justify-between">
           <div>
@@ -468,10 +592,8 @@
           </button>
         </div>
 
-        <!-- Tree Container -->
         <div id="outline-tree-container" class="flex-1 p-2.5 overflow-y-auto max-h-[320px] lg:max-h-none"></div>
 
-        <!-- Quick Add Root Doc -->
         <div class="p-3 border-t border-neutral-200/80 bg-white">
           <button onclick="promptCreateNode('doc', null)" class="w-full py-2 px-3 rounded-xl border border-dashed border-neutral-300 hover:border-[#0071e3] hover:text-[#0071e3] text-xs font-medium text-[#515154] transition">
             + Tạo trang Docs mới
@@ -479,9 +601,7 @@
         </div>
       </aside>
 
-      <!-- Right Area: Word-like Collaborative Document Editor -->
       <section class="flex-1 flex flex-col bg-[#f5f5f7] min-w-0">
-        <!-- Empty State when no doc is selected -->
         <div id="doc-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
           <div class="w-14 h-14 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center text-[#0071e3] mb-4 shadow-xs">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -497,9 +617,7 @@
           </p>
         </div>
 
-        <!-- Active Document Editor -->
         <div id="doc-active-editor" class="hidden flex-1 flex flex-col">
-          <!-- Document Path & Real-time Sync Actions -->
           <div class="bg-white border-b border-neutral-200 px-4 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6e6e73]">
             <div id="doc-breadcrumb-path" class="truncate font-medium text-[#1d1d1f]"></div>
             <div class="flex items-center gap-2.5 flex-wrap shrink-0">
@@ -520,13 +638,11 @@
 
           <!-- Full Microsoft Word-Style Formatting Ribbon -->
           <div class="bg-[#fbfbfd] border-b border-neutral-200 px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1 sticky top-16 z-30 shadow-2xs">
-            <!-- Undo / Redo -->
             <button type="button" onclick="execDocCmd('undo')" class="word-btn" title="Hoàn tác (Ctrl+Z)">↩</button>
             <button type="button" onclick="execDocCmd('redo')" class="word-btn" title="Làm lại (Ctrl+Y)">↪</button>
 
             <span class="w-px h-5 bg-neutral-300 mx-1"></span>
 
-            <!-- Font Family -->
             <select onchange="execDocCmd('fontName', this.value)" class="h-7 px-2 rounded-md border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]" title="Phông chữ">
               <option value="Inter">Inter</option>
               <option value="Times New Roman">Times New Roman</option>
@@ -535,7 +651,6 @@
               <option value="Courier New">Courier New</option>
             </select>
 
-            <!-- Font Size -->
             <select onchange="execDocCmd('fontSize', this.value)" class="h-7 px-1.5 rounded-md border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]" title="Cỡ chữ">
               <option value="3" selected>12pt</option>
               <option value="1">8pt</option>
@@ -546,7 +661,6 @@
               <option value="7">36pt</option>
             </select>
 
-            <!-- Paragraph Styles -->
             <select onchange="execDocCmd('formatBlock', this.value)" class="h-7 px-2 rounded-md border border-neutral-300 bg-white text-xs text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]" title="Kiểu đoạn văn">
               <option value="P">Normal</option>
               <option value="H1">Heading 1</option>
@@ -557,7 +671,6 @@
 
             <span class="w-px h-5 bg-neutral-300 mx-1"></span>
 
-            <!-- Basic Formatting: B I U S Sub Sup -->
             <button type="button" onclick="execDocCmd('bold')" class="word-btn font-bold" title="In đậm (Ctrl+B)">B</button>
             <button type="button" onclick="execDocCmd('italic')" class="word-btn italic font-serif" title="In nghiêng (Ctrl+I)">I</button>
             <button type="button" onclick="execDocCmd('underline')" class="word-btn underline" title="Gạch chân (Ctrl+U)">U</button>
@@ -567,7 +680,6 @@
 
             <span class="w-px h-5 bg-neutral-300 mx-1"></span>
 
-            <!-- Text Color & Highlight -->
             <label class="word-btn cursor-pointer relative" title="Màu chữ">
               <span class="font-semibold border-b-2 border-[#0071e3] leading-none">A</span>
               <input type="color" value="#0071e3" onchange="execDocCmd('foreColor', this.value)" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
@@ -579,7 +691,6 @@
 
             <span class="w-px h-5 bg-neutral-300 mx-1"></span>
 
-            <!-- Alignments -->
             <button type="button" onclick="execDocCmd('justifyLeft')" class="word-btn" title="Căn trái">≡</button>
             <button type="button" onclick="execDocCmd('justifyCenter')" class="word-btn" title="Căn giữa">≣</button>
             <button type="button" onclick="execDocCmd('justifyRight')" class="word-btn" title="Căn phải">≢</button>
@@ -587,7 +698,6 @@
 
             <span class="w-px h-5 bg-neutral-300 mx-1"></span>
 
-            <!-- Lists & Indent -->
             <button type="button" onclick="execDocCmd('insertUnorderedList')" class="word-btn" title="Danh sách dấu chấm">• List</button>
             <button type="button" onclick="execDocCmd('insertOrderedList')" class="word-btn" title="Danh sách đánh số">1. List</button>
             <button type="button" onclick="execDocCmd('outdent')" class="word-btn" title="Giảm thụt lề">⇤</button>
@@ -595,7 +705,6 @@
 
             <span class="w-px h-5 bg-neutral-300 mx-1"></span>
 
-            <!-- Insert Table, Link, Image, HR, Clear Formatting -->
             <button type="button" onclick="insertDocTable()" class="word-btn bg-white border border-neutral-200 font-medium" title="Chèn bảng">
               + Bảng
             </button>
@@ -610,7 +719,6 @@
             <input id="inline-doc-image-input" type="file" accept="image/*" class="hidden" onchange="handleInsertInlineDocImage(event)" />
           </div>
 
-          <!-- A4 Document Sheet -->
           <div class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center">
             <div class="w-full max-w-[840px] bg-white rounded-2xl border border-neutral-200/90 shadow-sm p-6 sm:p-14 min-h-[760px]">
               <input id="doc-title-input" type="text" oninput="handleDocTitleInput(this.value)" class="w-full text-2xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] border-none focus:outline-none mb-5 pb-3 border-b border-neutral-100" />
@@ -621,9 +729,8 @@
       </section>
     </div>
 
-    <!-- TAB B: EXPERIMENTAL MEDIA GALLERY (CLOUDINARY CLOUD UPLOAD) -->
+    <!-- TAB B: EXPERIMENTAL MEDIA GALLERY -->
     <div id="workspace-media-panel" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-      <!-- Upload Form Card -->
       <div class="bg-[#fbfbfd] border border-neutral-200 rounded-3xl p-6 mb-8 apple-card">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -652,7 +759,6 @@
           </div>
         </form>
 
-        <!-- Upload Progress Bar -->
         <div id="media-upload-progress-wrap" class="hidden mt-4">
           <div class="flex items-center justify-between text-xs text-[#6e6e73] mb-1.5">
             <span id="media-upload-status-label">Đang tải tệp lên Cloudinary...</span>
@@ -664,7 +770,6 @@
         </div>
       </div>
 
-      <!-- Filter Bar -->
       <div class="flex items-center justify-between gap-3 mb-6">
         <div class="bg-neutral-200/70 p-1 rounded-xl inline-flex items-center">
           <button id="filter-media-all" onclick="setMediaFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition">
@@ -680,18 +785,16 @@
         <span id="media-total-count" class="text-xs text-[#6e6e73]">0 tệp</span>
       </div>
 
-      <!-- Empty Media State -->
       <div id="media-empty-state" class="py-16 text-center border border-dashed border-neutral-300 rounded-3xl bg-[#fbfbfd]">
         <p class="text-sm font-medium text-[#1d1d1f]">Chưa có ảnh hoặc video thực nghiệm nào trên Cloud</p>
         <p class="text-xs text-[#86868b] mt-1">Sử dụng khung tải lên phía trên để lưu trữ dữ liệu hình ảnh và video thử nghiệm.</p>
       </div>
 
-      <!-- Media Grid -->
       <div id="media-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </div>
   </div>
 
-  <!-- ==================== CUSTOM MODAL (CREATE / RENAME / CONFIRM) ==================== -->
+  <!-- ==================== CUSTOM MODAL ==================== -->
   <div id="custom-modal-backdrop" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-neutral-200 max-w-md w-full p-6 shadow-2xl">
       <h3 id="modal-title" class="text-base font-semibold text-[#1d1d1f] mb-1"></h3>
@@ -708,7 +811,7 @@
     </div>
   </div>
 
-  <!-- ==================== LIGHTBOX MODAL FOR MEDIA VIEWING ==================== -->
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
   <div id="media-lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-neutral-800">
       <div class="bg-[#1d1d1f] text-white px-6 py-4 flex items-center justify-between gap-4">
@@ -754,11 +857,11 @@
       isAdmin: true,
       permissions: {
         acc_aeb: true,
-        lda_lta: true
+        lda_lta: true,
+        meet: true
       }
     };
 
-    // Real-time Application State
     let users = [];
     let currentUser = null;
     let trees = {
@@ -766,18 +869,24 @@
       lda_lta: []
     };
     let mediaList = [];
+    let meetConfig = {
+      allowAccGroup: false,
+      allowLdaGroup: false,
+      roomName: 'ADEXT-ADAS-Research-Room-2026'
+    };
+    let meetMessages = [];
 
-    let activeView = 'auth'; // 'auth' | 'dashboard' | 'admin' | 'workspace'
+    let activeView = 'auth'; // 'auth' | 'dashboard' | 'admin' | 'workspace' | 'meet'
     let activeModule = null; // 'acc_aeb' | 'lda_lta'
-    let activeWorkspaceTab = 'docs'; // 'docs' | 'media'
+    let activeWorkspaceTab = 'docs';
     let selectedDocId = null;
-    let mediaFilter = 'all'; // 'all' | 'image' | 'video'
+    let mediaFilter = 'all';
 
     let docSyncTimeout = null;
     let isLocalTyping = false;
 
     // =========================================================================
-    // 2. CLOUD INITIALIZATION & REAL-TIME LISTENERS (onSnapshot)
+    // 2. REAL-TIME CLOUD LISTENERS (FIRESTORE)
     // =========================================================================
     function setCloudStatus(state, label) {
       const dot = document.getElementById('cloud-status-dot');
@@ -794,14 +903,12 @@
 
     async function initCloudListeners() {
       try {
-        // Ensure Root Admin Anduong123 exists on Firestore
         const adminRef = firestore.collection('adext_users').doc(ROOT_ADMIN.id);
         const adminSnap = await adminRef.get();
         if (!adminSnap.exists) {
           await adminRef.set(ROOT_ADMIN);
         }
 
-        // Ensure module documents exist on Firestore
         for (const modKey of ['acc_aeb', 'lda_lta']) {
           const modRef = firestore.collection('adext_modules').doc(modKey);
           const modSnap = await modRef.get();
@@ -810,7 +917,13 @@
           }
         }
 
-        // 1. Real-time Listener for Users & Permissions
+        const meetRef = firestore.collection('adext_settings').doc('meet_config');
+        const meetSnap = await meetRef.get();
+        if (!meetSnap.exists) {
+          await meetRef.set(meetConfig);
+        }
+
+        // 1. Users & Permissions Listener
         firestore.collection('adext_users').onSnapshot(
           (snapshot) => {
             users = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -827,9 +940,11 @@
                   renderDashboard();
                 } else if (activeView === 'admin') {
                   renderAdminTable();
+                } else if (activeView === 'meet' && !canUserJoinMeet(currentUser)) {
+                  showToast('Admin đã thu hồi quyền tham gia phòng họp của bạn.', true);
+                  leaveMeetRoom();
                 }
               } else {
-                // Account was deleted by Admin
                 logout();
               }
             }
@@ -840,7 +955,38 @@
           }
         );
 
-        // 2. Real-time Listener for Module Outlines & Documents
+        // 2. Meet Policy Config Listener
+        firestore.collection('adext_settings').doc('meet_config').onSnapshot(
+          (doc) => {
+            if (doc.exists) {
+              meetConfig = { ...meetConfig, ...doc.data() };
+              if (currentUser) {
+                if (activeView === 'dashboard') renderDashboard();
+                if (activeView === 'admin') renderAdminMeetControls();
+                if (activeView === 'meet') {
+                  if (!canUserJoinMeet(currentUser)) {
+                    showToast('Admin đã thay đổi quyền truy cập phòng họp.', true);
+                    leaveMeetRoom();
+                  } else {
+                    updateMeetScopeBadge();
+                  }
+                }
+              }
+            }
+          }
+        );
+
+        // 3. Meet Chat Messages Listener
+        firestore.collection('adext_meet_chat').orderBy('timestamp', 'asc').limitToLast(100).onSnapshot(
+          (snapshot) => {
+            meetMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (activeView === 'meet') {
+              renderMeetChatMessages();
+            }
+          }
+        );
+
+        // 4. Modules Outlines & Docs Listener
         firestore.collection('adext_modules').onSnapshot(
           (snapshot) => {
             snapshot.docs.forEach(doc => {
@@ -855,14 +1001,10 @@
               renderOutlineTree();
               syncIncomingDocChanges();
             }
-          },
-          (err) => {
-            console.error('Firestore modules sync error:', err);
-            setCloudStatus('error', 'Sync Error');
           }
         );
 
-        // 3. Real-time Listener for Experimental Media Gallery
+        // 5. Experimental Media Gallery Listener
         firestore.collection('adext_media').onSnapshot(
           (snapshot) => {
             mediaList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -871,16 +1013,12 @@
             if (activeView === 'workspace' && activeWorkspaceTab === 'media') {
               renderMediaGallery();
             }
-          },
-          (err) => {
-            console.error('Firestore media sync error:', err);
-            setCloudStatus('error', 'Sync Error');
           }
         );
       } catch (error) {
         console.error('Cloud init failed:', error);
         setCloudStatus('error', 'Offline');
-        showToast('Không thể kết nối tới Firebase Firestore. Kiểm tra lại Rules.', true);
+        showToast('Không thể kết nối tới Firebase Firestore.', true);
       }
     }
 
@@ -915,7 +1053,26 @@
     }
 
     // =========================================================================
-    // 3. TOAST NOTIFICATION & CUSTOM MODAL
+    // 3. MEET PERMISSION HELPER LOGIC
+    // =========================================================================
+    function canUserJoinMeet(user) {
+      if (!user) return false;
+      if (user.isAdmin) return true;
+      if (user.permissions?.meet === true) return true;
+      if (meetConfig.allowAccGroup && user.permissions?.acc_aeb === true) return true;
+      if (meetConfig.allowLdaGroup && user.permissions?.lda_lta === true) return true;
+      return false;
+    }
+
+    function getMeetPolicySummary() {
+      if (meetConfig.allowAccGroup && meetConfig.allowLdaGroup) return 'Mở cho Nhóm ACC & AEB + LDA & LTA';
+      if (meetConfig.allowAccGroup) return 'Mở cho Nhóm 1. ACC & AEB';
+      if (meetConfig.allowLdaGroup) return 'Mở cho Nhóm 2. LDA & LTA';
+      return 'Chỉ tài khoản được cấp quyền riêng';
+    }
+
+    // =========================================================================
+    // 4. TOAST & CUSTOM MODAL
     // =========================================================================
     function showToast(message, isError = false) {
       const container = document.getElementById('toast-container');
@@ -968,7 +1125,7 @@
     }
 
     // =========================================================================
-    // 4. AUTHENTICATION & VIEW NAVIGATION
+    // 5. AUTHENTICATION & VIEW ROUTER
     // =========================================================================
     function switchAuthTab(mode) {
       const loginForm = document.getElementById('form-login');
@@ -1002,7 +1159,6 @@
       btn.textContent = 'Đang xác thực...';
 
       try {
-        // Query Firestore directly to ensure freshest credentials
         const snap = await firestore.collection('adext_users').where('username', '==', username).get();
         let found = null;
         snap.forEach(doc => {
@@ -1012,7 +1168,6 @@
           }
         });
 
-        // Fallback check for Root Admin if Firestore hadn't seeded yet
         if (!found && username === ROOT_ADMIN.username && password === ROOT_ADMIN.password) {
           await firestore.collection('adext_users').doc(ROOT_ADMIN.id).set(ROOT_ADMIN);
           found = ROOT_ADMIN;
@@ -1082,7 +1237,8 @@
           isAdmin: false,
           permissions: {
             acc_aeb: false,
-            lda_lta: false
+            lda_lta: false,
+            meet: false
           },
           createdAt: new Date().toLocaleDateString('vi-VN')
         };
@@ -1108,6 +1264,9 @@
     }
 
     function logout() {
+      if (activeView === 'meet') {
+        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
+      }
       currentUser = null;
       activeModule = null;
       selectedDocId = null;
@@ -1117,6 +1276,9 @@
 
     function navigateHome() {
       if (!currentUser) return;
+      if (activeView === 'meet') {
+        document.getElementById('jitsi-meet-iframe').src = 'about:blank';
+      }
       activeModule = null;
       selectedDocId = null;
       showView('dashboard');
@@ -1128,6 +1290,7 @@
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
       document.getElementById('view-workspace').classList.add('hidden');
+      document.getElementById('view-meet').classList.add('hidden');
 
       const userControls = document.getElementById('header-user-controls');
       const backBtn = document.getElementById('btn-back-dashboard');
@@ -1163,6 +1326,11 @@
         breadcrumb.innerHTML = '<span>/</span><span class="text-amber-400 font-medium">Quản lý & Cấp quyền</span>';
         renderAdminTable();
         document.getElementById('view-admin').classList.remove('hidden');
+      } else if (viewName === 'meet') {
+        backBtn.classList.remove('hidden');
+        breadcrumb.classList.remove('hidden');
+        breadcrumb.innerHTML = '<span>/</span><span class="text-emerald-400 font-medium">3. ADEXT Meet</span>';
+        document.getElementById('view-meet').classList.remove('hidden');
       } else if (viewName === 'workspace') {
         backBtn.classList.remove('hidden');
         breadcrumb.classList.remove('hidden');
@@ -1178,25 +1346,23 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD & ADMIN PERMISSION MANAGEMENT
+    // 6. DASHBOARD & ADMIN PERMISSION PANEL
     // =========================================================================
     function renderDashboard() {
       document.getElementById('dashboard-greeting').textContent = `Xin chào, ${currentUser.fullName}`;
-      const grid = document.getElementById('dashboard-cards-grid');
       const adminCard = document.getElementById('card-admin-panel');
 
       if (currentUser.isAdmin) {
-        grid.className = 'grid grid-cols-1 lg:grid-cols-3 gap-6';
         adminCard.classList.remove('hidden');
         const memberCount = users.filter(u => !u.isAdmin).length;
         document.getElementById('admin-user-count-label').textContent = `${memberCount} tài khoản thành viên`;
       } else {
-        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-6';
         adminCard.classList.add('hidden');
       }
 
       updateModuleCardUI('acc_aeb', 'card-acc-aeb', 'badge-acc-aeb', 'footer-acc-aeb');
       updateModuleCardUI('lda_lta', 'card-lda-lta', 'badge-lda-lta', 'footer-lda-lta');
+      updateMeetCardUI();
     }
 
     function updateModuleCardUI(moduleKey, cardId, badgeId, footerId) {
@@ -1207,7 +1373,7 @@
       const isAcc = moduleKey === 'acc_aeb';
 
       if (hasAccess) {
-        card.className = `apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[300px] cursor-pointer ${
+        card.className = `apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px] cursor-pointer ${
           isAcc ? 'hover:border-[#0071e3]' : 'hover:border-[#0d9488]'
         }`;
         badge.className = `text-xs font-semibold px-3 py-1 rounded-full ${
@@ -1216,10 +1382,29 @@
         badge.textContent = 'Đã cấp quyền';
         footer.innerHTML = `<span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">Truy cập không gian làm việc</span><span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">→</span>`;
       } else {
-        card.className = 'rounded-3xl p-8 border border-neutral-200 bg-white/70 opacity-75 flex flex-col justify-between min-h-[300px] cursor-not-allowed';
+        card.className = 'rounded-3xl p-8 border border-neutral-200 bg-white/70 opacity-75 flex flex-col justify-between min-h-[290px] cursor-not-allowed';
         badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
         badge.textContent = 'Chưa được cấp quyền';
         footer.innerHTML = `<span class="text-[#86868b]">Liên hệ Admin Anduong123 để mở quyền</span>`;
+      }
+    }
+
+    function updateMeetCardUI() {
+      const allowed = canUserJoinMeet(currentUser);
+      const card = document.getElementById('card-meet');
+      const badge = document.getElementById('badge-meet');
+      const footer = document.getElementById('footer-meet');
+
+      if (allowed) {
+        card.className = 'apple-card rounded-3xl p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[290px] cursor-pointer hover:border-[#10b981]';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-[#10b981]';
+        badge.textContent = 'Được phép họp';
+        footer.innerHTML = `<span class="text-[#10b981]">Tham gia phòng họp ngay</span><span class="text-[#10b981]">→</span>`;
+      } else {
+        card.className = 'rounded-3xl p-8 border border-neutral-200 bg-white/70 opacity-75 flex flex-col justify-between min-h-[290px] cursor-not-allowed';
+        badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
+        badge.textContent = 'Chưa được cấp quyền';
+        footer.innerHTML = `<span class="text-[#86868b]">Chờ Admin Anduong123 cho phép</span>`;
       }
     }
 
@@ -1240,7 +1425,53 @@
       showView('admin');
     }
 
+    function renderAdminMeetControls() {
+      const accBtn = document.getElementById('btn-meet-group-acc');
+      const ldaBtn = document.getElementById('btn-meet-group-lda');
+
+      accBtn.className = meetConfig.allowAccGroup
+        ? 'px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#0071e3] text-white border border-[#0071e3] transition'
+        : 'px-4 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0071e3] transition';
+      accBtn.textContent = meetConfig.allowAccGroup ? '✓ Nhóm 1. ACC & AEB (Đang mở)' : 'Nhóm 1. ACC & AEB (Đang tắt)';
+
+      ldaBtn.className = meetConfig.allowLdaGroup
+        ? 'px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#0d9488] text-white border border-[#0d9488] transition'
+        : 'px-4 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0d9488] transition';
+      ldaBtn.textContent = meetConfig.allowLdaGroup ? '✓ Nhóm 2. LDA & LTA (Đang mở)' : 'Nhóm 2. LDA & LTA (Đang tắt)';
+    }
+
+    async function toggleMeetGroupPolicy(field) {
+      const nextVal = !meetConfig[field];
+      try {
+        await firestore.collection('adext_settings').doc('meet_config').set(
+          { [field]: nextVal },
+          { merge: true }
+        );
+        showToast('Đã cập nhật quyền nhóm vào phòng họp ADEXT Meet.');
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi cập nhật cấu hình phòng họp.', true);
+      }
+    }
+
+    async function setMeetBothGroups(enableBoth) {
+      try {
+        await firestore.collection('adext_settings').doc('meet_config').set(
+          {
+            allowAccGroup: enableBoth,
+            allowLdaGroup: enableBoth
+          },
+          { merge: true }
+        );
+        showToast(enableBoth ? 'Đã mở phòng họp cho cả 2 nhóm ACC & AEB và LDA & LTA.' : 'Đã tắt quyền họp theo nhóm.');
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi cập nhật cấu hình phòng họp.', true);
+      }
+    }
+
     function renderAdminTable() {
+      renderAdminMeetControls();
       const tbody = document.getElementById('admin-users-tbody');
       const emptyBox = document.getElementById('admin-empty-users');
       const nonAdminUsers = users.filter(u => !u.isAdmin);
@@ -1253,6 +1484,12 @@
       emptyBox.classList.add('hidden');
 
       nonAdminUsers.forEach(u => {
+        const directMeet = Boolean(u.permissions?.meet);
+        const groupMeet =
+          (meetConfig.allowAccGroup && u.permissions?.acc_aeb) ||
+          (meetConfig.allowLdaGroup && u.permissions?.lda_lta);
+        const effectiveMeet = directMeet || groupMeet;
+
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-[#f5f5f7]/60 transition';
         tr.innerHTML = `
@@ -1276,9 +1513,18 @@
               ${u.permissions?.lda_lta ? '✓ Cho phép' : 'Đã khóa'}
             </button>
           </td>
+          <td class="py-4 px-6 text-center">
+            <button onclick="togglePermission('${u.id}', 'meet')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+              effectiveMeet
+                ? 'bg-[#10b981] text-white border-[#10b981]'
+                : 'bg-white text-[#6e6e73] border-neutral-300 hover:border-[#10b981]'
+            }">
+              ${directMeet ? '✓ Cấp riêng' : groupMeet ? '✓ Theo nhóm' : 'Đã khóa'}
+            </button>
+          </td>
           <td class="py-4 px-6 text-right">
             <button onclick="deleteUserAccount('${u.id}', '${escapeHtml(u.username)}')" class="text-xs text-red-600 hover:underline">
-              Xóa tài khoản
+              Xóa
             </button>
           </td>
         `;
@@ -1286,15 +1532,20 @@
       });
     }
 
-    async function togglePermission(userId, moduleKey) {
+    async function togglePermission(userId, permKey) {
       const target = users.find(u => u.id === userId);
       if (!target) return;
-      const nextVal = !target.permissions?.[moduleKey];
+      const nextVal = !target.permissions?.[permKey];
       try {
         await firestore.collection('adext_users').doc(userId).update({
-          [`permissions.${moduleKey}`]: nextVal
+          [`permissions.${permKey}`]: nextVal
         });
-        showToast(`Đã cập nhật quyền ${moduleKey === 'acc_aeb' ? '1. ACC & AEB' : '2. LDA & LTA'} cho ${target.fullName}`);
+        const labelMap = {
+          acc_aeb: '1. ACC & AEB',
+          lda_lta: '2. LDA & LTA',
+          meet: '3. ADEXT Meet'
+        };
+        showToast(`Đã cập nhật quyền ${labelMap[permKey]} cho ${target.fullName}`);
       } catch (err) {
         console.error(err);
         showToast('Lỗi khi cập nhật quyền trên Cloud.', true);
@@ -1320,7 +1571,113 @@
     }
 
     // =========================================================================
-    // 6. WORKSPACE: OUTLINE FILE EXPLORER & WORD-LIKE DOCS (REAL-TIME)
+    // 7. ADEXT MEET (VIDEO CALL + REAL-TIME CHAT)
+    // =========================================================================
+    function openMeetRoom() {
+      if (!canUserJoinMeet(currentUser)) {
+        showToast('Bạn chưa được Admin Anduong123 cấp quyền tham gia phòng họp.', true);
+        return;
+      }
+
+      const displayName = encodeURIComponent(currentUser.fullName + (currentUser.isAdmin ? ' (Admin)' : ''));
+      const roomSlug = encodeURIComponent(meetConfig.roomName || 'ADEXT-ADAS-Research-Room-2026');
+      const jitsiUrl = `https://meet.jit.si/${roomSlug}#userInfo.displayName="${displayName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`;
+
+      document.getElementById('jitsi-meet-iframe').src = jitsiUrl;
+      updateMeetScopeBadge();
+
+      const clearBtn = document.getElementById('btn-clear-meet-chat');
+      if (currentUser.isAdmin) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      showView('meet');
+      renderMeetChatMessages();
+    }
+
+    function leaveMeetRoom() {
+      document.getElementById('jitsi-meet-iframe').src = 'about:blank';
+      showView('dashboard');
+    }
+
+    function updateMeetScopeBadge() {
+      document.getElementById('meet-access-scope-badge').textContent = getMeetPolicySummary();
+    }
+
+    function toggleMeetChatDrawer() {
+      const sidebar = document.getElementById('meet-chat-sidebar');
+      sidebar.classList.toggle('hidden');
+    }
+
+    function renderMeetChatMessages() {
+      const box = document.getElementById('meet-chat-messages');
+      if (!box) return;
+
+      if (meetMessages.length === 0) {
+        box.innerHTML = `<p class="text-xs text-neutral-500 text-center py-8">Chưa có tin nhắn nào trong phòng họp.</p>`;
+        return;
+      }
+
+      box.innerHTML = meetMessages
+        .map(m => {
+          const isMe = m.senderId === currentUser?.id;
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <span class="text-[10px] text-neutral-400 mb-0.5 px-1">
+                ${escapeHtml(m.senderName)} ${m.isAdmin ? '• Admin' : ''} • ${escapeHtml(m.time || '')}
+              </span>
+              <div class="px-3.5 py-2 rounded-2xl text-xs max-w-[85%] break-words ${
+                isMe ? 'bg-[#10b981] text-white' : 'bg-white/10 text-neutral-100'
+              }">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendMeetChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('meet-chat-input');
+      const text = input.value.trim();
+      if (!text || !currentUser) return;
+
+      input.value = '';
+      try {
+        const msgId = 'msg-' + Date.now();
+        await firestore.collection('adext_meet_chat').doc(msgId).set({
+          senderId: currentUser.id,
+          senderName: currentUser.fullName,
+          isAdmin: Boolean(currentUser.isAdmin),
+          text,
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        console.error(err);
+        showToast('Không gửi được tin nhắn.', true);
+      }
+    }
+
+    async function clearMeetChatIfAdmin() {
+      if (!currentUser?.isAdmin) return;
+      try {
+        const snap = await firestore.collection('adext_meet_chat').get();
+        const batch = firestore.batch();
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        showToast('Đã xóa lịch sử trò chuyện cuộc họp.');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // =========================================================================
+    // 8. WORKSPACE: OUTLINE FILE EXPLORER & WORD-LIKE DOCS
     // =========================================================================
     function switchWorkspaceTab(tab) {
       activeWorkspaceTab = tab;
@@ -1579,7 +1936,6 @@
       updateWordCount();
     }
 
-    // Handle real-time updates arriving from other teammates while viewing a document
     function syncIncomingDocChanges() {
       if (!selectedDocId) return;
       const found = findNodeAndPath(trees[activeModule], selectedDocId);
@@ -1751,7 +2107,7 @@
     }
 
     // =========================================================================
-    // 7. EXPERIMENTAL MEDIA GALLERY (CLOUDINARY UPLOAD + FIRESTORE SYNC)
+    // 9. EXPERIMENTAL MEDIA GALLERY (CLOUDINARY UPLOAD + FIRESTORE SYNC)
     // =========================================================================
     function onMediaFilePicked(e) {
       const file = e.target.files?.[0];
@@ -1992,7 +2348,7 @@
     }
 
     // =========================================================================
-    // 8. INITIALIZE ON LOAD
+    // 10. INITIALIZE ON LOAD
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initCloudListeners();
