@@ -18,6 +18,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+  <!-- Yjs CRDT Engine (True Conflict-Free Multi-User Co-Editing) -->
+  <script type="module">
+    import * as Y from 'https://esm.sh/yjs@13.6.18';
+    window.Y = Y;
+    window.dispatchEvent(new Event('yjs-ready'));
+  </script>
+
   <style>
     :root {
       --apple-blue: #0071e3;
@@ -100,7 +107,7 @@
       }
     }
 
-    /* Word-like Rich Text Editor & Multi-User Block Highlights */
+    /* Word-like Rich Text Editor */
     #doc-editor-body {
       word-break: break-word;
       overflow-wrap: break-word;
@@ -110,32 +117,6 @@
       color: #86868b;
       pointer-events: none;
       display: block;
-    }
-    #doc-editor-body > [data-block-id] {
-      position: relative;
-      border-radius: 6px;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    #doc-editor-body > [data-block-id][data-remote-editor] {
-      background-color: rgba(16, 185, 129, 0.06);
-      box-shadow: -3px 0 0 0 #10b981;
-      padding-left: 8px;
-    }
-    #doc-editor-body > [data-block-id][data-remote-editor]::after {
-      content: attr(data-remote-editor);
-      position: absolute;
-      top: -14px;
-      right: 4px;
-      background-color: #10b981;
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 600;
-      line-height: 1;
-      padding: 2px 6px;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 10;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
     }
     #doc-editor-body h1 {
       font-size: 1.5rem;
@@ -840,7 +821,7 @@
           <div class="bg-white border-b border-neutral-200 px-3.5 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6e6e73]">
             <div class="flex items-center gap-2.5 flex-wrap min-w-0">
               <div id="doc-breadcrumb-path" class="truncate font-medium text-[#1d1d1f] max-w-full sm:max-w-xs"></div>
-              <!-- Live Collaborator Presence Badges -->
+              <!-- Live Collaborator Avatars -->
               <div id="doc-collaborators-bar" class="flex items-center gap-1.5 flex-wrap"></div>
             </div>
             <div class="flex items-center gap-2 flex-wrap shrink-0">
@@ -1175,22 +1156,50 @@
     };
     let generalChatMessages = [];
 
-    let activeView = 'auth'; // 'auth' | 'dashboard' | 'admin' | 'workspace' | 'meet'
-    let activeModule = null; // 'acc_aeb' | 'lda_lta'
-    let activeWorkspaceTab = 'docs'; // 'docs' | 'media' | 'chat'
+    let activeView = 'auth';
+    let activeModule = null;
+    let activeWorkspaceTab = 'docs';
     let selectedDocId = null;
     let mediaFilter = 'all';
 
-    // Collaborative Block-Level Docs State (Google Docs-like Multi-User Sync)
-    let activeBlockUnsubscribe = null;
-    let activePresenceUnsubscribe = null;
-    let presenceHeartbeatInterval = null;
-    let activeCollabDocKey = null;
-    let localBlocksCache = new Map(); // blockId -> { id, order, html, updatedAt, updatedBy, sessionId }
-    let dirtyBlockIds = new Set();
-    let blockSyncDebounceTimer = null;
-    let isApplyingRemotePatch = false;
-    let currentFocusedBlockId = null;
+    // =========================================================================
+    // YJS CRDT + APPEND-ONLY FIRESTORE ENGINE (CONFLICT-FREE MULTI-USER)
+    // =========================================================================
+    const MAX_CRDT_PACKET_BYTES = 210000; // <210KB per Firestore doc packet (safe under 1MB)
+    let activeCrdtDoc = null;       // Y.Doc instance
+    let activeCrdtText = null;      // Y.Text('html')
+    let activeCrdtDocKey = null;    // `${module}_${docId}`
+    let activeCrdtUpdatesUnsub = null;
+    let activeCrdtSnapUnsub = null;
+    let activePresenceUnsub = null;
+    let presenceHeartbeatTimer = null;
+    let activePresenceDocPath = null;
+    let appliedUpdateIds = new Set();
+    let pendingLocalUpdates = [];
+    let crdtFlushTimer = null;
+    let crdtCompactTimer = null;
+    let isApplyingRemoteCrdt = false;
+    let lastSyncedHtmlSnapshot = '';
+
+    // Base64 <-> Uint8Array helpers for Yjs binary deltas
+    function uint8ToBase64(u8) {
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < u8.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUint8(b64) {
+      const binary = atob(b64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
 
     // =========================================================================
     // 2. UTF-8 BYTE HELPERS & SMART PASTE SANITIZER (ANTI-OVERFLOW)
@@ -1220,74 +1229,82 @@
       return chunks;
     }
 
-    function sanitizePastedHtml(rawHtml) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(rawHtml, 'text/html');
-      const allowedTags = new Set([
-        'P', 'DIV', 'BR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
-        'UL', 'OL', 'LI', 'BLOCKQUOTE', 'HR',
-        'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'SUB', 'SUP', 'SPAN', 'A',
-        'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TH', 'TD', 'IMG'
-      ]);
+    // Character-offset caret save & restore so remote CRDT merges never jump cursor
+    function saveCaretCharacterOffset(containerEl) {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return null;
+      const range = sel.getRangeAt(0);
+      if (!containerEl.contains(range.startContainer)) return null;
 
-      function cleanNode(node) {
+      const preCaretRange = range.cloneRange();
+      preCaretRange.selectNodeContents(containerEl);
+      preCaretRange.setEnd(range.startContainer, range.startOffset);
+      const start = preCaretRange.toString().length;
+
+      const preEndRange = range.cloneRange();
+      preEndRange.selectNodeContents(containerEl);
+      preEndRange.setEnd(range.endContainer, range.endOffset);
+      const end = preEndRange.toString().length;
+
+      return { start, end };
+    }
+
+    function restoreCaretCharacterOffset(containerEl, saved) {
+      if (!saved) return;
+      const sel = window.getSelection();
+      if (!sel) return;
+
+      let charIndex = 0;
+      const range = document.createRange();
+      range.setStart(containerEl, 0);
+      range.collapse(true);
+
+      const nodeStack = [containerEl];
+      let node;
+      let foundStart = false;
+      let stop = false;
+
+      while (!stop && (node = nodeStack.pop())) {
         if (node.nodeType === Node.TEXT_NODE) {
-          return document.createTextNode(node.textContent);
-        }
-        if (node.nodeType !== Node.ELEMENT_NODE) {
-          return null;
-        }
-        const tag = node.tagName.toUpperCase();
-        if (tag === 'STYLE' || tag === 'SCRIPT' || tag === 'META' || tag === 'LINK' || tag === 'XML') {
-          return null;
-        }
-        if (!allowedTags.has(tag)) {
-          const frag = document.createDocumentFragment();
-          node.childNodes.forEach(child => {
-            const c = cleanNode(child);
-            if (c) frag.appendChild(c);
-          });
-          return frag;
-        }
-
-        const cleanEl = document.createElement(tag.toLowerCase());
-        // Preserve safe semantic attributes only (no Tailwind class bloat or Word mso- styles)
-        if (tag === 'A' && node.getAttribute('href')) {
-          cleanEl.setAttribute('href', node.getAttribute('href'));
-          cleanEl.setAttribute('target', '_blank');
-        }
-        if (tag === 'IMG' && node.getAttribute('src')) {
-          cleanEl.setAttribute('src', node.getAttribute('src'));
-          if (node.getAttribute('alt')) cleanEl.setAttribute('alt', node.getAttribute('alt'));
-        }
-        if ((tag === 'TD' || tag === 'TH')) {
-          if (node.getAttribute('colspan')) cleanEl.setAttribute('colspan', node.getAttribute('colspan'));
-          if (node.getAttribute('rowspan')) cleanEl.setAttribute('rowspan', node.getAttribute('rowspan'));
-        }
-        // Keep only basic color/text-align inline styles
-        if (node.style) {
-          const keepStyles = [];
-          if (node.style.color) keepStyles.push(`color:${node.style.color}`);
-          if (node.style.backgroundColor && node.style.backgroundColor !== 'transparent') {
-            keepStyles.push(`background-color:${node.style.backgroundColor}`);
+          const nextCharIndex = charIndex + node.length;
+          if (!foundStart && saved.start >= charIndex && saved.start <= nextCharIndex) {
+            range.setStart(node, saved.start - charIndex);
+            foundStart = true;
           }
-          if (node.style.textAlign) keepStyles.push(`text-align:${node.style.textAlign}`);
-          if (keepStyles.length > 0) cleanEl.setAttribute('style', keepStyles.join(';'));
+          if (foundStart && saved.end >= charIndex && saved.end <= nextCharIndex) {
+            range.setEnd(node, saved.end - charIndex);
+            stop = true;
+          }
+          charIndex = nextCharIndex;
+        } else {
+          let i = node.childNodes.length;
+          while (i--) {
+            nodeStack.push(node.childNodes[i]);
+          }
         }
-
-        node.childNodes.forEach(child => {
-          const c = cleanNode(child);
-          if (c) cleanEl.appendChild(c);
-        });
-        return cleanEl;
       }
 
-      const wrapper = document.createElement('div');
-      doc.body.childNodes.forEach(child => {
-        const cleaned = cleanNode(child);
-        if (cleaned) wrapper.appendChild(cleaned);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function sanitizePastedHtml(html) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      doc.querySelectorAll('script, style, meta, link, xml, o\\:p').forEach(el => el.remove());
+      doc.body.querySelectorAll('*').forEach(el => {
+        el.removeAttribute('class');
+        el.removeAttribute('id');
+        const style = el.getAttribute('style');
+        if (style) {
+          const kept = [];
+          if (el.style.color) kept.push(`color:${el.style.color}`);
+          if (el.style.textAlign) kept.push(`text-align:${el.style.textAlign}`);
+          if (kept.length) el.setAttribute('style', kept.join(';'));
+          else el.removeAttribute('style');
+        }
       });
-      return wrapper.innerHTML;
+      return doc.body.innerHTML;
     }
 
     // =========================================================================
@@ -1519,7 +1536,7 @@
           }
         );
 
-        // 6. Modules Outlines Tree Structure Listener (Metadata only, never clobbers block editor!)
+        // 6. Modules Outlines Tree Structure Listener (Lightweight tree metadata only, never clobbers doc editor!)
         firestore.collection('adext_modules').onSnapshot(
           (snapshot) => {
             snapshot.docs.forEach(doc => {
@@ -1555,24 +1572,11 @@
       }
     }
 
-    function stripContentFromTree(nodes) {
-      return (nodes || []).map(n => {
-        const copy = { ...n };
-        if (copy.type === 'doc') {
-          delete copy.content;
-        }
-        if (copy.children) {
-          copy.children = stripContentFromTree(copy.children);
-        }
-        return copy;
-      });
-    }
-
     async function persistModuleTree(moduleKey) {
       try {
         setCloudStatus('syncing', 'Saving...');
         updateSaveIndicator('saving');
-        // Save tree structure only (content lives independently in adext_doc_blocks)
+        // Strip content strictly from tree metadata so outline updates never clobber CRDT content
         const lightTree = stripContentFromTree(trees[moduleKey]);
         await firestore.collection('adext_modules').doc(moduleKey).set({
           tree: lightTree,
@@ -1585,6 +1589,19 @@
         setCloudStatus('error', 'Save Failed');
         showToast('Lỗi đồng bộ cây thư mục lên Cloud.', true);
       }
+    }
+
+    function stripContentFromTree(nodes) {
+      return (nodes || []).map(n => {
+        const copy = { ...n };
+        if (copy.type === 'doc') {
+          delete copy.content;
+        }
+        if (copy.children) {
+          copy.children = stripContentFromTree(copy.children);
+        }
+        return copy;
+      });
     }
 
     function updateSaveIndicator(state) {
@@ -2611,7 +2628,7 @@
           }
 
           if (!isFolder) {
-            await flushDirtyBlocksNow(false);
+            await flushCrdtUpdatesNow(false);
             selectedDocId = newNode.id;
             closeMobileOutlineDrawer();
           }
@@ -2667,7 +2684,7 @@
 
     async function selectDoc(docId) {
       if (selectedDocId && selectedDocId !== docId) {
-        await flushDirtyBlocksNow(false);
+        await flushCrdtUpdatesNow(false);
       }
       selectedDocId = docId;
       closeMobileOutlineDrawer();
@@ -2748,37 +2765,41 @@
     }
 
     // -------------------------------------------------------------------------
-    // BLOCK-LEVEL REAL-TIME CO-EDITING ENGINE (SUBCOLLECTION + CHUNKING)
+    // TRUE CONFLICT-FREE MULTI-USER CO-EDITING (YJS CRDT + APPEND-ONLY LOG)
     // -------------------------------------------------------------------------
-    function generateBlockId() {
-      return 'blk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    function teardownCollaborativeDocSession() {
+      clearTimeout(crdtFlushTimer);
+      clearTimeout(crdtCompactTimer);
+      clearInterval(presenceHeartbeatTimer);
+
+      if (activeCrdtUpdatesUnsub) {
+        activeCrdtUpdatesUnsub();
+        activeCrdtUpdatesUnsub = null;
+      }
+      if (activeCrdtSnapUnsub) {
+        activeCrdtSnapUnsub();
+        activeCrdtSnapUnsub = null;
+      }
+      if (activePresenceUnsub) {
+        activePresenceUnsub();
+        activePresenceUnsub = null;
+      }
+      if (activePresenceDocPath) {
+        firestore.doc(activePresenceDocPath).delete().catch(() => {});
+        activePresenceDocPath = null;
+      }
+      if (activeCrdtDoc) {
+        try { activeCrdtDoc.destroy(); } catch (_) {}
+        activeCrdtDoc = null;
+        activeCrdtText = null;
+      }
+      activeCrdtDocKey = null;
+      appliedUpdateIds.clear();
+      pendingLocalUpdates = [];
+      lastSyncedHtmlSnapshot = '';
     }
 
-    function teardownCollaborativeDocSession() {
-      clearTimeout(blockSyncDebounceTimer);
-      clearInterval(presenceHeartbeatInterval);
-      if (activeBlockUnsubscribe) {
-        activeBlockUnsubscribe();
-        activeBlockUnsubscribe = null;
-      }
-      if (activePresenceUnsubscribe) {
-        activePresenceUnsubscribe();
-        activePresenceUnsubscribe = null;
-      }
-      if (activeCollabDocKey && currentUser) {
-        firestore
-          .collection('adext_doc_presence')
-          .doc(activeCollabDocKey)
-          .collection('users')
-          .doc(`${currentUser.id}_${CLIENT_SESSION_ID}`)
-          .delete()
-          .catch(() => {});
-      }
-      activeCollabDocKey = null;
-      localBlocksCache.clear();
-      dirtyBlockIds.clear();
-      currentFocusedBlockId = null;
-    }
+    window.addEventListener('beforeunload', teardownCollaborativeDocSession);
 
     function renderDocEditor() {
       const emptyState = document.getElementById('doc-empty-state');
@@ -2804,9 +2825,9 @@
         titleInput.value = found.node.title;
       }
 
-      const nextDocKey = `${activeModule}_${selectedDocId}`;
-      if (activeCollabDocKey !== nextDocKey) {
-        startCollaborativeDocSession(activeModule, selectedDocId, found.node.content || '');
+      const sessionKey = `${activeModule}_${selectedDocId}`;
+      if (activeCrdtDocKey !== sessionKey) {
+        initYjsCollaborativeSession(activeModule, selectedDocId, found.node.content || '');
       }
     }
 
@@ -2824,409 +2845,330 @@
       document.getElementById('doc-meta-info').textContent = `${found.node.author || ''} • ${found.node.updatedAt || ''}`;
     }
 
-    async function startCollaborativeDocSession(modKey, docId, legacyInlineContent) {
-      teardownCollaborativeDocSession();
-
-      const docKey = `${modKey}_${docId}`;
-      activeCollabDocKey = docKey;
-      const bodyDiv = document.getElementById('doc-editor-body');
-      bodyDiv.innerHTML = '';
-
-      // 1. Live Presence Heartbeat (shows who else is editing right now)
-      const presenceDocRef = firestore
-        .collection('adext_doc_presence')
-        .doc(docKey)
-        .collection('users')
-        .doc(`${currentUser.id}_${CLIENT_SESSION_ID}`);
-
-      const sendHeartbeat = () => {
-        if (!currentUser || activeCollabDocKey !== docKey) return;
-        presenceDocRef
-          .set({
-            userId: currentUser.id,
-            fullName: currentUser.fullName,
-            sessionId: CLIENT_SESSION_ID,
-            lastSeen: Date.now()
-          })
-          .catch(() => {});
-      };
-      sendHeartbeat();
-      presenceHeartbeatInterval = setInterval(sendHeartbeat, 12000);
-
-      activePresenceUnsubscribe = firestore
-        .collection('adext_doc_presence')
-        .doc(docKey)
-        .collection('users')
-        .onSnapshot(snap => {
-          const now = Date.now();
-          const activeMembers = [];
-          snap.forEach(d => {
-            const p = d.data();
-            if (now - (p.lastSeen || 0) < 35000) {
-              activeMembers.push(p);
-            }
-          });
-          renderCollaboratorsPresence(activeMembers);
-        });
-
-      // 2. Subscribe to Block-Level Subcollection: adext_doc_blocks/{docKey}/items
-      let initialSnapshotHandled = false;
-      const itemsColRef = firestore.collection('adext_doc_blocks').doc(docKey).collection('items');
-
-      activeBlockUnsubscribe = itemsColRef.onSnapshot(async snapshot => {
-        if (activeCollabDocKey !== docKey) return;
-
-        // Migrate legacy inline content if subcollection is brand new
-        if (!initialSnapshotHandled) {
-          initialSnapshotHandled = true;
-          if (snapshot.empty && legacyInlineContent && legacyInlineContent.trim()) {
-            bodyDiv.innerHTML = legacyInlineContent;
-            normalizeEditorBlocksAndAssignIds();
-            syncLocalDomToBlocks(true);
-            updateWordCount();
-            return;
-          }
-        }
-
-        isApplyingRemotePatch = true;
-        try {
-          for (const change of snapshot.docChanges()) {
-            const blkId = change.doc.id;
-            const data = change.doc.data();
-
-            // Skip blocks currently edited locally so cursor/typing is never interrupted
-            if (dirtyBlockIds.has(blkId)) continue;
-            if (data && data.sessionId === CLIENT_SESSION_ID && change.type !== 'removed') {
-              localBlocksCache.set(blkId, { id: blkId, ...data });
-              continue;
-            }
-
-            if (change.type === 'removed') {
-              localBlocksCache.delete(blkId);
-              const existingEl = bodyDiv.querySelector(`[data-block-id="${blkId}"]`);
-              if (existingEl && existingEl.getAttribute('data-block-id') !== currentFocusedBlockId) {
-                existingEl.remove();
-              }
-            } else {
-              // Resolve chunked HTML if block exceeded 240KB
-              let resolvedHtml = data.html || '';
-              if (data.isChunked && data.chunkCount > 0) {
-                const chunkSnap = await firestore
-                  .collection('adext_doc_chunks')
-                  .where('docKey', '==', docKey)
-                  .where('blockId', '==', blkId)
-                  .get();
-                const orderedChunks = chunkSnap.docs
-                  .map(c => c.data())
-                  .sort((a, b) => (a.chunkIndex || 0) - (b.chunkIndex || 0));
-                resolvedHtml = orderedChunks.map(c => c.content || '').join('');
-              }
-
-              const blockObj = {
-                id: blkId,
-                order: typeof data.order === 'number' ? data.order : Date.now(),
-                html: resolvedHtml,
-                updatedAt: data.updatedAt || '',
-                updatedBy: data.updatedBy || '',
-                sessionId: data.sessionId || ''
-              };
-              localBlocksCache.set(blkId, blockObj);
-
-              // Do not overwrite the exact paragraph where local user currently has cursor focus
-              if (currentFocusedBlockId === blkId && document.activeElement === bodyDiv) {
-                continue;
-              }
-
-              patchSingleRemoteBlockInDom(bodyDiv, blockObj);
+    async function loadLegacyDocContentIfAny(docKey, legacyInlineContent) {
+      if (legacyInlineContent && legacyInlineContent.trim()) {
+        return legacyInlineContent;
+      }
+      try {
+        // Check legacy block-level storage so zero prior work is lost
+        const legacyBlocksSnap = await firestore.collection('adext_doc_blocks').doc(docKey).collection('blocks').orderBy('order', 'asc').get();
+        if (!legacyBlocksSnap.empty) {
+          const parts = [];
+          for (const bDoc of legacyBlocksSnap.docs) {
+            const bData = bDoc.data();
+            if (bData.isChunked && bData.chunkCount > 0) {
+              const cSnap = await firestore.collection('adext_doc_chunks')
+                .where('docKey', '==', docKey)
+                .where('blockId', '==', bDoc.id)
+                .get();
+              const joined = cSnap.docs
+                .map(d => d.data())
+                .sort((a, b) => (a.chunkIndex || 0) - (b.chunkIndex || 0))
+                .map(c => c.content || '')
+                .join('');
+              if (joined) parts.push(joined);
+            } else if (bData.html) {
+              parts.push(bData.html);
             }
           }
-          updateWordCount();
-        } finally {
-          isApplyingRemotePatch = false;
+          if (parts.length > 0) return parts.join('');
         }
-      });
+      } catch (e) {
+        console.warn('Legacy migration check skipped:', e);
+      }
+      return '';
     }
 
-    function renderCollaboratorsPresence(members) {
-      const bar = document.getElementById('doc-collaborators-bar');
-      if (!bar) return;
-
-      const uniqueByUser = new Map();
-      members.forEach(m => {
-        uniqueByUser.set(m.userId, m);
-      });
-
-      const list = Array.from(uniqueByUser.values());
-      bar.innerHTML = list
-        .map(m => {
-          const isSelf = m.userId === currentUser?.id;
-          return `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${
-              isSelf
-                ? 'bg-neutral-100 text-[#515154] border border-neutral-200'
-                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-            }">
-              <span class="w-1.5 h-1.5 rounded-full ${isSelf ? 'bg-[#0071e3]' : 'bg-emerald-500 animate-pulse'}"></span>
-              ${escapeHtml(m.fullName)}${isSelf ? ' (Bạn)' : ' đang sửa'}
-            </span>
-          `;
-        })
-        .join('');
-    }
-
-    function patchSingleRemoteBlockInDom(container, blockObj) {
-      const temp = document.createElement('div');
-      temp.innerHTML = blockObj.html || '<p><br/></p>';
-      let newEl = temp.firstElementChild;
-      if (!newEl) {
-        newEl = document.createElement('p');
-        newEl.innerHTML = blockObj.html || '<br/>';
-      }
-      newEl.setAttribute('data-block-id', blockObj.id);
-      newEl.setAttribute('data-order', String(blockObj.order));
-
-      // Show badge on block when edited recently by another teammate
-      if (blockObj.updatedBy && blockObj.sessionId && blockObj.sessionId !== CLIENT_SESSION_ID) {
-        newEl.setAttribute('data-remote-editor', `${blockObj.updatedBy} vừa sửa`);
-        setTimeout(() => {
-          const elNow = container.querySelector(`[data-block-id="${blockObj.id}"]`);
-          if (elNow) elNow.removeAttribute('data-remote-editor');
-        }, 4500);
-      }
-
-      const existingEl = container.querySelector(`[data-block-id="${blockObj.id}"]`);
-      if (existingEl) {
-        if (existingEl.outerHTML !== newEl.outerHTML) {
-          existingEl.replaceWith(newEl);
-        }
+    function initYjsCollaborativeSession(modKey, docId, legacyInlineContent) {
+      if (!window.Y) {
+        window.addEventListener('yjs-ready', () => {
+          if (activeModule === modKey && selectedDocId === docId) {
+            initYjsCollaborativeSession(modKey, docId, legacyInlineContent);
+          }
+        }, { once: true });
         return;
       }
 
-      // Insert in exact ascending order relative to sibling blocks
-      const children = Array.from(container.children);
-      let inserted = false;
-      for (const child of children) {
-        const childOrder = parseFloat(child.getAttribute('data-order') || '0');
-        if (childOrder > blockObj.order) {
-          container.insertBefore(newEl, child);
-          inserted = true;
-          break;
-        }
-      }
-      if (!inserted) {
-        container.appendChild(newEl);
-      }
-    }
+      teardownCollaborativeDocSession();
 
-    // Ensure every top-level node inside #doc-editor-body is an element with a unique data-block-id & monotonic order
-    function normalizeEditorBlocksAndAssignIds() {
+      const Y = window.Y;
+      const docKey = `${modKey}_${docId}`;
+      activeCrdtDocKey = docKey;
+
       const bodyDiv = document.getElementById('doc-editor-body');
-      const seenIds = new Set();
+      bodyDiv.innerHTML = '';
 
-      // Wrap bare top-level text nodes or <br> into <p> blocks
-      Array.from(bodyDiv.childNodes).forEach(node => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          if (node.textContent.trim().length > 0) {
-            const p = document.createElement('p');
-            p.textContent = node.textContent;
-            node.replaceWith(p);
-          } else {
-            node.remove();
+      const ydoc = new Y.Doc();
+      const ytext = ydoc.getText('html');
+      activeCrdtDoc = ydoc;
+      activeCrdtText = ytext;
+
+      const renderYjsToEditor = () => {
+        const mergedHtml = ytext.toString();
+        lastSyncedHtmlSnapshot = mergedHtml;
+        if (bodyDiv.innerHTML !== mergedHtml) {
+          isApplyingRemoteCrdt = true;
+          const isFocused = document.activeElement === bodyDiv;
+          const savedCaret = isFocused ? saveCaretCharacterOffset(bodyDiv) : null;
+          bodyDiv.innerHTML = mergedHtml;
+          if (isFocused && savedCaret) {
+            restoreCaretCharacterOffset(bodyDiv, savedCaret);
           }
-        } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR') {
-          const p = document.createElement('p');
-          p.appendChild(document.createElement('br'));
-          node.replaceWith(p);
+          updateWordCount();
+          isApplyingRemoteCrdt = false;
+        }
+      };
+
+      ydoc.on('update', (updateUint8, origin) => {
+        if (origin === 'remote') return;
+        pendingLocalUpdates.push(updateUint8);
+        scheduleCrdtFlush();
+      });
+
+      ytext.observe((_event, transaction) => {
+        if (transaction.origin === 'remote') {
+          renderYjsToEditor();
         }
       });
 
-      const elements = Array.from(bodyDiv.children);
-      elements.forEach((el, idx) => {
-        let blkId = el.getAttribute('data-block-id');
-        // Prevent duplicate data-block-id when user presses Enter or copies blocks
-        if (!blkId || seenIds.has(blkId)) {
-          blkId = generateBlockId();
-          el.setAttribute('data-block-id', blkId);
-        }
-        seenIds.add(blkId);
+      const crdtDocRef = firestore.collection('adext_crdt_docs').doc(docKey);
 
-        if (!el.getAttribute('data-order')) {
-          const prevOrder = idx > 0 ? parseFloat(elements[idx - 1].getAttribute('data-order') || '0') : 0;
-          el.setAttribute('data-order', String(prevOrder + 1000));
-        }
+      // 1. Live Collaborator Presence Heartbeat
+      activePresenceDocPath = `adext_crdt_docs/${docKey}/presence/${CLIENT_SESSION_ID}`;
+      const presenceRef = firestore.doc(activePresenceDocPath);
+
+      const pulsePresence = () => {
+        if (!currentUser) return;
+        presenceRef.set({
+          userId: currentUser.id,
+          userName: currentUser.fullName,
+          isAdmin: Boolean(currentUser.isAdmin),
+          sessionId: CLIENT_SESSION_ID,
+          lastSeen: Date.now()
+        }).catch(() => {});
+      };
+      pulsePresence();
+      presenceHeartbeatTimer = setInterval(pulsePresence, 10000);
+
+      activePresenceUnsub = crdtDocRef.collection('presence').onSnapshot(snap => {
+        const now = Date.now();
+        const activeList = [];
+        snap.forEach(d => {
+          const p = d.data();
+          if (now - (p.lastSeen || 0) < 35000) {
+            activeList.push(p);
+          }
+        });
+        renderDocCollaborators(activeList);
       });
 
-      // Ensure strictly increasing orders so block ordering stays deterministic across clients
-      for (let i = 1; i < elements.length; i++) {
-        const prevOrder = parseFloat(elements[i - 1].getAttribute('data-order') || '0');
-        const currOrder = parseFloat(elements[i].getAttribute('data-order') || '0');
-        if (currOrder <= prevOrder) {
-          const nextOrder = i + 1 < elements.length ? parseFloat(elements[i + 1].getAttribute('data-order') || '0') : 0;
-          const fixedOrder = nextOrder > prevOrder ? (prevOrder + nextOrder) / 2 : prevOrder + 1000;
-          elements[i].setAttribute('data-order', String(fixedOrder));
-        }
-      }
-    }
+      // 2. Hydrate Initial Snapshot + All Existing Updates Before Listening
+      let initialSynced = false;
 
-    function detectCurrentlyFocusedBlockId() {
-      const bodyDiv = document.getElementById('doc-editor-body');
-      const sel = window.getSelection();
-      if (!sel || sel.rangeCount === 0) return null;
-      let node = sel.anchorNode;
-      while (node && node !== bodyDiv) {
-        if (node.nodeType === Node.ELEMENT_NODE && node.parentElement === bodyDiv && node.hasAttribute('data-block-id')) {
-          return node.getAttribute('data-block-id');
-        }
-        node = node.parentNode;
-      }
-      return null;
-    }
+      const hydrateInitialState = async () => {
+        try {
+          const [rootSnap, updatesSnap] = await Promise.all([
+            crdtDocRef.get(),
+            crdtDocRef.collection('updates').orderBy('ts', 'asc').get()
+          ]);
 
-    // Compare local DOM blocks against localBlocksCache -> mark ONLY changed/added/deleted blocks as dirty
-    function syncLocalDomToBlocks(immediate = false) {
-      if (!activeCollabDocKey || isApplyingRemotePatch) return;
+          if (rootSnap.exists && rootSnap.data()?.snapshotB64) {
+            Y.applyUpdate(ydoc, base64ToUint8(rootSnap.data().snapshotB64), 'remote');
+          }
 
-      normalizeEditorBlocksAndAssignIds();
-      currentFocusedBlockId = detectCurrentlyFocusedBlockId();
-
-      const bodyDiv = document.getElementById('doc-editor-body');
-      const domElements = Array.from(bodyDiv.children);
-      const presentIds = new Set();
-
-      domElements.forEach(el => {
-        const blkId = el.getAttribute('data-block-id');
-        const order = parseFloat(el.getAttribute('data-order') || '1000');
-        presentIds.add(blkId);
-
-        // Clone without temporary remote highlight attribute before serializing
-        const clone = el.cloneNode(true);
-        clone.removeAttribute('data-remote-editor');
-        const serializedHtml = clone.outerHTML;
-
-        const cached = localBlocksCache.get(blkId);
-        if (!cached || cached.html !== serializedHtml || cached.order !== order) {
-          localBlocksCache.set(blkId, {
-            id: blkId,
-            order,
-            html: serializedHtml,
-            updatedAt: new Date().toLocaleString('vi-VN'),
-            updatedBy: currentUser?.fullName || 'Member',
-            sessionId: CLIENT_SESSION_ID
+          updatesSnap.forEach(doc => {
+            appliedUpdateIds.add(doc.id);
+            const opData = doc.data();
+            if (Array.isArray(opData.packets) && opData.packets.length > 0) {
+              Y.applyUpdate(ydoc, base64ToUint8(opData.packets.join('')), 'remote');
+            }
           });
-          dirtyBlockIds.add(blkId);
-        }
-      });
 
-      // Detect deleted blocks
-      for (const oldId of localBlocksCache.keys()) {
-        if (!presentIds.has(oldId)) {
-          localBlocksCache.delete(oldId);
-          dirtyBlockIds.add(oldId);
-        }
-      }
-
-      if (dirtyBlockIds.size > 0) {
-        updateSaveIndicator('saving');
-        setCloudStatus('syncing', 'Saving...');
-        clearTimeout(blockSyncDebounceTimer);
-        if (immediate) {
-          flushDirtyBlocksNow(false);
-        } else {
-          blockSyncDebounceTimer = setTimeout(() => flushDirtyBlocksNow(false), 450);
-        }
-      }
-    }
-
-    async function flushDirtyBlocksNow(showSuccessToast = false) {
-      if (!activeCollabDocKey || dirtyBlockIds.size === 0) return;
-
-      const docKey = activeCollabDocKey;
-      const idsToSave = Array.from(dirtyBlockIds);
-      dirtyBlockIds.clear();
-
-      const itemsColRef = firestore.collection('adext_doc_blocks').doc(docKey).collection('items');
-
-      try {
-        // Firestore batch supports up to 500 operations; split into safe batches of 350 ops
-        let batch = firestore.batch();
-        let opCount = 0;
-
-        const commitBatchIfNeeded = async (force = false) => {
-          if (opCount >= 350 || (force && opCount > 0)) {
-            await batch.commit();
-            batch = firestore.batch();
-            opCount = 0;
-          }
-        };
-
-        for (const blkId of idsToSave) {
-          const itemRef = itemsColRef.doc(blkId);
-          const blockData = localBlocksCache.get(blkId);
-
-          if (!blockData) {
-            batch.delete(itemRef);
-            opCount++;
-            await commitBatchIfNeeded();
-            continue;
-          }
-
-          const byteLen = getUtf8ByteLength(blockData.html);
-          if (byteLen <= MAX_CHUNK_BYTES) {
-            batch.set(itemRef, {
-              order: blockData.order,
-              html: blockData.html,
-              isChunked: false,
-              chunkCount: 0,
-              updatedAt: blockData.updatedAt,
-              updatedBy: blockData.updatedBy,
-              sessionId: CLIENT_SESSION_ID
-            });
-            opCount++;
-            await commitBatchIfNeeded();
-          } else {
-            // Large table/block (> 240KB): split into UTF-8 safe chunks in adext_doc_chunks
-            const chunks = splitStringByUtf8Bytes(blockData.html, MAX_CHUNK_BYTES);
-            batch.set(itemRef, {
-              order: blockData.order,
-              html: '',
-              isChunked: true,
-              chunkCount: chunks.length,
-              updatedAt: blockData.updatedAt,
-              updatedBy: blockData.updatedBy,
-              sessionId: CLIENT_SESSION_ID
-            });
-            opCount++;
-            await commitBatchIfNeeded();
-
-            for (let idx = 0; idx < chunks.length; idx++) {
-              const chunkDocId = `${docKey}_${blkId}_${idx}`;
-              const chunkRef = firestore.collection('adext_doc_chunks').doc(chunkDocId);
-              batch.set(chunkRef, {
-                docKey,
-                blockId: blkId,
-                chunkIndex: idx,
-                content: chunks[idx]
-              });
-              opCount++;
-              await commitBatchIfNeeded();
+          if (!rootSnap.exists && updatesSnap.empty && ytext.length === 0) {
+            const migrated = await loadLegacyDocContentIfAny(docKey, legacyInlineContent);
+            if (migrated && ytext.length === 0) {
+              ydoc.transact(() => {
+                ytext.insert(0, migrated);
+              }, 'local');
+              await flushCrdtUpdatesNow(false);
             }
           }
-        }
 
-        await commitBatchIfNeeded(true);
-
-        setCloudStatus('synced', 'Cloud Live');
-        updateSaveIndicator('saved');
-        if (showSuccessToast) {
-          showToast('Đã đồng bộ an toàn toàn bộ khối tài liệu lên Cloud.');
+          renderYjsToEditor();
+          initialSynced = true;
+        } catch (err) {
+          console.error('Lỗi tải dữ liệu đồng bộ ban đầu:', err);
         }
-      } catch (err) {
-        console.error('Block sync error:', err);
-        idsToSave.forEach(id => dirtyBlockIds.add(id));
-        setCloudStatus('error', 'Sync Error');
-        updateSaveIndicator('error');
-        showToast('Lỗi đồng bộ lên Cloud. Đang tự động thử lại...', true);
+      };
+
+      hydrateInitialState();
+
+      // 3. Real-Time Listeners for Subsequent Remote Edits
+      activeCrdtSnapUnsub = crdtDocRef.onSnapshot((snap) => {
+        if (!initialSynced || !snap.exists) return;
+        const data = snap.data();
+        if (data && data.snapshotB64 && data.sessionId !== CLIENT_SESSION_ID) {
+          try {
+            Y.applyUpdate(ydoc, base64ToUint8(data.snapshotB64), 'remote');
+            renderYjsToEditor();
+          } catch (err) {
+            console.error('CRDT snapshot sync error:', err);
+          }
+        }
+      });
+
+      activeCrdtUpdatesUnsub = crdtDocRef.collection('updates').orderBy('ts', 'asc').onSnapshot((snap) => {
+        snap.docChanges().forEach((change) => {
+          if (change.type !== 'added') return;
+          const opId = change.doc.id;
+          if (appliedUpdateIds.has(opId)) return;
+          appliedUpdateIds.add(opId);
+
+          const opData = change.doc.data();
+          if (!opData || opData.sessionId === CLIENT_SESSION_ID) return;
+
+          if (Array.isArray(opData.packets) && opData.packets.length > 0) {
+            try {
+              const joinedB64 = opData.packets.join('');
+              Y.applyUpdate(ydoc, base64ToUint8(joinedB64), 'remote');
+              renderYjsToEditor();
+            } catch (err) {
+              console.error('CRDT remote delta apply error:', err);
+            }
+          }
+        });
+      });
+    }
+
+    function applyLocalEditorDiffToYjs(newHtml) {
+      if (!activeCrdtDoc || !activeCrdtText || isApplyingRemoteCrdt) return;
+
+      const oldStr = activeCrdtText.toString();
+      if (oldStr === newHtml) return;
+
+      let prefixLen = 0;
+      const minLen = Math.min(oldStr.length, newHtml.length);
+      while (prefixLen < minLen && oldStr.charCodeAt(prefixLen) === newHtml.charCodeAt(prefixLen)) {
+        prefixLen++;
       }
+
+      let oldSuffix = oldStr.length;
+      let newSuffix = newHtml.length;
+      while (
+        oldSuffix > prefixLen &&
+        newSuffix > prefixLen &&
+        oldStr.charCodeAt(oldSuffix - 1) === newHtml.charCodeAt(newSuffix - 1)
+      ) {
+        oldSuffix--;
+        newSuffix--;
+      }
+
+      const deleteCount = oldSuffix - prefixLen;
+      const insertStr = newHtml.slice(prefixLen, newSuffix);
+
+      activeCrdtDoc.transact(() => {
+        if (deleteCount > 0) {
+          activeCrdtText.delete(prefixLen, deleteCount);
+        }
+        if (insertStr.length > 0) {
+          activeCrdtText.insert(prefixLen, insertStr);
+        }
+      }, 'local');
+
+      lastSyncedHtmlSnapshot = activeCrdtText.toString();
+    }
+
+    function scheduleCrdtFlush() {
+      updateSaveIndicator('saving');
+      setCloudStatus('syncing', 'Syncing...');
+      clearTimeout(crdtFlushTimer);
+      crdtFlushTimer = setTimeout(() => flushCrdtUpdatesNow(false), 250);
+    }
+
+    async function flushCrdtUpdatesNow(showSuccessToast = false) {
+      if (!activeCrdtDoc || !activeCrdtDocKey || !window.Y) return;
+      if (pendingLocalUpdates.length === 0) {
+        updateSaveIndicator('saved');
+        setCloudStatus('synced', 'Cloud Live');
+        return;
+      }
+
+      const updatesToSend = pendingLocalUpdates.splice(0, pendingLocalUpdates.length);
+      const mergedDelta = window.Y.mergeUpdates(updatesToSend);
+      const deltaB64 = uint8ToBase64(mergedDelta);
+      const packets = splitStringByUtf8Bytes(deltaB64, MAX_CRDT_PACKET_BYTES);
+
+      const opId = `${Date.now()}_${CLIENT_SESSION_ID}_${Math.random().toString(36).slice(2, 6)}`;
+      appliedUpdateIds.add(opId);
+
+      const crdtDocRef = firestore.collection('adext_crdt_docs').doc(activeCrdtDocKey);
+
+      try {
+        await Promise.all([
+          crdtDocRef.collection('updates').doc(opId).set({
+            ts: Date.now(),
+            sessionId: CLIENT_SESSION_ID,
+            author: currentUser?.fullName || 'Member',
+            packets
+          }),
+          crdtDocRef.set({
+            lastUpdatedBy: currentUser?.fullName || 'Member',
+            updatedAt: Date.now()
+          }, { merge: true })
+        ]);
+
+        updateSaveIndicator('saved');
+        setCloudStatus('synced', 'Cloud Live');
+        if (showSuccessToast) {
+          showToast('Đã đồng bộ toàn bộ nội dung lên Cloud.');
+        }
+
+        scheduleCrdtCompaction(crdtDocRef);
+      } catch (err) {
+        console.error('CRDT flush error:', err);
+        pendingLocalUpdates.unshift(...updatesToSend);
+        updateSaveIndicator('error');
+        setCloudStatus('error', 'Sync Error');
+        showToast('Mạng chập chờn, hệ thống đang tự thử đồng bộ lại...', true);
+      }
+    }
+
+    function scheduleCrdtCompaction(crdtDocRef) {
+      clearTimeout(crdtCompactTimer);
+      crdtCompactTimer = setTimeout(async () => {
+        if (!activeCrdtDoc || !window.Y) return;
+        try {
+          const fullState = window.Y.encodeStateAsUpdate(activeCrdtDoc);
+          const fullB64 = uint8ToBase64(fullState);
+          if (getUtf8ByteLength(fullB64) < 700000) {
+            await crdtDocRef.set({
+              snapshotB64: fullB64,
+              sessionId: CLIENT_SESSION_ID,
+              updatedAt: Date.now()
+            }, { merge: true });
+          }
+        } catch (e) {
+          console.warn('Background CRDT compaction skipped:', e);
+        }
+      }, 4000);
+    }
+
+    function renderDocCollaborators(list) {
+      const bar = document.getElementById('doc-collaborators-bar');
+      if (!bar) return;
+      const byUser = new Map();
+      list.forEach(item => {
+        byUser.set(item.userName, item.userId === currentUser?.id);
+      });
+      bar.innerHTML = '';
+      byUser.forEach((isSelf, name) => {
+        const badge = document.createElement('span');
+        badge.className = isSelf
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-100 text-[#1d1d1f] border border-neutral-200 text-[10px] font-medium'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isSelf ? 'bg-[#0071e3]' : 'bg-emerald-500 animate-pulse'}"></span>${escapeHtml(name)}${isSelf ? ' (Bạn)' : ' đang cùng sửa'}`;
+        bar.appendChild(badge);
+      });
     }
 
     function updateWordCount() {
@@ -3246,47 +3188,39 @@
         return n;
       });
       renderOutlineTree();
-      clearTimeout(window._titleSyncTimeout);
-      window._titleSyncTimeout = setTimeout(() => {
-        persistModuleTree(activeModule);
-      }, 800);
+      clearTimeout(window._titleSyncT);
+      window._titleSyncT = setTimeout(() => persistModuleTree(activeModule), 700);
     }
 
     function handleDocContentInput() {
-      if (!selectedDocId || isApplyingRemotePatch) return;
+      if (!selectedDocId || isApplyingRemoteCrdt) return;
+      const bodyDiv = document.getElementById('doc-editor-body');
+      applyLocalEditorDiffToYjs(bodyDiv.innerHTML);
       updateWordCount();
       const nowStr = new Date().toLocaleString('vi-VN');
       document.getElementById('doc-meta-info').textContent = `${currentUser.fullName} • ${nowStr}`;
-      syncLocalDomToBlocks(false);
     }
 
-    // Track focused block on click/keyup so remote updates never interrupt active typing cursor
-    document.getElementById('doc-editor-body').addEventListener('keyup', () => {
-      currentFocusedBlockId = detectCurrentlyFocusedBlockId();
-    });
-    document.getElementById('doc-editor-body').addEventListener('mouseup', () => {
-      currentFocusedBlockId = detectCurrentlyFocusedBlockId();
-    });
-    document.getElementById('doc-editor-body').addEventListener('blur', () => {
-      currentFocusedBlockId = null;
-    });
-
-    // Smart Paste Handler: cleans Word/Web HTML bloat while preserving tables, lists & formatting, then immediately syncs blocks
+    // Intercept large paste (text + tables across sections) -> clean bloat + immediate CRDT delta sync
     document.getElementById('doc-editor-body').addEventListener('paste', (e) => {
       const htmlData = e.clipboardData?.getData('text/html');
       if (htmlData) {
         e.preventDefault();
         const cleaned = sanitizePastedHtml(htmlData);
         document.execCommand('insertHTML', false, cleaned);
+        const bodyDiv = document.getElementById('doc-editor-body');
+        applyLocalEditorDiffToYjs(bodyDiv.innerHTML);
         updateWordCount();
-        syncLocalDomToBlocks(true);
+        clearTimeout(crdtFlushTimer);
+        flushCrdtUpdatesNow(true);
       }
     });
 
     async function forceSyncDocNow() {
-      clearTimeout(blockSyncDebounceTimer);
-      syncLocalDomToBlocks(false);
-      await flushDirtyBlocksNow(true);
+      clearTimeout(crdtFlushTimer);
+      const bodyDiv = document.getElementById('doc-editor-body');
+      applyLocalEditorDiffToYjs(bodyDiv.innerHTML);
+      await flushCrdtUpdatesNow(true);
       await persistModuleTree(activeModule);
     }
 
@@ -3633,12 +3567,8 @@
     }
 
     // =========================================================================
-    // 14. INITIALIZE ON LOAD & CLEANUP ON TAB CLOSE
+    // 14. INITIALIZE ON LOAD
     // =========================================================================
-    window.addEventListener('beforeunload', () => {
-      teardownCollaborativeDocSession();
-    });
-
     window.addEventListener('DOMContentLoaded', () => {
       initSmartHeaderBehavior();
       initCloudListeners();
