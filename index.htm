@@ -1487,6 +1487,7 @@
               const data = doc.data();
               if (doc.id === 'acc_aeb' || doc.id === 'lda_lta') {
                 trees[doc.id] = Array.isArray(data.tree) ? data.tree : [];
+                treeBase[doc.id] = cloneJson(trees[doc.id]);
               }
             });
             setCloudStatus('synced', 'Cloud Live');
@@ -1537,14 +1538,74 @@
       });
     }
 
+    // Bản cây thư mục cuối cùng mình đã thấy trên Cloud (dùng làm "base" để gộp 3 chiều)
+    const treeBase = {};
+    const cloneJson = (o) => JSON.parse(JSON.stringify(o));
+
+    function flattenTree(nodes, parentId = null, map = new Map(), order = []) {
+      (nodes || []).forEach(n => {
+        map.set(n.id, { node: n, parentId });
+        order.push(n.id);
+        if (n.children) flattenTree(n.children, n.id, map, order);
+      });
+      return { map, order };
+    }
+
+    // Chỉ áp dụng những gì NGƯỜI DÙNG NÀY thực sự đổi (thêm / xóa / đổi tên / mở-đóng) lên bản mới nhất của Cloud.
+    // Nhờ vậy 2 người cùng tạo trang mới không còn ghi đè làm mất trang của nhau.
+    function mergeTrees(base, local, remote) {
+      const B = flattenTree(base).map;
+      const L = flattenTree(local);
+      const removed = new Set();
+      B.forEach((_, id) => { if (!L.map.has(id)) removed.add(id); });
+
+      const prune = (nodes) => nodes.filter(n => !removed.has(n.id)).map(n => {
+        if (n.children) n.children = prune(n.children);
+        return n;
+      });
+      const merged = prune(cloneJson(remote || []));
+
+      const M = flattenTree(merged).map;
+      L.map.forEach((l, id) => {
+        const m = M.get(id);
+        const b = B.get(id);
+        if (!m || !b) return;
+        ['title', 'expanded', 'author', 'updatedAt'].forEach(f => {
+          if (l.node[f] !== b.node[f]) m.node[f] = l.node[f];
+        });
+      });
+
+      L.order.forEach(id => {
+        if (B.has(id)) return; // không phải mục mới
+        const existing = flattenTree(merged).map;
+        if (existing.has(id)) return;
+        const l = L.map.get(id);
+        const copy = { ...l.node };
+        if (copy.type === 'folder') copy.children = [];
+        const parent = l.parentId ? existing.get(l.parentId) : null;
+        if (parent && parent.node.type === 'folder') {
+          parent.node.children = parent.node.children || [];
+          parent.node.children.push(copy);
+        } else {
+          merged.push(copy);
+        }
+      });
+      return merged;
+    }
+
     async function persistModuleTree(moduleKey) {
       try {
         setCloudStatus('syncing', 'Saving...');
-        const cleanTree = sanitizeTreeMetadata(trees[moduleKey]);
-        await firestore.collection('adext_modules').doc(moduleKey).set({
-          tree: cleanTree,
-          updatedAt: new Date().toISOString()
+        const local = sanitizeTreeMetadata(trees[moduleKey]);
+        const ref = firestore.collection('adext_modules').doc(moduleKey);
+        const merged = await firestore.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          const remote = snap.exists && Array.isArray(snap.data().tree) ? snap.data().tree : [];
+          const m = mergeTrees(treeBase[moduleKey] || [], local, remote);
+          tx.set(ref, { tree: m, updatedAt: new Date().toISOString() });
+          return m;
         });
+        treeBase[moduleKey] = cloneJson(merged);
         setCloudStatus('synced', 'Cloud Live');
       } catch (err) {
         console.error('Save tree error:', err);
@@ -2592,6 +2653,7 @@
             });
           }
 
+          const treePromise = persistModuleTree(activeModule); // chụp cây ngay, trước mọi await
           if (!isFolder) {
             await firestore.collection('adext_docs').doc(newId).set({
               id: newId,
@@ -2599,6 +2661,8 @@
               title,
               content: '',
               chunksCount: 0,
+              chunkSet: '',
+              rev: 0,
               lastEditorId: currentUser.id,
               lastEditorName: currentUser.fullName,
               updatedAt: nowStr
@@ -2607,7 +2671,7 @@
             closeMobileOutlineDrawer();
           }
           renderWorkspaceDocs();
-          await persistModuleTree(activeModule);
+          await treePromise;
         }
       });
     }
@@ -2654,11 +2718,14 @@
 
           for (const dId of docIdsToDelete) {
             try {
-              const chunksSnap = await firestore.collection('adext_docs').doc(dId).collection('chunks').get();
-              const batch = firestore.batch();
-              chunksSnap.docs.forEach(c => batch.delete(c.ref));
-              batch.delete(firestore.collection('adext_docs').doc(dId));
-              await batch.commit();
+              const dRef = firestore.collection('adext_docs').doc(dId);
+              const [chunksSnap, presSnap] = await Promise.all([dRef.collection('chunks').get(), dRef.collection('presence').get()]);
+              const refs = [...chunksSnap.docs.map(c => c.ref), ...presSnap.docs.map(c => c.ref), dRef];
+              for (let i = 0; i < refs.length; i += 400) {
+                const batch = firestore.batch();
+                refs.slice(i, i + 400).forEach(r => batch.delete(r));
+                await batch.commit();
+              }
             } catch (e) {
               console.warn('Cleanup doc error:', e);
             }
@@ -2801,87 +2868,331 @@
     // -------------------------------------------------------------------------
     // STANDALONE DOC REAL-TIME COLLABORATION + UNLIMITED CHUNKED STORAGE
     // -------------------------------------------------------------------------
+    // ---- Phiên làm việc của tài liệu đang mở --------------------------------
+    // Toàn bộ trạng thái đồng bộ nằm trong 1 đối tượng "session" gắn với đúng 1 tài liệu,
+    // nên timer / dữ liệu của tài liệu A không bao giờ bị ghi nhầm sang tài liệu B.
+    let docSession = null;
+    let editorComposing = false; // đang gõ IME (Telex/VNI): tuyệt đối không thay innerHTML lúc này
+
+    const DOC_INLINE_LIMIT = 200000; // ký tự. Tiếng Việt <= 3 byte/ký tự => < 600KB, an toàn dưới giới hạn 1 MiB/document
+    const DOC_CHUNK_SIZE = 200000;
+    const DOC_CHUNKS_PER_BATCH = 5;
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const docRefOf = (docId) => firestore.collection('adext_docs').doc(docId);
+
+    function setEditorEditable(on) {
+      const body = document.getElementById('doc-editor-body');
+      const title = document.getElementById('doc-title-input');
+      if (body) body.setAttribute('contenteditable', on ? 'true' : 'false');
+      if (title) title.readOnly = !on;
+    }
+
+    function captureSessionFromEditor(sess) {
+      sess.localHtml = document.getElementById('doc-editor-body').innerHTML;
+      sess.localTitle = (document.getElementById('doc-title-input').value || '').trim() || 'Tài liệu không tiêu đề';
+    }
+
     function cleanupActiveDocSubscription() {
-      if (activeDocUnsubscribe) {
-        activeDocUnsubscribe();
-        activeDocUnsubscribe = null;
+      const sess = docSession;
+      if (sess) {
+        // Lưu nốt phần đang gõ dở của ĐÚNG tài liệu này trước khi rời đi
+        if (sess.loaded && (sess.dirty || sess.timer)) {
+          clearTimeout(sess.timer);
+          sess.timer = null;
+          captureSessionFromEditor(sess);
+          sess.dirty = true;
+          persistDocSession(sess); // chạy nền, dùng bản chụp đã lưu trong session
+        }
+        clearTimeout(sess.timer);
+        sess.timer = null;
+        if (sess.unsub) sess.unsub();
+        if (sess.unsubPresence) sess.unsubPresence();
+        if (sess.heartbeat) clearInterval(sess.heartbeat);
+        sess.active = false;
       }
-      if (presenceHeartbeatInterval) {
-        clearInterval(presenceHeartbeatInterval);
-        presenceHeartbeatInterval = null;
-      }
+      docSession = null;
+      activeDocUnsubscribe = null;
+      presenceHeartbeatInterval = null;
       activeDocData = null;
       isLocalTyping = false;
+      setEditorEditable(true);
     }
 
-    async function loadFullDocHtmlFromCloud(docId, docMeta) {
-      if (docMeta.chunksCount && docMeta.chunksCount > 0) {
-        const snap = await firestore.collection('adext_docs').doc(docId).collection('chunks').get();
-        const parts = [];
-        snap.docs.forEach(d => {
-          const idx = parseInt(d.id.replace('chunk_', ''), 10);
-          parts[idx] = d.data().html || '';
-        });
-        return parts.join('');
+    // ---- Lưu trữ nội dung lớn: chia chunk theo phiên bản (chunkSet) -----------
+    function splitHtmlIntoChunks(html) {
+      const out = [];
+      let i = 0;
+      while (i < html.length) {
+        let end = Math.min(i + DOC_CHUNK_SIZE, html.length);
+        if (end < html.length) {
+          const c = html.charCodeAt(end - 1);
+          if (c >= 0xD800 && c <= 0xDBFF) end--; // không cắt đôi ký tự surrogate (emoji)
+        }
+        out.push(html.slice(i, end));
+        i = end;
       }
-      return docMeta.content || '';
+      return out;
     }
 
-    async function saveFullDocHtmlToCloud(docId, title, html, nowStr) {
-      const docRef = firestore.collection('adext_docs').doc(docId);
-      const CHUNK_SIZE = 500000; // ~500KB safe UTF-8 threshold under Firestore 1MB limit
-      const prevChunksCount = activeDocData?.chunksCount || 0;
-
-      if (html.length <= CHUNK_SIZE) {
+    async function writeChunkSet(docRef, setId, pieces) {
+      const col = docRef.collection('chunks');
+      const jobs = [];
+      for (let i = 0; i < pieces.length; i += DOC_CHUNKS_PER_BATCH) {
         const batch = firestore.batch();
-        batch.set(docRef, {
-          id: docId,
-          module: activeModule,
-          title,
-          content: html,
-          chunksCount: 0,
-          lastEditorId: currentUser.id,
-          lastEditorName: currentUser.fullName,
-          updatedAt: nowStr,
-          [`viewers.${currentUser.id}`]: {
-            name: currentUser.fullName,
-            lastSeen: Date.now()
-          }
-        }, { merge: true });
-
-        // Clean up old chunks if document shrunk back below threshold
-        for (let i = 0; i < prevChunksCount; i++) {
-          batch.delete(docRef.collection('chunks').doc(`chunk_${i}`));
+        for (let k = i; k < Math.min(i + DOC_CHUNKS_PER_BATCH, pieces.length); k++) {
+          batch.set(col.doc(`${setId}_${k}`), { setId, idx: k, html: pieces[k] });
         }
-        await batch.commit();
+        jobs.push(batch.commit());
+      }
+      await Promise.all(jobs);
+    }
+
+    function deleteChunkSet(docRef, setId, count) {
+      if (!count) return;
+      const col = docRef.collection('chunks');
+      for (let i = 0; i < count; i += 400) {
+        const batch = firestore.batch();
+        for (let k = i; k < Math.min(i + 400, count); k++) {
+          batch.delete(col.doc(setId ? `${setId}_${k}` : `chunk_${k}`));
+        }
+        batch.commit().catch(() => {});
+      }
+    }
+
+    // Trả về null nếu bộ chunk chưa đầy đủ (đang bị ghi/dọn) -> người gọi phải thử lại, TUYỆT ĐỐI không dùng nội dung thiếu
+    async function loadDocHtmlFromData(docId, data) {
+      const n = data.chunksCount || 0;
+      if (!n) return data.content || '';
+      const col = docRefOf(docId).collection('chunks');
+      const snaps = await Promise.all(
+        Array.from({ length: n }, (_, i) => col.doc(data.chunkSet ? `${data.chunkSet}_${i}` : `chunk_${i}`).get())
+      );
+      const parts = [];
+      for (const s of snaps) {
+        if (!s.exists) return null;
+        parts.push(s.data().html || '');
+      }
+      return parts.join('');
+    }
+
+    // ---- Ghi 1 phiên bản mới (optimistic concurrency theo "rev") --------------
+    // Chỉ ghi nếu rev trên Cloud vẫn là rev mà mình đã đọc. Nếu người khác vừa lưu -> gộp 3 chiều rồi ghi lại.
+    async function commitDocVersion(sess, html, title) {
+      const docRef = docRefOf(sess.id);
+      const nowStr = new Date().toLocaleString('vi-VN');
+      const inline = html.length <= DOC_INLINE_LIMIT;
+      let setId = '';
+      let pieces = [];
+
+      if (!inline) {
+        pieces = splitHtmlIntoChunks(html);
+        setId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        await writeChunkSet(docRef, setId, pieces); // chưa ai thấy cho tới khi doc chính trỏ tới setId
+      }
+
+      let result;
+      try {
+        result = await firestore.runTransaction(async (tx) => {
+          const snap = await tx.get(docRef);
+          const cur = snap.exists ? snap.data() : null;
+          const curRev = cur ? (cur.rev || 0) : 0;
+          if (curRev !== sess.baseRev) return { conflict: true, cur };
+
+          const finalTitle = (cur && cur.title && title === sess.baseTitle) ? cur.title : title;
+          tx.set(docRef, {
+            id: sess.id,
+            module: (cur && cur.module) || sess.module,
+            title: finalTitle,
+            content: inline ? html : '',
+            chunkSet: setId,
+            chunksCount: inline ? 0 : pieces.length,
+            rev: curRev + 1,
+            lastEditorId: sess.userId,
+            lastEditorName: sess.userName,
+            updatedAt: nowStr
+          }, { merge: true });
+          return { ok: true, rev: curRev + 1, prev: cur, title: finalTitle };
+        });
+      } catch (err) {
+        if (setId) deleteChunkSet(docRef, setId, pieces.length);
+        throw err;
+      }
+
+      if (result.conflict) {
+        if (setId) deleteChunkSet(docRef, setId, pieces.length);
+        const cur = result.cur;
+        if (!cur) {
+          // Tài liệu bị xóa ở nơi khác -> tạo lại từ bản của mình
+          sess.baseRev = 0;
+          sess.baseHtml = '';
+          return 'conflict';
+        }
+        let remoteHtml = null;
+        for (let a = 0; a < 4 && remoteHtml === null; a++) {
+          remoteHtml = await loadDocHtmlFromData(sess.id, cur);
+          if (remoteHtml === null) await sleep(600 * (a + 1));
+        }
+        if (remoteHtml === null) throw new Error('Không đọc được phiên bản mới nhất trên Cloud');
+
+        const merged = mergeHtml(sess.baseHtml, html, remoteHtml);
+        sess.baseHtml = remoteHtml;
+        sess.baseRev = cur.rev || 0;
+        if (cur.title && title === sess.baseTitle) {
+          sess.baseTitle = cur.title;
+          sess.localTitle = cur.title;
+          if (sess.active && docSession === sess) document.getElementById('doc-title-input').value = cur.title;
+        }
+        sess.localHtml = merged;
+        if (sess.active && docSession === sess) {
+          while (editorComposing) await sleep(100);
+          applyHtmlToEditor(document.getElementById('doc-editor-body'), merged);
+        }
+        return 'conflict';
+      }
+
+      sess.baseRev = result.rev;
+      sess.baseHtml = html;
+      sess.baseTitle = result.title;
+
+      // Dọn bộ chunk cũ sau 10 giây (để máy khác đang tải dở kịp xong)
+      const prev = result.prev;
+      if (prev && prev.chunksCount > 0) {
+        const oldSet = prev.chunkSet || '';
+        const oldCount = prev.chunksCount;
+        setTimeout(() => deleteChunkSet(docRef, oldSet, oldCount), 10000);
+      }
+      return 'ok';
+    }
+
+    function persistDocSession(sess) {
+      if (!sess || !sess.loaded) return Promise.resolve(false);
+      if (sess.saving) {
+        sess.saveAgain = true;
+        return sess.savePromise || Promise.resolve(false);
+      }
+      sess.saving = true;
+      sess.savePromise = runDocSaveLoop(sess);
+      return sess.savePromise;
+    }
+
+    async function runDocSaveLoop(sess) {
+      let ok = true;
+      const isCurrent = () => sess.active && docSession === sess;
+      if (isCurrent()) {
+        updateSaveIndicator('saving');
+        setCloudStatus('syncing', 'Saving...');
+      }
+      try {
+        let guard = 0;
+        do {
+          sess.saveAgain = false;
+          const seq = sess.editSeq;
+          if (isCurrent()) captureSessionFromEditor(sess);
+          const html = sess.localHtml;
+          const title = sess.localTitle;
+
+          if (html === sess.baseHtml && title === sess.baseTitle) {
+            if (sess.editSeq === seq) sess.dirty = false;
+            continue;
+          }
+          const outcome = await commitDocVersion(sess, html, title);
+          if (outcome === 'conflict') {
+            sess.saveAgain = true; // đã gộp xong, ghi lại bản đã gộp
+          } else if (sess.editSeq === seq) {
+            sess.dirty = false;
+          }
+        } while (sess.saveAgain && ++guard < 12);
+        sess.failCount = 0;
+      } catch (err) {
+        ok = false;
+        console.error('Doc save error:', err);
+        sess.dirty = true;
+        sess.failCount = (sess.failCount || 0) + 1;
+        if (isCurrent()) {
+          setCloudStatus('error', 'Save Failed');
+          updateSaveIndicator('error');
+          showToast('Lỗi đồng bộ tài liệu lên Cloud. Dữ liệu vẫn còn trên máy, hệ thống sẽ tự thử lại.', true);
+        }
+        if (sess.failCount <= 6) {
+          clearTimeout(sess.timer);
+          sess.timer = setTimeout(() => { sess.timer = null; persistDocSession(sess); }, 5000 * sess.failCount);
+        }
+      } finally {
+        sess.saving = false;
+      }
+
+      if (ok && isCurrent()) {
+        setCloudStatus('synced', 'Cloud Live');
+        updateSaveIndicator(sess.dirty ? 'saving' : 'saved');
+      }
+      if (sess.pendingRemote && isCurrent()) {
+        const p = sess.pendingRemote;
+        sess.pendingRemote = null;
+        if ((p.rev || 0) > sess.baseRev) applyRemoteDoc(sess, p);
+      }
+      return ok;
+    }
+
+    function applyHtmlToEditor(bodyDiv, html) {
+      if (bodyDiv.innerHTML === html) return;
+      const scrollBox = document.getElementById('doc-paper-scroll-container');
+      const prevTop = scrollBox ? scrollBox.scrollTop : 0;
+      if (document.activeElement === bodyDiv) {
+        saveCaretAndReplaceHtml(bodyDiv, html);
       } else {
-        // Split massive pasted content into multiple chunks so Firestore handles unlimited size
-        const totalChunks = Math.ceil(html.length / CHUNK_SIZE);
-        const batch = firestore.batch();
-        for (let i = 0; i < totalChunks; i++) {
-          const slice = html.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-          const chunkRef = docRef.collection('chunks').doc(`chunk_${i}`);
-          batch.set(chunkRef, { html: slice });
+        bodyDiv.innerHTML = html;
+      }
+      if (scrollBox) scrollBox.scrollTop = prevTop;
+      updateWordCount();
+    }
+
+    // ---- Nhận phiên bản mới từ Cloud -----------------------------------------
+    async function applyRemoteDoc(sess, data) {
+      if (sess.saving) { sess.pendingRemote = data; return; } // đang lưu: vòng lưu sẽ tự gộp
+      const token = ++sess.loadToken;
+      const wantRev = data.rev || 0;
+      const alive = () => docSession === sess && token === sess.loadToken;
+
+      let remoteHtml = null;
+      for (let a = 0; a < 5 && remoteHtml === null; a++) {
+        try { remoteHtml = await loadDocHtmlFromData(sess.id, data); } catch (e) { console.warn('load doc', e); }
+        if (!alive()) return;
+        if (remoteHtml === null) await sleep(700 * (a + 1));
+        if (!alive()) return;
+      }
+      if (remoteHtml === null) {
+        if (!sess.loaded) showToast('Không tải được nội dung tài liệu từ Cloud. Hãy tải lại trang.', true);
+        return;
+      }
+      while (editorComposing) { await sleep(150); if (!alive()) return; }
+      if (sess.saving) { sess.pendingRemote = data; return; }
+      if (sess.loaded && wantRev <= sess.baseRev) return;
+
+      const bodyDiv = document.getElementById('doc-editor-body');
+      const wasLoaded = sess.loaded;
+      const dirty = wasLoaded && sess.dirty;
+
+      if (!dirty) {
+        applyHtmlToEditor(bodyDiv, remoteHtml);
+      } else {
+        // Mình đang có thay đổi chưa lưu -> gộp với bản của người khác thay vì ghi đè
+        const merged = mergeHtml(sess.baseHtml, bodyDiv.innerHTML, remoteHtml);
+        applyHtmlToEditor(bodyDiv, merged);
+      }
+      sess.baseHtml = remoteHtml;
+      sess.baseRev = wantRev;
+      sess.loaded = true;
+      setEditorEditable(true);
+      updateWordCount();
+
+      if (wasLoaded) {
+        const badge = document.getElementById('doc-remote-update-badge');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.textContent = `Đồng bộ từ ${data.lastEditorName || 'thành viên'}`;
+          setTimeout(() => badge.classList.add('hidden'), 2400);
         }
-        // Delete trailing stale chunks if totalChunks decreased
-        for (let j = totalChunks; j < prevChunksCount; j++) {
-          batch.delete(docRef.collection('chunks').doc(`chunk_${j}`));
-        }
-        batch.set(docRef, {
-          id: docId,
-          module: activeModule,
-          title,
-          content: '',
-          chunksCount: totalChunks,
-          lastEditorId: currentUser.id,
-          lastEditorName: currentUser.fullName,
-          updatedAt: nowStr,
-          [`viewers.${currentUser.id}`]: {
-            name: currentUser.fullName,
-            lastSeen: Date.now()
-          }
-        }, { merge: true });
-        await batch.commit();
       }
     }
 
@@ -2903,89 +3214,95 @@
       const pathNames = found.path.map(p => escapeHtml(p.title)).join(' / ');
       document.getElementById('doc-breadcrumb-path').innerHTML = pathNames;
 
-      if (activeDocData && activeDocData.id === docId && activeDocUnsubscribe) {
-        return;
-      }
+      if (docSession && docSession.id === docId && docSession.active) return;
 
-      cleanupActiveDocSubscription();
+      cleanupActiveDocSubscription(); // lưu nốt tài liệu cũ (nếu có) trước khi đổi
 
       const titleInput = document.getElementById('doc-title-input');
       const bodyDiv = document.getElementById('doc-editor-body');
       titleInput.value = found.node.title || '';
-      bodyDiv.innerHTML = found.node.content || '';
-      lastSyncedHtml = bodyDiv.innerHTML;
+      bodyDiv.innerHTML = '';
+      // Khóa soạn thảo cho tới khi tải xong từ Cloud: không thể ghi đè dữ liệu thật bằng nội dung rỗng
+      setEditorEditable(false);
+      document.getElementById('doc-meta-info').textContent = 'Đang tải từ Cloud...';
       updateWordCount();
 
-      const docRef = firestore.collection('adext_docs').doc(docId);
+      const sess = {
+        id: docId,
+        module: activeModule,
+        userId: currentUser.id,
+        userName: currentUser.fullName,
+        active: true,
+        loaded: false,
+        dirty: false,
+        saving: false,
+        saveAgain: false,
+        savePromise: null,
+        timer: null,
+        editSeq: 0,
+        failCount: 0,
+        baseRev: 0,
+        baseHtml: '',
+        baseTitle: found.node.title || '',
+        localHtml: '',
+        localTitle: '',
+        loadToken: 0,
+        pendingRemote: null,
+        unsub: null,
+        unsubPresence: null,
+        heartbeat: null
+      };
+      docSession = sess;
 
+      const docRef = docRefOf(docId);
+
+      // Presence nằm ở sub-collection riêng -> không làm ồn doc nội dung, không gây tranh chấp khi lưu
+      const presenceCol = docRef.collection('presence');
       const updatePresence = () => {
-        if (!currentUser || selectedDocId !== docId) return;
-        docRef.set({
-          [`viewers.${currentUser.id}`]: {
-            name: currentUser.fullName,
-            lastSeen: Date.now()
-          }
-        }, { merge: true }).catch(() => {});
+        if (docSession !== sess) return;
+        presenceCol.doc(sess.userId).set({ name: sess.userName, lastSeen: Date.now() }).catch(() => {});
       };
       updatePresence();
-      presenceHeartbeatInterval = setInterval(updatePresence, 20000);
+      sess.heartbeat = setInterval(updatePresence, 20000);
+      presenceHeartbeatInterval = sess.heartbeat;
+      sess.unsubPresence = presenceCol.onSnapshot((snap) => {
+        if (docSession !== sess) return;
+        const map = {};
+        snap.forEach(d => { map[d.id] = d.data(); });
+        renderActiveCollaborators(map);
+      }, () => {});
 
-      let isInitialLoad = true;
+      sess.unsub = docRef.onSnapshot((snap) => {
+        if (docSession !== sess) return;
 
-      activeDocUnsubscribe = docRef.onSnapshot(async (snap) => {
         if (!snap.exists) {
-          if (isInitialLoad) {
-            isInitialLoad = false;
-            const legacyHtml = found.node.content || '';
-            bodyDiv.innerHTML = legacyHtml;
-            lastSyncedHtml = legacyHtml;
-            updateWordCount();
-            await saveFullDocHtmlToCloud(docId, found.node.title, legacyHtml, found.node.updatedAt || new Date().toLocaleString('vi-VN'));
+          if (!sess.loaded) {
+            // Chưa có trên Cloud: cho phép soạn, lần lưu đầu tiên sẽ tạo mới
+            sess.loaded = true;
+            sess.baseRev = 0;
+            sess.baseHtml = '';
+            setEditorEditable(true);
+            document.getElementById('doc-meta-info').textContent = '';
           }
           return;
         }
 
         const data = snap.data();
         activeDocData = { id: docId, ...data };
-        renderActiveCollaborators(data.viewers || {});
-
         document.getElementById('doc-meta-info').textContent = `${data.lastEditorName || found.node.author || ''} • ${data.updatedAt || ''}`;
 
-        if (document.activeElement !== titleInput && data.title && titleInput.value !== data.title) {
-          titleInput.value = data.title;
+        if (data.title && !sess.dirty && !sess.saving && document.activeElement !== titleInput) {
+          if (titleInput.value !== data.title) titleInput.value = data.title;
+          sess.baseTitle = data.title;
         }
 
-        if (isInitialLoad || (data.lastEditorId && data.lastEditorId !== currentUser.id)) {
-          isInitialLoad = false;
-          const incomingHtml = await loadFullDocHtmlFromCloud(docId, data);
-
-          if (incomingHtml !== bodyDiv.innerHTML) {
-            const remoteBadge = document.getElementById('doc-remote-update-badge');
-            remoteBadge.classList.remove('hidden');
-            remoteBadge.textContent = `Đồng bộ từ ${data.lastEditorName || 'thành viên'}`;
-
-            if (!isLocalTyping) {
-              const scrollBox = document.getElementById('doc-paper-scroll-container');
-              const prevScrollTop = scrollBox ? scrollBox.scrollTop : 0;
-              if (document.activeElement === bodyDiv) {
-                saveCaretAndReplaceHtml(bodyDiv, incomingHtml);
-              } else {
-                bodyDiv.innerHTML = incomingHtml;
-              }
-              if (scrollBox) scrollBox.scrollTop = prevScrollTop;
-              lastSyncedHtml = incomingHtml;
-              updateWordCount();
-            } else {
-              const merged = mergeHtmlBlocks(lastSyncedHtml, bodyDiv.innerHTML, incomingHtml);
-              saveCaretAndReplaceHtml(bodyDiv, merged);
-              lastSyncedHtml = incomingHtml;
-              updateWordCount();
-            }
-
-            setTimeout(() => remoteBadge.classList.add('hidden'), 2400);
-          }
-        }
+        const rev = data.rev || 0;
+        if (!sess.loaded || rev > sess.baseRev) applyRemoteDoc(sess, data);
+      }, (err) => {
+        console.error('Doc listener error:', err);
+        setCloudStatus('error', 'Offline');
       });
+      activeDocUnsubscribe = sess.unsub;
     }
 
     function renderActiveCollaborators(viewersMap) {
@@ -3008,39 +3325,137 @@
       }).join('');
     }
 
-    function mergeHtmlBlocks(baseHtml, localHtml, remoteHtml) {
-      const toBlocks = (html) => {
-        const div = document.createElement('div');
-        div.innerHTML = html;
-        if (div.children.length === 0 && div.innerHTML.trim()) {
-          return [div.innerHTML];
+    // ---- Gộp 3 chiều (base / local / remote) theo khối cấp 1 -------------------
+    // Thay cho cách gộp theo chỉ số cũ (lệch hàng loạt khi dán nhiều đoạn => nhân đôi / mất đoạn).
+    function htmlToBlocks(html) {
+      // DOMParser tạo tài liệu "chết": không tải ảnh, không chạy script
+      const body = new DOMParser().parseFromString(html || '', 'text/html').body;
+      const out = [];
+      body.childNodes.forEach((n) => {
+        if (n.nodeType === 1) {
+          out.push(n.outerHTML);
+        } else if (n.nodeType === 3 && n.nodeValue.trim()) {
+          out.push(escapeHtml(n.nodeValue).replace(/&quot;/g, '"'));
         }
-        return Array.from(div.children).map(el => el.outerHTML);
-      };
+      });
+      return out;
+    }
 
-      const base = toBlocks(baseHtml);
-      const local = toBlocks(localHtml);
-      const remote = toBlocks(remoteHtml);
+    function pushAll(out, arr) {
+      for (let i = 0; i < arr.length; i++) out.push(arr[i]); // không dùng push(...arr): tràn stack khi mảng rất lớn
+    }
 
-      const maxLen = Math.max(local.length, remote.length);
-      const result = [];
-      for (let i = 0; i < maxLen; i++) {
-        const b = base[i] || '';
-        const l = local[i];
-        const r = remote[i];
+    function sameBlocks(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+      return true;
+    }
 
-        if (l === r) {
-          if (l !== undefined) result.push(l);
-        } else if (l === b) {
-          if (r !== undefined) result.push(r);
-        } else if (r === b) {
-          if (l !== undefined) result.push(l);
-        } else {
-          if (r !== undefined) result.push(r);
-          if (l !== undefined) result.push(l);
+    // Trả về danh sách thay đổi: thay base[s..e) bằng repl
+    function diffHunks(base, other) {
+      let p = 0;
+      const minLen = Math.min(base.length, other.length);
+      while (p < minLen && base[p] === other[p]) p++;
+      let sb = base.length;
+      let so = other.length;
+      while (sb > p && so > p && base[sb - 1] === other[so - 1]) { sb--; so--; }
+      if (p === sb && p === so) return [];
+
+      const mb = base.slice(p, sb);
+      const mo = other.slice(p, so);
+      if (mb.length === 0 || mo.length === 0 || mb.length * mo.length > 4000000) {
+        return [{ s: p, e: sb, repl: mo }];
+      }
+
+      const n = mb.length;
+      const m = mo.length;
+      const dp = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+          dp[i][j] = mb[i] === mo[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
         }
       }
-      return result.join('') || remoteHtml;
+
+      const hunks = [];
+      let cur = null;
+      let i = 0;
+      let j = 0;
+      const flush = () => { if (cur) { hunks.push(cur); cur = null; } };
+      while (i < n || j < m) {
+        if (i < n && j < m && mb[i] === mo[j]) {
+          flush(); i++; j++;
+        } else if (j >= m || (i < n && dp[i + 1][j] >= dp[i][j + 1])) {
+          if (!cur) cur = { s: p + i, e: p + i, repl: [] };
+          i++;
+          cur.e = p + i;
+        } else {
+          if (!cur) cur = { s: p + i, e: p + i, repl: [] };
+          cur.repl.push(mo[j]);
+          j++;
+        }
+      }
+      flush();
+      return hunks;
+    }
+
+    function mergeHtml(baseHtml, localHtml, remoteHtml) {
+      const base = htmlToBlocks(baseHtml);
+      const local = htmlToBlocks(localHtml);
+      const remote = htmlToBlocks(remoteHtml);
+
+      const hl = diffHunks(base, local).map(h => ({ ...h, from: 'l' }));
+      const hr = diffHunks(base, remote).map(h => ({ ...h, from: 'r' }));
+      if (!hl.length) return remote.join('');
+      if (!hr.length) return local.join('');
+
+      const all = hr.concat(hl).sort((a, b) => (a.s - b.s) || (a.e - b.e));
+      const out = [];
+      let pos = 0;
+      let k = 0;
+      while (k < all.length) {
+        const cs = all[k].s;
+        let ce = all[k].e;
+        const cluster = [all[k]];
+        k++;
+        while (k < all.length && (all[k].s < ce || (all[k].s === ce && cs === ce && all[k].e === ce))) {
+          cluster.push(all[k]);
+          if (all[k].e > ce) ce = all[k].e;
+          k++;
+        }
+
+        for (; pos < cs; pos++) out.push(base[pos]);
+
+        const rh = cluster.filter(h => h.from === 'r');
+        const lh = cluster.filter(h => h.from === 'l');
+        const apply = (hs) => {
+          const res = [];
+          let p = cs;
+          hs.forEach(h => {
+            for (; p < h.s; p++) res.push(base[p]);
+            pushAll(res, h.repl);
+            p = h.e;
+          });
+          for (; p < ce; p++) res.push(base[p]);
+          return res;
+        };
+
+        if (!rh.length) pushAll(out, apply(lh));
+        else if (!lh.length) pushAll(out, apply(rh));
+        else {
+          const rv = apply(rh);
+          const lv = apply(lh);
+          if (sameBlocks(rv, lv)) {
+            pushAll(out, rv);
+          } else {
+            // Hai người sửa đúng cùng 1 chỗ: giữ CẢ HAI bản (không mất dữ liệu của ai)
+            pushAll(out, rv);
+            pushAll(out, lv);
+          }
+        }
+        pos = ce;
+      }
+      for (; pos < base.length; pos++) out.push(base[pos]);
+      return out.join('');
     }
 
     function saveCaretAndReplaceHtml(container, newHtml) {
@@ -3082,28 +3497,16 @@
     }
 
     function scheduleDocCloudSync() {
+      const sess = docSession;
+      if (!sess || !sess.loaded || !sess.active) return;
+      sess.dirty = true;
+      sess.editSeq++;
       isLocalTyping = true;
       updateSaveIndicator('saving');
-      clearTimeout(docSyncTimeout);
-      docSyncTimeout = setTimeout(async () => {
-        if (!selectedDocId) return;
-        const title = document.getElementById('doc-title-input').value.trim() || 'Tài liệu không tiêu đề';
-        const html = document.getElementById('doc-editor-body').innerHTML;
-        const nowStr = new Date().toLocaleString('vi-VN');
-        try {
-          setCloudStatus('syncing', 'Saving...');
-          await saveFullDocHtmlToCloud(selectedDocId, title, html, nowStr);
-          lastSyncedHtml = html;
-          setCloudStatus('synced', 'Cloud Live');
-          updateSaveIndicator('saved');
-        } catch (err) {
-          console.error('Doc save error:', err);
-          setCloudStatus('error', 'Save Failed');
-          updateSaveIndicator('error');
-          showToast('Lỗi đồng bộ nội dung tài liệu lên Cloud.', true);
-        } finally {
-          isLocalTyping = false;
-        }
+      clearTimeout(sess.timer);
+      sess.timer = setTimeout(() => {
+        sess.timer = null;
+        persistDocSession(sess);
       }, 850);
     }
 
@@ -3164,23 +3567,19 @@
     }
 
     async function forceSyncDocNow() {
-      if (!selectedDocId) return;
-      clearTimeout(docSyncTimeout);
-      const title = document.getElementById('doc-title-input').value.trim() || 'Tài liệu không tiêu đề';
-      const html = document.getElementById('doc-editor-body').innerHTML;
-      const nowStr = new Date().toLocaleString('vi-VN');
-      try {
-        updateSaveIndicator('saving');
-        await saveFullDocHtmlToCloud(selectedDocId, title, html, nowStr);
-        lastSyncedHtml = html;
-        isLocalTyping = false;
-        updateSaveIndicator('saved');
-        showToast('Đã lưu và đồng bộ tài liệu lên Cloud.');
-      } catch (err) {
-        console.error(err);
-        updateSaveIndicator('error');
-        showToast('Lỗi khi lưu tài liệu.', true);
+      const sess = docSession;
+      if (!sess || !sess.loaded) {
+        showToast('Tài liệu chưa tải xong từ Cloud.', true);
+        return;
       }
+      clearTimeout(sess.timer);
+      sess.timer = null;
+      captureSessionFromEditor(sess);
+      sess.dirty = true;
+      sess.editSeq++;
+      const ok = await persistDocSession(sess);
+      if (ok) showToast('Đã lưu và đồng bộ tài liệu lên Cloud.');
+      else showToast('Lỗi khi lưu tài liệu.', true);
     }
 
     // -------------------------------------------------------------------------
@@ -3203,6 +3602,28 @@
     function initLargePasteHandler() {
       const editor = document.getElementById('doc-editor-body');
       if (!editor) return;
+
+      // Đang gõ tiếng Việt kiểu Telex/VNI (IME): không cho đồng bộ thay nội dung giữa chừng
+      editor.addEventListener('compositionstart', () => { editorComposing = true; });
+      editor.addEventListener('compositionend', () => { editorComposing = false; });
+
+      // Rời tab / thu nhỏ: lưu ngay thay vì chờ debounce
+      document.addEventListener('visibilitychange', () => {
+        const s = docSession;
+        if (document.visibilityState === 'hidden' && s && s.loaded && (s.dirty || s.timer)) {
+          clearTimeout(s.timer);
+          s.timer = null;
+          persistDocSession(s);
+        }
+      });
+      // Đóng tab khi còn dữ liệu chưa lên Cloud: cảnh báo
+      window.addEventListener('beforeunload', (e) => {
+        const s = docSession;
+        if (s && (s.dirty || s.saving)) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
 
       editor.addEventListener('paste', async (e) => {
         const clipboard = e.clipboardData || window.clipboardData;
@@ -3242,6 +3663,13 @@
 
           // Remove heavy Office/Browser boilerplate tags
           parsed.querySelectorAll('script, style, meta, link, xml, title, head').forEach(el => el.remove());
+
+          // Google Docs bọc TOÀN BỘ nội dung dán trong 1 thẻ <b id="docs-internal-guid-...">: gỡ ra để chia được thành nhiều khối
+          parsed.querySelectorAll('b[id^="docs-internal-guid"]').forEach(el => {
+            const parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+          });
 
           // Remove Office namespaced tags like <o:p>
           parsed.querySelectorAll('*').forEach(el => {
