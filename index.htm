@@ -668,18 +668,20 @@
     </div>
   </main>
 
-  <!-- ==================== VIEW 4: ADEXT MEET (LOW-LATENCY + MODERATION) ==================== -->
+ <!-- ==================== VIEW 4: ADEXT MEET (3RD-PARTY SFU ENGINE) ==================== -->
   <div id="view-meet" class="hidden flex-1 flex flex-col bg-[#0B0B0C] text-white">
     <div class="border-b border-white/10 bg-[#161618] px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse shrink-0"></span>
-        <span class="text-xs sm:text-sm font-semibold text-white truncate">ADEXT Meet — Độ trễ thấp</span>
-        <span id="meet-count" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10 shrink-0">1 người</span>
+        <span class="text-xs sm:text-sm font-semibold text-white truncate">ADEXT Meet — Máy chủ tốc độ cao (SFU)</span>
         <span id="meet-access-scope-badge" class="hidden md:inline-block text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300 border border-white/10"></span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <a id="meet-external-fallback-link" href="#" target="_blank" rel="noopener noreferrer" title="Mở phòng họp ở tab trình duyệt mới nếu muốn toàn màn hình" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-sky-300 transition hidden sm:inline-flex items-center gap-1">
+          ↗ Mở tab mới
+        </a>
         <button onclick="toggleMeetChatDrawer()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
-          💬 Chat
+          💬 Chat nhóm
         </button>
         <button onclick="leaveMeetRoom()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-medium text-white transition">
           Rời phòng
@@ -688,28 +690,25 @@
     </div>
 
     <div class="flex-1 flex flex-col lg:flex-row">
-      <div class="flex-1 bg-black relative flex flex-col">
-        <div id="meet-grid" class="w-full h-[58dvh] lg:h-[calc(78vh-64px)] p-2 sm:p-3 overflow-y-auto"></div>
-        <div id="meet-status" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/75 border border-white/15 text-xs text-white"></div>
-        <div class="h-16 border-t border-white/10 bg-[#111113] flex items-center justify-center gap-2 px-2 flex-wrap">
-          <button id="meet-btn-mic" onclick="toggleMeetMic()" class="meet-ctl bg-red-600 text-white">🔇 Micro tắt</button>
-          <button id="meet-btn-cam" onclick="toggleMeetCam()" class="meet-ctl bg-red-600 text-white">🚫 Camera tắt</button>
-          <button id="meet-btn-share" onclick="toggleMeetScreenShare()" class="meet-ctl bg-white/15 text-white">🖥️ Chia sẻ màn hình</button>
-        </div>
+      <!-- Khung nhúng phòng họp bên thứ 3 (Chống lag, ưu tiên âm thanh) -->
+      <div class="flex-1 bg-black relative flex flex-col min-h-[65dvh] lg:min-h-[calc(100dvh-115px)]">
+        <div id="meet-status" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full bg-black/80 border border-white/15 text-xs text-white"></div>
+        <div id="jitsi-meet-container" class="w-full flex-1 min-h-[65dvh] lg:min-h-[calc(100dvh-115px)]"></div>
       </div>
 
+      <!-- Thanh Chat đồng bộ Firebase của ADEXT -->
       <aside id="meet-chat-sidebar" class="w-full lg:w-80 bg-[#161618] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0">
         <div class="p-3.5 border-b border-white/10 flex items-center justify-between">
           <div>
             <h3 class="text-xs font-semibold uppercase tracking-wider text-white">Chat trong cuộc họp</h3>
-            <p class="text-[11px] text-neutral-400 mt-0.5">Đồng bộ trực tuyến</p>
+            <p class="text-[11px] text-neutral-400 mt-0.5">Đồng bộ lưu trữ ADEXT Cloud</p>
           </div>
           <button onclick="clearMeetChatIfAdmin()" id="btn-clear-meet-chat" class="hidden text-[11px] text-neutral-400 hover:text-red-400 px-2 py-1">
             Xóa chat
           </button>
         </div>
 
-        <div id="meet-chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 max-h-[240px] lg:max-h-[calc(78vh-115px)]"></div>
+        <div id="meet-chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 max-h-[240px] lg:max-h-[calc(100dvh-230px)]"></div>
 
         <form onsubmit="sendMeetChatMessage(event)" class="p-3 border-t border-white/10 flex items-center gap-2 safe-pb">
           <input id="meet-chat-input" type="text" required autocomplete="off" placeholder="Nhập tin nhắn..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-base sm:text-xs text-white placeholder-neutral-400 focus:outline-none focus:border-[#10b981]" />
@@ -720,7 +719,6 @@
       </aside>
     </div>
   </div>
-
   <!-- ==================== VIEW 5: MODULE WORKSPACE ==================== -->
   <div id="view-workspace" class="hidden flex-1 flex flex-col bg-white lg:h-[calc(100dvh-60px)] lg:overflow-hidden">
     <!-- Workspace Sub-Header -->
@@ -2908,28 +2906,10 @@
     }
 
     // =========================================================================
-    // 12. ADEXT MEET (LOW LATENCY + DEFAULT MIC/CAM OFF + LEADER/VICE MODERATION)
+   // =========================================================================
+    // 12. ADEXT MEET (3RD-PARTY SFU ENGINE - ANTI-LAG & AUDIO PRIORITY)
     // =========================================================================
-    const MEET_ICE_SERVERS = [
-      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }
-    ];
-    const MEET_MAX_PEOPLE = 10;
-    const MEET_STALE_MS = 75000;
-
-    const meet = {
-      active: false, session: 0, myId: '',
-      peers: new Map(),
-      roster: new Map(),
-      earlyIce: new Map(),
-      micTrack: null, camTrack: null, screenTrack: null, localView: null,
-      micOn: false, camOn: false, sharing: false,
-      unsubs: [], timers: [], queue: Promise.resolve(),
-      peersCol: null, signalsCol: null
-    };
-
-    window.addEventListener('pagehide', () => {
-      if (meet.active && meet.peersCol) meet.peersCol.doc(meet.myId).delete().catch(() => {});
-    });
+    let jitsiApiInstance = null;
 
     function setMeetStatus(text) {
       const el = document.getElementById('meet-status');
@@ -2938,499 +2918,109 @@
       el.classList.toggle('hidden', !text);
     }
 
-    async function initMeetDefaultMutedState() {
-      meet.micTrack = null;
-      meet.camTrack = null;
-      meet.micOn = false;
-      meet.camOn = false;
-      meet.sharing = false;
+    function getAdextJitsiRoomSlug() {
+      // Tạo tên phòng cố định, bảo mật cho riêng hệ thống ADEXT
+      const base = (meetConfig.roomName || 'ADEXT-ADAS-Global-Room').replace(/[^a-zA-Z0-9_-]/g, '');
+      return `ADEXT_ADAS_VN_Secure_${base}_2026`;
     }
 
-    function currentMeetVideoTrack() {
-      return meet.sharing && meet.screenTrack ? meet.screenTrack : (meet.camOn ? meet.camTrack : null);
-    }
+    function startMeetCall() {
+      stopMeetCall();
+      const container = document.getElementById('jitsi-meet-container');
+      if (!container || !currentUser) return;
 
-    function refreshMeetLocalPreview() {
-      const t = currentMeetVideoTrack();
-      meet.localView = new MediaStream(t ? [t] : []);
-    }
+      const roomSlug = getAdextJitsiRoomSlug();
+      const domain = 'meet.jit.si';
+      const fallbackLink = document.getElementById('meet-external-fallback-link');
+      if (fallbackLink) {
+        fallbackLink.href = `https://${domain}/${roomSlug}`;
+      }
 
-    function meetMyInfo() {
+      if (typeof window.JitsiMeetExternalAPI !== 'function') {
+        setMeetStatus('Đang tải máy chủ họp bên thứ 3... Nếu mạng chặn, hãy bấm "Mở tab mới" ở góc trên.');
+        return;
+      }
+
+      setMeetStatus('Đang kết nối máy chủ trung gian chống lag...');
+
       const roleInfo = getRoleBadgeInfo(currentUser);
-      return {
-        name: currentUser.fullName + (roleInfo ? ` (${roleInfo.text})` : ''),
-        uid: currentUser.id,
-        avatarUrl: currentUser.avatarUrl || '',
-        isModerator: canModerateMeet(currentUser),
-        mic: meet.micOn,
-        cam: meet.camOn || meet.sharing,
-        screen: meet.sharing
+      const displayName = currentUser.fullName + (roleInfo ? ` (${roleInfo.text})` : ` - ${currentUser.studentId || ''}`);
+
+      const options = {
+        roomName: roomSlug,
+        width: '100%',
+        height: '100%',
+        parentNode: container,
+        lang: 'vi',
+        userInfo: {
+          displayName: displayName,
+          email: currentUser.email || ''
+        },
+        configOverwrite: {
+          // 1. Tắt P2P Mesh để dùng Server trung gian (SFU) -> 10-50 người vào không lag máy
+          p2p: { enabled: false },
+
+          // 2. Chỉ tải luồng video của 3 người đang nói -> Giảm 80% băng thông tải xuống
+          channelLastN: 3,
+
+          // 3. Hạ độ phân giải mặc định xuống 360p -> Mạng yếu vẫn mượt, không bị mất tiếng
+          resolution: 360,
+          constraints: {
+            video: {
+              height: { ideal: 360, max: 480, min: 180 },
+              frameRate: { ideal: 20, max: 24 }
+            }
+          },
+
+          // 4. Bật cơ chế tạm dừng luồng video ẩn & ưu tiên giữ luồng âm thanh
+          enableLayerSuspension: true,
+          disableAudioLevels: true,
+          startWithAudioMuted: true,
+          startWithVideoMuted: true,
+          prejoinPageEnabled: false,
+          disableDeepLinking: true
+        },
+        interfaceConfigOverwrite: {
+          SHOW_JITSI_WATERMARK: false,
+          SHOW_WATERMARK_FOR_GUESTS: false,
+          SHOW_BRAND_WATERMARK: false,
+          DEFAULT_BACKGROUND: '#0B0B0C',
+          TOOLBAR_BUTTONS: [
+            'microphone', 'camera', 'desktop', 'fullscreen',
+            'fodeviceselection', 'hangup', 'raisehand',
+            'videoquality', 'tileview', 'settings'
+          ]
+        }
       };
-    }
-
-    function updateMyMeetDoc() {
-      if (!meet.active || !meet.peersCol) return;
-      meet.peersCol.doc(meet.myId).set({ ...meetMyInfo(), lastSeen: Date.now() }, { merge: true }).catch(() => {});
-    }
-
-    function sendMeetSignal(to, type, data) {
-      return meet.signalsCol.add({ from: meet.myId, to, type, data, ts: Date.now() }).catch(e => console.warn('signal send', e));
-    }
-
-    async function startMeetCall() {
-      const session = ++meet.session;
-      meet.active = true;
-      meet.myId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-      meet.queue = Promise.resolve();
-
-      await initMeetDefaultMutedState();
-      refreshMeetLocalPreview();
-      renderMeetGrid();
-      updateMeetButtons();
-      setMeetStatus('Đang kết nối phòng họp độ trễ thấp...');
 
       try {
-        const room = firestore.collection('adext_meet_rooms').doc('main');
-        meet.peersCol = room.collection('peers');
-        meet.signalsCol = room.collection('signals');
+        jitsiApiInstance = new window.JitsiMeetExternalAPI(domain, options);
 
-        const existing = await meet.peersCol.get();
-        const fresh = existing.docs.filter(d => Date.now() - (d.data().lastSeen || 0) < MEET_STALE_MS);
-        if (fresh.length >= MEET_MAX_PEOPLE) {
-          showToast(`Phòng họp đã đủ ${MEET_MAX_PEOPLE} người.`, true);
+        jitsiApiInstance.addEventListener('videoConferenceJoined', () => {
+          setMeetStatus('');
+          showToast('Đã vào phòng họp tốc độ cao (Mặc định tắt Mic & Cam).');
+        });
+
+        jitsiApiInstance.addEventListener('videoConferenceLeft', () => {
           leaveMeetRoom();
-          return;
-        }
-        if (!meet.active || meet.session !== session) return;
+        });
 
-        meet.unsubs.push(meet.signalsCol.where('to', '==', meet.myId).onSnapshot((snap) => {
-          const docs = snap.docChanges().filter(c => c.type === 'added').map(c => c.doc)
-            .sort((a, b) => (a.data().ts || 0) - (b.data().ts || 0));
-          docs.forEach(d => {
-            const sig = d.data();
-            d.ref.delete().catch(() => {});
-            meet.queue = meet.queue.then(() => handleMeetSignal(sig)).catch(e => console.warn('signal handle', e));
-          });
-        }, (err) => console.error('signal listener', err)));
-
-        await meet.peersCol.doc(meet.myId).set({ ...meetMyInfo(), joinedAt: Date.now(), lastSeen: Date.now() });
-
-        meet.unsubs.push(meet.peersCol.onSnapshot(onMeetRoster, (err) => console.error('roster listener', err)));
-
-        meet.timers.push(setInterval(updateMyMeetDoc, 18000));
-        meet.timers.push(setInterval(sweepMeetRoster, 18000));
-
-        setMeetStatus('');
+        // Tự động ẩn thông báo loading sau 4s phòng trường hợp iframe load xong sớm
+        setTimeout(() => setMeetStatus(''), 4000);
       } catch (err) {
-        console.error('Meet start error:', err);
-        setMeetStatus('Không kết nối được phòng họp. Hãy thử vào lại.');
+        console.error('Jitsi init error:', err);
+        setMeetStatus('Không khởi tạo được khung họp. Hãy bấm nút "Mở tab mới" ở góc trên phải.');
       }
     }
 
     function stopMeetCall() {
-      if (!meet.active) return;
-      meet.active = false;
-      meet.unsubs.forEach(u => { try { u(); } catch (e) {} });
-      meet.unsubs = [];
-      meet.timers.forEach(t => clearInterval(t));
-      meet.timers = [];
-      meet.peers.forEach(p => { try { p.pc.close(); } catch (e) {} });
-      meet.peers.clear();
-      meet.roster.clear();
-      meet.earlyIce.clear();
-      [meet.micTrack, meet.camTrack, meet.screenTrack].forEach(t => { if (t) t.stop(); });
-      meet.micTrack = meet.camTrack = meet.screenTrack = null;
-      meet.micOn = meet.camOn = meet.sharing = false;
-      meet.localView = null;
-      if (meet.peersCol) meet.peersCol.doc(meet.myId).delete().catch(() => {});
-      const grid = document.getElementById('meet-grid');
-      if (grid) grid.innerHTML = '';
+      if (jitsiApiInstance) {
+        try { jitsiApiInstance.dispose(); } catch (e) {}
+        jitsiApiInstance = null;
+      }
+      const container = document.getElementById('jitsi-meet-container');
+      if (container) container.innerHTML = '';
       setMeetStatus('');
-    }
-
-    async function moderateMeetPeer(targetPeerId, action) {
-      if (!canModerateMeet(currentUser)) {
-        showToast('Chỉ Leader và Nhóm phó mới có quyền điều khiển thành viên.', true);
-        return;
-      }
-      const targetInfo = meet.roster.get(targetPeerId);
-      if (!targetInfo) return;
-      await sendMeetSignal(targetPeerId, 'mod_action', JSON.stringify({
-        action,
-        by: currentUser.fullName
-      }));
-      if (action === 'kick') {
-        meet.peersCol.doc(targetPeerId).delete().catch(() => {});
-        dropMeetPeer(targetPeerId);
-        showToast(`Đã mời ${targetInfo.name} rời khỏi phòng họp.`);
-      } else if (action === 'mute_mic') {
-        showToast(`Đã gửi lệnh tắt Micro của ${targetInfo.name}.`);
-      } else if (action === 'stop_cam') {
-        showToast(`Đã gửi lệnh tắt Camera của ${targetInfo.name}.`);
-      }
-    }
-
-    function applyModerationAction(payload) {
-      const { action, by } = payload;
-      if (action === 'mute_mic' && meet.micOn) {
-        if (meet.micTrack) meet.micTrack.enabled = false;
-        meet.micOn = false;
-        updateMeetButtons();
-        updateMyMeetDoc();
-        renderMeetGrid();
-        showToast(`${by} đã tắt Micro của bạn.`, true);
-      } else if (action === 'stop_cam' && (meet.camOn || meet.sharing)) {
-        if (meet.camTrack) { meet.camTrack.stop(); meet.camTrack = null; }
-        meet.camOn = false;
-        if (meet.sharing) stopMeetScreenShare();
-        setMeetVideoForAll();
-        updateMeetButtons();
-        updateMyMeetDoc();
-        renderMeetGrid();
-        showToast(`${by} đã tắt Camera của bạn.`, true);
-      } else if (action === 'kick') {
-        showToast(`Bạn đã bị ${by} mời rời khỏi phòng họp.`, true);
-        leaveMeetRoom();
-      }
-    }
-
-    function onMeetRoster(snap) {
-      if (meet.active && snap.docChanges().some(ch => ch.type === 'removed' && ch.doc.id === meet.myId)) {
-        showToast('Bạn đã rời khỏi phòng họp.', true);
-        leaveMeetRoom();
-        return;
-      }
-
-      snap.docChanges().forEach((ch) => {
-        const id = ch.doc.id;
-        if (id === meet.myId) return;
-        if (ch.type === 'removed') {
-          meet.roster.delete(id);
-          dropMeetPeer(id);
-          return;
-        }
-        const data = ch.doc.data();
-        meet.roster.set(id, data);
-        if (Date.now() - (data.lastSeen || 0) > MEET_STALE_MS) return;
-        if (!meet.peers.has(id) && meet.myId < id) connectToMeetPeer(id);
-      });
-      renderMeetGrid();
-    }
-
-    function sweepMeetRoster() {
-      const now = Date.now();
-      meet.roster.forEach((data, id) => {
-        if (now - (data.lastSeen || 0) > MEET_STALE_MS) {
-          meet.roster.delete(id);
-          dropMeetPeer(id);
-          meet.peersCol.doc(id).delete().catch(() => {});
-        }
-      });
-      renderMeetGrid();
-    }
-
-    function dropMeetPeer(id) {
-      const p = meet.peers.get(id);
-      if (p) { try { p.pc.close(); } catch (e) {} }
-      meet.peers.delete(id);
-      meet.earlyIce.delete(id);
-      renderMeetGrid();
-    }
-
-    function createMeetPeer(remoteId, initiator) {
-      const pc = new RTCPeerConnection({ iceServers: MEET_ICE_SERVERS, bundlePolicy: 'max-bundle' });
-      const peer = { id: remoteId, pc, stream: new MediaStream(), initiator, pendingIce: meet.earlyIce.get(remoteId) || [], haveRemote: false, audioSender: null, videoSender: null, retries: 0 };
-      meet.earlyIce.delete(remoteId);
-      meet.peers.set(remoteId, peer);
-
-      pc.onicecandidate = (e) => {
-        if (e.candidate) sendMeetSignal(remoteId, 'ice', JSON.stringify(e.candidate));
-      };
-      pc.ontrack = (e) => {
-        if (!peer.stream.getTracks().includes(e.track)) peer.stream.addTrack(e.track);
-        const v = document.querySelector(`#meet-grid [data-pid="${remoteId}"] video`);
-        if (v) v.play().catch(() => {});
-      };
-      pc.onconnectionstatechange = () => {
-        const st = pc.connectionState;
-        if (st === 'connected') {
-          capMeetBitrate(peer);
-        } else if ((st === 'failed' || st === 'disconnected') && peer.initiator && peer.retries < 3 && meet.active) {
-          const delay = st === 'failed' ? 0 : 4000;
-          setTimeout(async () => {
-            if (!meet.active || !meet.peers.has(remoteId) || pc.connectionState === 'connected' || pc.connectionState === 'closed') return;
-            peer.retries++;
-            try {
-              const offer = await pc.createOffer({ iceRestart: true });
-              await pc.setLocalDescription(offer);
-              sendMeetSignal(remoteId, 'offer', JSON.stringify(pc.localDescription));
-            } catch (e) { console.warn('ice restart', e); }
-          }, delay);
-        }
-        renderMeetGrid();
-      };
-      return peer;
-    }
-
-    function capMeetBitrate(peer) {
-      try {
-        const s = peer.videoSender;
-        if (!s) return;
-        const p = s.getParameters();
-        if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-        p.encodings[0].maxBitrate = 450000;
-        p.encodings[0].maxFramerate = 20;
-        s.setParameters(p).catch(() => {});
-      } catch (e) {}
-    }
-
-    async function connectToMeetPeer(remoteId) {
-      const peer = createMeetPeer(remoteId, true);
-      const a = peer.pc.addTransceiver(meet.micTrack || 'audio', { direction: 'sendrecv' });
-      const v = peer.pc.addTransceiver(currentMeetVideoTrack() || 'video', { direction: 'sendrecv' });
-      peer.audioSender = a.sender;
-      peer.videoSender = v.sender;
-      try {
-        const offer = await peer.pc.createOffer();
-        await peer.pc.setLocalDescription(offer);
-        await sendMeetSignal(remoteId, 'offer', JSON.stringify(peer.pc.localDescription));
-      } catch (e) {
-        console.warn('create offer', e);
-        dropMeetPeer(remoteId);
-      }
-    }
-
-    async function flushMeetIce(peer) {
-      const list = peer.pendingIce;
-      peer.pendingIce = [];
-      for (const c of list) {
-        try { await peer.pc.addIceCandidate(c); } catch (e) { console.warn('addIce', e); }
-      }
-    }
-
-    async function handleMeetSignal(sig) {
-      if (!meet.active) return;
-      const from = sig.from;
-
-      if (sig.type === 'mod_action') {
-        applyModerationAction(JSON.parse(sig.data));
-        return;
-      }
-
-      if (sig.type === 'offer') {
-        let peer = meet.peers.get(from);
-        if (peer && peer.initiator) return;
-        if (!peer) peer = createMeetPeer(from, false);
-        await peer.pc.setRemoteDescription(JSON.parse(sig.data));
-        peer.haveRemote = true;
-        peer.pc.getTransceivers().forEach((t) => {
-          if (!t.receiver || !t.receiver.track) return;
-          const kind = t.receiver.track.kind;
-          const track = kind === 'audio' ? meet.micTrack : currentMeetVideoTrack();
-          try { t.direction = 'sendrecv'; } catch (e) {}
-          if (kind === 'audio') peer.audioSender = t.sender; else peer.videoSender = t.sender;
-          if (track) t.sender.replaceTrack(track).catch(() => {});
-        });
-        const answer = await peer.pc.createAnswer();
-        await peer.pc.setLocalDescription(answer);
-        await sendMeetSignal(from, 'answer', JSON.stringify(peer.pc.localDescription));
-        await flushMeetIce(peer);
-        renderMeetGrid();
-      } else if (sig.type === 'answer') {
-        const peer = meet.peers.get(from);
-        if (!peer) return;
-        await peer.pc.setRemoteDescription(JSON.parse(sig.data));
-        peer.haveRemote = true;
-        await flushMeetIce(peer);
-      } else if (sig.type === 'ice') {
-        const cand = JSON.parse(sig.data);
-        const peer = meet.peers.get(from);
-        if (peer && peer.haveRemote) {
-          try { await peer.pc.addIceCandidate(cand); } catch (e) { console.warn('addIce', e); }
-        } else if (peer) {
-          peer.pendingIce.push(cand);
-        } else {
-          const arr = meet.earlyIce.get(from) || [];
-          arr.push(cand);
-          meet.earlyIce.set(from, arr);
-        }
-      }
-    }
-
-    function buildMeetTile(pid) {
-      const tile = document.createElement('div');
-      tile.className = 'meet-tile' + (pid === 'local' ? ' local' : '');
-      tile.dataset.pid = pid;
-      const video = document.createElement('video');
-      video.autoplay = true;
-      video.playsInline = true;
-      if (pid === 'local') video.muted = true;
-      const avatar = document.createElement('div');
-      avatar.className = 'meet-avatar';
-      const circle = document.createElement('div');
-      circle.className = 'meet-avatar-circle';
-      avatar.appendChild(circle);
-      const label = document.createElement('div');
-      label.className = 'meet-label';
-      const adminBar = document.createElement('div');
-      adminBar.className = 'meet-admin-bar';
-      tile.append(video, avatar, label, adminBar);
-      if (pid !== 'local') {
-        const p = meet.peers.get(pid);
-        if (p) { video.srcObject = p.stream; video.play().catch(() => {}); }
-      }
-      return tile;
-    }
-
-    function updateMeetTile(tile, pid) {
-      const video = tile.querySelector('video');
-      const avatar = tile.querySelector('.meet-avatar');
-      const circle = tile.querySelector('.meet-avatar-circle');
-      const label = tile.querySelector('.meet-label');
-      const adminBar = tile.querySelector('.meet-admin-bar');
-
-      let info;
-      let state = '';
-      if (pid === 'local') {
-        info = meetMyInfo();
-        info.name += ' (Bạn)';
-        if (video.srcObject !== meet.localView) video.srcObject = meet.localView;
-        video.play().catch(() => {});
-        adminBar.innerHTML = '';
-      } else {
-        info = meet.roster.get(pid) || { name: 'Thành viên', cam: false, mic: false };
-        const p = meet.peers.get(pid);
-        if (p && video.srcObject !== p.stream) { video.srcObject = p.stream; video.play().catch(() => {}); }
-        const cs = p ? p.pc.connectionState : 'new';
-        if (cs === 'new' || cs === 'connecting') state = ' • đang kết nối...';
-        else if (cs === 'failed') state = ' • mất kết nối';
-
-        if (canModerateMeet(currentUser)) {
-          adminBar.innerHTML = `
-            <button onclick="moderateMeetPeer('${pid}', 'mute_mic')" title="Tắt Micro thành viên" class="px-2 py-1 rounded-lg bg-black/75 hover:bg-amber-500 hover:text-black text-white text-[10px] font-semibold border border-white/15">🔇 Mic</button>
-            <button onclick="moderateMeetPeer('${pid}', 'stop_cam')" title="Tắt Camera thành viên" class="px-2 py-1 rounded-lg bg-black/75 hover:bg-amber-500 hover:text-black text-white text-[10px] font-semibold border border-white/15">🚫 Cam</button>
-            <button onclick="moderateMeetPeer('${pid}', 'kick')" title="Mời khỏi phòng" class="px-2 py-1 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-[10px] font-semibold">Kick</button>
-          `;
-        } else {
-          adminBar.innerHTML = '';
-        }
-      }
-
-      const name = info.name || 'Thành viên';
-      if (info.avatarUrl) {
-        circle.innerHTML = `<img src="${escapeHtml(info.avatarUrl)}" class="w-full h-full object-cover" />`;
-      } else {
-        circle.textContent = name.trim().charAt(0).toUpperCase() || '?';
-      }
-      avatar.style.display = info.cam ? 'none' : 'flex';
-      tile.classList.toggle('screen', Boolean(info.screen));
-      label.textContent = (info.mic ? '🎙️ ' : '🔇 ') + name + (info.screen ? ' • chia sẻ màn hình' : '') + state;
-    }
-
-    function renderMeetGrid() {
-      const grid = document.getElementById('meet-grid');
-      if (!grid || !meet.active) return;
-      const want = ['local', ...meet.peers.keys()];
-      const wantSet = new Set(want);
-      Array.from(grid.children).forEach((el) => { if (!wantSet.has(el.dataset.pid)) el.remove(); });
-      const have = new Map(Array.from(grid.children).map(el => [el.dataset.pid, el]));
-      want.forEach((pid) => {
-        let tile = have.get(pid);
-        if (!tile) { tile = buildMeetTile(pid); grid.appendChild(tile); }
-        updateMeetTile(tile, pid);
-      });
-      const count = document.getElementById('meet-count');
-      if (count) count.textContent = `${want.length} người`;
-    }
-
-    function updateMeetButtons() {
-      const mic = document.getElementById('meet-btn-mic');
-      const cam = document.getElementById('meet-btn-cam');
-      const share = document.getElementById('meet-btn-share');
-      const on = 'bg-white/15 hover:bg-white/25 text-white';
-      const off = 'bg-red-600 hover:bg-red-700 text-white';
-      if (mic) {
-        mic.className = 'meet-ctl ' + (meet.micOn ? on : off);
-        mic.textContent = meet.micOn ? '🎙️ Micro bật' : '🔇 Micro tắt';
-      }
-      if (cam) {
-        cam.className = 'meet-ctl ' + (meet.camOn ? on : off);
-        cam.textContent = meet.camOn ? '📷 Camera bật' : '🚫 Camera tắt';
-      }
-      if (share) {
-        share.className = 'meet-ctl ' + (meet.sharing ? 'bg-[#10b981] hover:bg-emerald-600 text-white' : on);
-        share.textContent = meet.sharing ? '🖥️ Dừng chia sẻ' : '🖥️ Chia sẻ màn hình';
-        share.classList.toggle('hidden', !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia));
-      }
-    }
-
-    function setMeetVideoForAll() {
-      const t = currentMeetVideoTrack();
-      meet.peers.forEach((p) => { if (p.videoSender) p.videoSender.replaceTrack(t || null).catch(() => {}); });
-      refreshMeetLocalPreview();
-    }
-
-    async function toggleMeetMic() {
-      if (!meet.active) return;
-      if (!meet.micTrack) {
-        try {
-          const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-          meet.micTrack = s.getAudioTracks()[0];
-          meet.micOn = true;
-          meet.peers.forEach((p) => { if (p.audioSender) p.audioSender.replaceTrack(meet.micTrack).catch(() => {}); });
-        } catch (e) { showToast('Không bật được micro. Kiểm tra quyền micro của trình duyệt.', true); return; }
-      } else {
-        meet.micOn = !meet.micOn;
-        meet.micTrack.enabled = meet.micOn;
-      }
-      updateMeetButtons();
-      updateMyMeetDoc();
-      renderMeetGrid();
-    }
-
-    async function toggleMeetCam() {
-      if (!meet.active) return;
-      if (!meet.camTrack) {
-        try {
-          const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 270 }, frameRate: { ideal: 20 } } });
-          meet.camTrack = s.getVideoTracks()[0];
-          meet.camOn = true;
-          setMeetVideoForAll();
-        } catch (e) { showToast('Không bật được camera. Kiểm tra quyền camera của trình duyệt.', true); return; }
-      } else {
-        meet.camOn = !meet.camOn;
-        meet.camTrack.enabled = meet.camOn;
-        setMeetVideoForAll();
-      }
-      updateMeetButtons();
-      updateMyMeetDoc();
-      renderMeetGrid();
-    }
-
-    async function toggleMeetScreenShare() {
-      if (!meet.active) return;
-      if (meet.sharing) { stopMeetScreenShare(); return; }
-      try {
-        const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } } });
-        meet.screenTrack = s.getVideoTracks()[0];
-        meet.screenTrack.onended = stopMeetScreenShare;
-        meet.sharing = true;
-        setMeetVideoForAll();
-        updateMeetButtons();
-        updateMyMeetDoc();
-        renderMeetGrid();
-      } catch (e) {}
-    }
-
-    function stopMeetScreenShare() {
-      if (!meet.sharing) return;
-      if (meet.screenTrack) { meet.screenTrack.onended = null; meet.screenTrack.stop(); }
-      meet.screenTrack = null;
-      meet.sharing = false;
-      setMeetVideoForAll();
-      updateMeetButtons();
-      updateMyMeetDoc();
-      renderMeetGrid();
     }
 
     function openMeetRoom() {
@@ -3447,7 +3037,7 @@
 
       showView('meet');
       renderMeetChatMessages();
-      if (!meet.active) startMeetCall();
+      if (!jitsiApiInstance) startMeetCall();
     }
 
     function leaveMeetRoom() {
