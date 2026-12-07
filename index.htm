@@ -52,6 +52,7 @@
       input[type="password"],
       input[type="email"],
       input[type="tel"],
+      input[type="url"],
       select,
       textarea {
         font-size: 16px !important;
@@ -183,17 +184,16 @@
       </button>
 
       <button id="nav-btn-acc" onclick="openModule('acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
-        <!-- Radar / Adaptive Cruise Icon -->
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
-          <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"></path>
-          <polygon points="12 15 17 21 7 21 12 15"></polygon>
+          <path d="M5 17H4a2 2 0 0 1-2-2v-3l2.2-5.2A2 2 0 0 1 6 5.5h12a2 2 0 0 1 1.8 1.3L22 12v3a2 2 0 0 1-2 2h-1"/>
+          <circle cx="7" cy="17" r="2"/>
+          <circle cx="17" cy="17" r="2"/>
         </svg>
         <span>1. ACC & AEB</span>
         <span id="nav-lock-acc" class="hidden text-[10px]">🔒</span>
       </button>
 
       <button id="nav-btn-lda" onclick="openModule('lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
-        <!-- Lane Keeping / Road Icon -->
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0">
           <path d="M4 20L9 4"></path>
           <path d="M20 20L15 4"></path>
@@ -211,7 +211,6 @@
 
       <button id="nav-btn-general-chat" onclick="toggleGeneralChatModal(true)" class="relative px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5">
         <span>Chat Tổng</span>
-        <span id="nav-unread-dot" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
         <span id="nav-unread-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">0</span>
       </button>
 
@@ -222,7 +221,6 @@
 
     <!-- Right: Sound Toggle + Cloud Badge + Profile + Mobile Hamburger -->
     <div class="flex items-center gap-2 shrink-0">
-      <!-- Volvo Chime Toggle -->
       <button id="btn-sound-toggle" onclick="toggleNotificationSound()" title="Bật/Tắt âm thanh thông báo (Volvo Chime)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-xs text-neutral-200 transition shrink-0">
         🔔
       </button>
@@ -297,12 +295,12 @@
 
     <div class="flex-1 overflow-y-auto p-3.5 space-y-2">
       <button onclick="closeMobileDrawer(); openProfileModal();" class="w-full px-4 py-3 rounded-2xl text-left text-xs font-semibold bg-white/10 hover:bg-white/15 text-sky-300 flex items-center justify-between transition">
-        <span>👤 Chỉnh sửa trang cá nhân & ID SV</span>
+        <span>👤 Chỉnh sửa trang cá nhân & Email</span>
         <span>→</span>
       </button>
 
       <button id="mnav-btn-announcement" onclick="closeMobileDrawer(); openAnnouncementModal(true);" class="hidden w-full px-4 py-3 rounded-2xl text-left text-xs font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 flex items-center justify-between transition">
-        <span>📢 Đăng Thông báo tổng quan trọng</span>
+        <span>📢 Đăng Thông báo tổng + Gmail</span>
         <span>→</span>
       </button>
 
@@ -410,22 +408,28 @@
         </button>
       </form>
 
-      <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+      <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Họ và tên *</label>
-          <input id="reg-fullname" type="text" required autocomplete="name" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <label class="block text-xs font-medium text-[#1d1d1f] mb-1 ml-1">Họ và tên *</label>
+          <input id="reg-fullname" type="text" required autocomplete="name" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#1d1d1f] mb-1 ml-1">ID Sinh viên (MSSV) *</label>
+            <input id="reg-studentid" type="text" required placeholder="VD: 22145xxx" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#1d1d1f] mb-1 ml-1">Email nhận thông báo</label>
+            <input id="reg-email" type="email" placeholder="ten@gmail.com" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">ID Sinh viên (MSSV) *</label>
-          <input id="reg-studentid" type="text" required placeholder="VD: 22145xxx" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <label class="block text-xs font-medium text-[#1d1d1f] mb-1 ml-1">Tên đăng nhập *</label>
+          <input id="reg-username" type="text" required autocomplete="username" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Tên đăng nhập *</label>
-          <input id="reg-username" type="text" required autocomplete="username" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#1d1d1f] mb-1.5 ml-1">Mật khẩu *</label>
-          <input id="reg-password" type="password" required autocomplete="new-password" class="w-full px-4 py-3.5 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
+          <label class="block text-xs font-medium text-[#1d1d1f] mb-1 ml-1">Mật khẩu *</label>
+          <input id="reg-password" type="password" required autocomplete="new-password" class="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] text-base focus:outline-none focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 transition" />
         </div>
         <button id="btn-register-submit" type="submit" class="w-full bg-[#0071e3] hover:bg-[#0077ed] text-white py-3.5 rounded-xl text-sm font-semibold active:scale-[0.99] transition shadow-xs mt-2">
           Tạo tài khoản
@@ -479,12 +483,11 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-      <!-- Card 1: ACC & AEB (Adaptive Radar & Braking Icon) -->
+      <!-- Card 1: ACC & AEB -->
       <div id="card-acc-aeb" onclick="openModule('acc_aeb')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[295px]">
         <div>
           <div class="flex items-center justify-between mb-4 sm:mb-6">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0071e3] border border-blue-100 flex items-center justify-center shrink-0">
-              <!-- Radar Wave + Front Vehicle Braking Icon -->
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 17H4a2 2 0 0 1-2-2v-3l2.2-5.2A2 2 0 0 1 6 5.5h12a2 2 0 0 1 1.8 1.3L22 12v3a2 2 0 0 1-2 2h-1"/>
                 <circle cx="7" cy="17" r="2"/>
@@ -508,12 +511,11 @@
         <div id="footer-acc-aeb" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
-      <!-- Card 2: LDA & LTA (Lane Departure & Tracing Icon) -->
+      <!-- Card 2: LDA & LTA -->
       <div id="card-lda-lta" onclick="openModule('lda_lta')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[295px]">
         <div>
           <div class="flex items-center justify-between mb-4 sm:mb-6">
             <div class="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center shrink-0">
-              <!-- Lane Boundaries + Steering Center Assist Icon -->
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 20L8 4"/>
                 <path d="M21 20L16 4"/>
@@ -610,7 +612,7 @@
       </div>
     </div>
 
-    <!-- Meet Group Policy Box (Leader & Vice Leaders can open Meet) -->
+    <!-- Meet Group Policy Box -->
     <div class="bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 mb-6 apple-card">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
@@ -1039,7 +1041,6 @@
                 Chat Tổng →
               </button>
             </div>
-            <!-- Online / Active Bar like Messenger -->
             <div id="module-chat-active-bar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-1 pb-0.5"></div>
           </div>
 
@@ -1074,10 +1075,8 @@
     <!-- TAB D: MODULE MEMBERS, ACTIVE STATUS & VICE-LEADER MANAGEMENT -->
     <div id="workspace-members-panel" class="hidden flex-1 overflow-y-auto">
       <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24">
-        <!-- Module Leadership Card (Leader + Dedicated Vice-Leader) -->
         <div id="module-leadership-banner" class="bg-white border border-neutral-200/90 rounded-3xl p-5 sm:p-6 mb-6 apple-card"></div>
 
-        <!-- Members Roster Grid -->
         <div class="flex items-center justify-between mb-4">
           <div>
             <h3 class="text-base font-semibold text-[#1d1d1f]">Danh sách thành viên phân hệ</h3>
@@ -1110,7 +1109,6 @@
       onclick="event.stopPropagation()"
       class="fixed inset-x-2 bottom-2 h-[84dvh] sm:inset-auto sm:right-6 sm:bottom-6 sm:w-[430px] sm:h-[600px] bg-white rounded-3xl border border-neutral-200 shadow-2xl overflow-hidden flex flex-col"
     >
-      <!-- Header -->
       <div class="bg-[#0B0B0C] text-white px-4 py-3 shrink-0">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1124,23 +1122,18 @@
             ✕
           </button>
         </div>
-        <!-- Active Users Bar (Like Messenger Stories/Active Tray) -->
         <div id="general-chat-active-bar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-1"></div>
       </div>
 
-      <!-- Messages List -->
       <div id="general-chat-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 bg-[#f5f5f7]"></div>
 
-      <!-- Mention Autocomplete -->
       <div id="general-mention-popup" class="hidden mx-3 mb-1 bg-white border border-neutral-200 rounded-2xl shadow-xl max-h-36 overflow-y-auto divide-y divide-neutral-100 z-20"></div>
 
-      <!-- Attachment Preview -->
       <div id="general-chat-attach-preview" class="hidden px-4 py-2 bg-blue-50 border-t border-blue-100 flex items-center justify-between text-xs">
         <span id="general-chat-attach-name" class="text-[#0071e3] font-medium truncate"></span>
         <button type="button" onclick="clearChatAttachment('general')" class="text-red-600 font-semibold ml-2">✕ Hủy</button>
       </div>
 
-      <!-- Composer -->
       <form onsubmit="sendGeneralChatMessage(event)" class="p-2.5 border-t border-neutral-200 bg-white flex items-center gap-1.5 safe-pb shrink-0">
         <input id="general-chat-file-input" type="file" class="hidden" onchange="handleChatFilePicked(event, 'general')" />
         <button type="button" onclick="document.getElementById('general-chat-file-input').click()" title="Gửi ảnh / tệp" class="w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-[#1d1d1f] flex items-center justify-center shrink-0 transition">
@@ -1163,13 +1156,12 @@
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100">
         <div>
           <h3 class="text-base font-semibold text-[#1d1d1f]">Chỉnh sửa trang cá nhân</h3>
-          <p class="text-[11px] text-[#6e6e73]">Hiển thị trong ADEXT Messenger, Docs và danh sách phân hệ</p>
+          <p class="text-[11px] text-[#6e6e73]">Nhập Email để tự động nhận Thông báo tổng qua Gmail</p>
         </div>
         <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-neutral-100 text-xs flex items-center justify-center">✕</button>
       </div>
 
       <form onsubmit="saveUserProfile(event)" class="space-y-3.5">
-        <!-- Avatar Upload -->
         <div class="flex items-center gap-4 bg-[#f5f5f7] p-3.5 rounded-2xl">
           <div id="profile-avatar-preview" class="w-16 h-16 rounded-full bg-[#0071e3] text-white text-xl font-bold flex items-center justify-center overflow-hidden shrink-0 border-2 border-white shadow-xs"></div>
           <div class="flex-1 min-w-0">
@@ -1198,8 +1190,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-[#1d1d1f] mb-1">Email liên hệ</label>
-          <input id="prof-email" type="email" placeholder="sinhvien@student.edu.vn" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]" />
+          <label class="block text-xs font-medium text-[#1d1d1f] mb-1">Email nhận thông báo tổng</label>
+          <input id="prof-email" type="email" placeholder="sinhvien@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]" />
         </div>
 
         <div>
@@ -1215,9 +1207,9 @@
     </div>
   </div>
 
-  <!-- ==================== GLOBAL ANNOUNCEMENT MODAL ==================== -->
+  <!-- ==================== GLOBAL ANNOUNCEMENT MODAL (WITH GMAIL APPS SCRIPT) ==================== -->
   <div id="announcement-modal-backdrop" onclick="closeAnnouncementModal()" class="hidden fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl border border-neutral-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl border border-neutral-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100">
         <div class="flex items-center gap-2">
           <span class="text-lg">📢</span>
@@ -1243,21 +1235,56 @@
         <p class="text-xs text-[#6e6e73]">
           Chỉ <strong>Trưởng nhóm (Leader)</strong> và <strong>Nhóm phó</strong> được phép phát thông báo tổng tới toàn bộ thành viên.
         </p>
+
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1">Tiêu đề thông báo *</label>
           <input id="ann-input-title" type="text" required placeholder="VD: Lịch họp tổng duyệt tiến độ ACC & LTA" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]" />
         </div>
+
         <div>
           <label class="block text-xs font-medium text-[#1d1d1f] mb-1">Nội dung chi tiết *</label>
           <textarea id="ann-input-content" rows="4" required placeholder="Nhập nội dung thông báo quan trọng..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]"></textarea>
         </div>
-        <div class="flex items-center justify-between pt-2">
+
+        <!-- Gmail Apps Script Auto-Dispatch Box -->
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="ann-send-email-checkbox" type="checkbox" checked class="w-4 h-4 accent-[#0071e3] rounded" />
+              <span class="text-xs font-semibold text-[#1d1d1f]">✉️ Tự động gửi Gmail tới tất cả thành viên</span>
+            </label>
+            <button type="button" onclick="toggleAppsScriptConfigPanel()" class="text-[11px] font-medium text-[#0071e3] hover:underline">
+              ⚙ Dán URL Script
+            </button>
+          </div>
+
+          <p id="ann-recipient-count-hint" class="text-[11px] text-[#515154]">
+            Đang kiểm tra danh sách email thành viên...
+          </p>
+
+          <!-- Collapsible Apps Script Web App URL Config -->
+          <div id="ann-script-config-box" class="hidden pt-2 border-t border-blue-200/70 space-y-2">
+            <p class="text-[11px] text-[#6e6e73]">
+              Dán <strong>URL Ứng dụng web</strong> từ Google Apps Script vào đây (lưu chung trên Cloud, chỉ cần nhập 1 lần):
+            </p>
+            <div class="flex gap-2">
+              <input id="cfg-apps-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-1.5 rounded-lg border border-neutral-300 bg-white text-xs" />
+              <button type="button" onclick="saveAppsScriptUrl()" class="px-3.5 py-1.5 rounded-lg bg-[#0071e3] text-white text-[11px] font-semibold shrink-0">
+                Lưu URL
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
           <button type="button" onclick="clearGlobalAnnouncement()" class="px-3.5 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100">
             Gỡ thông báo
           </button>
           <div class="flex items-center gap-2">
             <button type="button" onclick="closeAnnouncementModal()" class="px-4 py-2 rounded-xl border border-neutral-200 text-xs font-medium text-[#6e6e73]">Hủy</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-semibold">Phát thông báo</button>
+            <button id="btn-publish-announcement" type="submit" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-semibold">
+              Phát thông báo
+            </button>
           </div>
         </div>
       </form>
@@ -1338,7 +1365,7 @@
       avatarUrl: '',
       bio: 'Trưởng nhóm điều phối dự án ADAS',
       isAdmin: true,
-      viceRole: 'none', // 'none' | 'acc_aeb' | 'lda_lta'
+      viceRole: 'none',
       permissions: {
         acc_aeb: true,
         lda_lta: true,
@@ -1359,6 +1386,7 @@
       roomName: 'ADEXT-ADAS-Global-Room'
     };
     let globalAnnouncement = null;
+    let mailScriptUrl = '';
     let meetMessages = [];
     let moduleChatMessages = { acc_aeb: [], lda_lta: [] };
     let generalChatMessages = [];
@@ -1406,14 +1434,12 @@
 
     function canAccessModule(u, moduleKey) {
       if (!u) return false;
-      // Leader và cả 2 Nhóm phó đều có quyền truy cập vào cả 2 mục ACC & LTA
       if (isLeader(u) || isViceLeader(u)) return true;
       return Boolean(u.permissions?.[moduleKey]);
     }
 
     function canUserJoinMeet(user) {
       if (!user) return false;
-      // Leader và Nhóm phó luôn có quyền mở/vào Meet
       if (isLeader(user) || isViceLeader(user)) return true;
       if (user.permissions?.meet === true) return true;
       if (meetConfig.allowAccGroup && user.permissions?.acc_aeb === true) return true;
@@ -1480,7 +1506,6 @@
       btn.style.opacity = soundEnabled ? '1' : '0.5';
     }
 
-    // Âm thanh xi-nhan Volvo tinh tế, ấm, không chói tai (Web Audio API synthesis)
     function playVolvoChime() {
       if (!soundEnabled) return;
       try {
@@ -1489,7 +1514,6 @@
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
 
-        // Tick 1 (warm wooden/Nordic relay click + soft sine)
         const osc1 = ctx.createOscillator();
         const gain1 = ctx.createGain();
         osc1.type = 'sine';
@@ -1502,7 +1526,6 @@
         osc1.start(now);
         osc1.stop(now + 0.055);
 
-        // Tock 2 (subtle lower harmonic 190ms later - Volvo turn indicator cadence)
         const osc2 = ctx.createOscillator();
         const gain2 = ctx.createGain();
         osc2.type = 'sine';
@@ -1776,6 +1799,13 @@
           }
         });
 
+        // 2b. Google Apps Script Mailer URL Listener
+        firestore.collection('adext_settings').doc('mail_script_config').onSnapshot((doc) => {
+          if (doc.exists && doc.data().url) {
+            mailScriptUrl = doc.data().url;
+          }
+        });
+
         // 3. Meet Policy Config Listener
         firestore.collection('adext_settings').doc('meet_config').onSnapshot((doc) => {
           if (doc.exists) {
@@ -1835,7 +1865,7 @@
           }
         });
 
-        // 6. General Chat Listener (Messenger + Volvo Chime + Tab Badge)
+        // 6. General Chat Listener
         firestore.collection('adext_general_chat').orderBy('timestamp', 'asc').limitToLast(150).onSnapshot((snapshot) => {
           generalChatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           const latest = generalChatMessages[generalChatMessages.length - 1];
@@ -1903,14 +1933,30 @@
     }
 
     // =========================================================================
-    // 6. GLOBAL IMPORTANT ANNOUNCEMENT (ONLY LEADER & VICE-LEADERS)
+    // 6. GLOBAL IMPORTANT ANNOUNCEMENT + GOOGLE APPS SCRIPT GMAIL SENDER
     // =========================================================================
+    function getValidMemberEmails() {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const seen = new Set();
+      return users
+        .filter(u => u.email && emailRegex.test(u.email.trim()))
+        .filter(u => {
+          const lower = u.email.trim().toLowerCase();
+          if (seen.has(lower)) return false;
+          seen.add(lower);
+          return true;
+        })
+        .map(u => ({
+          fullName: u.fullName || u.username,
+          email: u.email.trim()
+        }));
+    }
+
     function renderAnnouncementUI() {
       const banner = document.getElementById('global-announcement-banner');
       const dashCard = document.getElementById('dashboard-announcement-card');
       const canEdit = canManageAnnouncements(currentUser);
 
-      // Show post buttons for Leader & Vice-Leaders
       document.getElementById('btn-dashboard-announcement')?.classList.toggle('hidden', !canEdit);
       document.getElementById('mnav-btn-announcement')?.classList.toggle('hidden', !canEdit);
       document.getElementById('btn-edit-announcement-banner')?.classList.toggle('hidden', !canEdit);
@@ -1932,6 +1978,31 @@
       document.getElementById('dash-ann-content').textContent = globalAnnouncement.content;
     }
 
+    function toggleAppsScriptConfigPanel() {
+      const box = document.getElementById('ann-script-config-box');
+      box.classList.toggle('hidden');
+      document.getElementById('cfg-apps-script-url').value = mailScriptUrl || '';
+    }
+
+    async function saveAppsScriptUrl() {
+      if (!canManageAnnouncements(currentUser)) return;
+      const url = document.getElementById('cfg-apps-script-url').value.trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('URL Apps Script không hợp lệ (phải bắt đầu bằng https://script.google.com/...).', true);
+        return;
+      }
+      try {
+        await firestore.collection('adext_settings').doc('mail_script_config').set({ url });
+        mailScriptUrl = url;
+        document.getElementById('ann-script-config-box').classList.add('hidden');
+        showToast('Đã lưu URL Google Apps Script lên Cloud thành công!');
+        openAnnouncementModal(true);
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi khi lưu URL.', true);
+      }
+    }
+
     function openAnnouncementModal(preferEdit = false) {
       const canEdit = canManageAnnouncements(currentUser);
       const readonlyView = document.getElementById('announcement-readonly-view');
@@ -1942,6 +2013,17 @@
         editorForm.classList.remove('hidden');
         document.getElementById('ann-input-title').value = globalAnnouncement?.title || '';
         document.getElementById('ann-input-content').value = globalAnnouncement?.content || '';
+
+        const recipients = getValidMemberEmails();
+        const hintEl = document.getElementById('ann-recipient-count-hint');
+        hintEl.innerHTML = `Tìm thấy <strong>${recipients.length}</strong> thành viên đã nhập email trong Trang cá nhân. ${
+          mailScriptUrl
+            ? '<span class="text-emerald-700 font-medium">✓ Đã kết nối Gmail Apps Script.</span>'
+            : '<span class="text-amber-700 font-medium">⚠ Dán link Apps Script bên dưới (chỉ cần lưu 1 lần).</span>'
+        }`;
+        if (!mailScriptUrl) {
+          document.getElementById('ann-script-config-box').classList.remove('hidden');
+        }
       } else {
         editorForm.classList.add('hidden');
         readonlyView.classList.remove('hidden');
@@ -1958,6 +2040,34 @@
       document.getElementById('announcement-modal-backdrop').classList.add('hidden');
     }
 
+    async function dispatchAnnouncementEmails(title, content, authorName, authorRole) {
+      const recipients = getValidMemberEmails();
+      if (recipients.length === 0) {
+        showToast('Đã đăng thông báo (chưa có thành viên nào điền Email trong Hồ sơ cá nhân).');
+        return;
+      }
+      if (!mailScriptUrl) {
+        showToast('Đã đăng thông báo trên web. Hãy dán URL Apps Script để gửi Gmail tự động.', true);
+        return;
+      }
+
+      await fetch(mailScriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          title,
+          content,
+          authorName,
+          authorRole,
+          portalUrl: window.location.href,
+          recipients
+        })
+      });
+
+      showToast(`Đã phát thông báo & gửi Gmail tới ${recipients.length} thành viên!`);
+    }
+
     async function publishGlobalAnnouncement(e) {
       e.preventDefault();
       if (!canManageAnnouncements(currentUser)) {
@@ -1966,9 +2076,17 @@
       }
       const title = document.getElementById('ann-input-title').value.trim();
       const content = document.getElementById('ann-input-content').value.trim();
+      const shouldSendEmail = document.getElementById('ann-send-email-checkbox').checked;
       if (!title || !content) return;
 
+      const submitBtn = document.getElementById('btn-publish-announcement');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang gửi...';
+
       const roleInfo = getRoleBadgeInfo(currentUser);
+      const authorRole = roleInfo ? roleInfo.text : 'Quản lý';
+      const sentTime = new Date().toLocaleString('vi-VN');
+
       try {
         await firestore.collection('adext_settings').doc('global_announcement').set({
           active: true,
@@ -1976,15 +2094,24 @@
           content,
           authorId: currentUser.id,
           authorName: currentUser.fullName,
-          authorRole: roleInfo ? roleInfo.text : 'Quản lý',
-          updatedAt: new Date().toLocaleString('vi-VN'),
+          authorRole,
+          updatedAt: sentTime,
           updatedAtTs: Date.now()
         });
+
+        if (shouldSendEmail) {
+          await dispatchAnnouncementEmails(title, content, currentUser.fullName, authorRole);
+        } else {
+          showToast('Đã phát thông báo tổng trên cổng ADEXT!');
+        }
+
         closeAnnouncementModal();
-        showToast('Đã phát thông báo tổng tới toàn bộ nhóm!');
       } catch (err) {
         console.error(err);
         showToast('Lỗi khi đăng thông báo tổng.', true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Phát thông báo';
       }
     }
 
@@ -2174,7 +2301,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3200);
+      }, 3400);
     }
 
     let modalCallback = null;
@@ -2285,13 +2412,14 @@
       e.preventDefault();
       const fullName = document.getElementById('reg-fullname').value.trim();
       const studentId = document.getElementById('reg-studentid').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
       const username = document.getElementById('reg-username').value.trim();
       const password = document.getElementById('reg-password').value;
       const errBox = document.getElementById('auth-error-box');
       const btn = document.getElementById('btn-register-submit');
 
       if (!fullName || !studentId || !username || !password) {
-        errBox.textContent = 'Vui lòng điền đầy đủ thông tin.';
+        errBox.textContent = 'Vui lòng điền đầy đủ các trường bắt buộc.';
         errBox.classList.remove('hidden');
         return;
       }
@@ -2320,7 +2448,7 @@
           password,
           fullName,
           studentId,
-          email: '',
+          email,
           phone: '',
           avatarUrl: '',
           bio: '',
@@ -2338,6 +2466,7 @@
 
         document.getElementById('reg-fullname').value = '';
         document.getElementById('reg-studentid').value = '';
+        document.getElementById('reg-email').value = '';
         document.getElementById('reg-username').value = '';
         document.getElementById('reg-password').value = '';
         errBox.classList.add('hidden');
@@ -2445,7 +2574,6 @@
       document.getElementById('dashboard-greeting').textContent = `Xin chào, ${currentUser.fullName}`;
       const adminCard = document.getElementById('card-admin-panel');
 
-      // Show vice-leaders on dashboard cards
       const viceAcc = users.find(u => u.viceRole === 'acc_aeb');
       const viceLda = users.find(u => u.viceRole === 'lda_lta');
       document.getElementById('dash-vice-acc-label').textContent = `Nhóm phó phụ trách: ${viceAcc ? viceAcc.fullName : 'Chưa bổ nhiệm'}`;
@@ -2581,7 +2709,6 @@
       const emptyBox = document.getElementById('admin-empty-users');
       const amLeader = isLeader(currentUser);
 
-      // Show all users except Leader (or show Leader as locked row for Vice-Leaders)
       const listUsers = users.filter(u => !u.isAdmin);
 
       tbody.innerHTML = '';
@@ -2595,7 +2722,6 @@
 
       listUsers.forEach(u => {
         const isSelf = u.id === currentUser.id;
-        // Nhóm phó không được tự chuyển nhóm cho mình và không được tự phong chức cho người khác
         const canChangeGroup = amLeader || !isSelf;
         const canPromoteVice = amLeader;
 
@@ -2628,7 +2754,7 @@
               </div>
               <div>
                 <p class="font-semibold text-[#1d1d1f]">${escapeHtml(u.fullName)} ${isSelf ? '<span class="text-[10px] text-[#0071e3]">(Bạn)</span>' : ''}</p>
-                <p class="text-[11px] text-[#6e6e73]">@${escapeHtml(u.username)} • ID: ${escapeHtml(u.studentId || 'Chưa cập nhật')}</p>
+                <p class="text-[11px] text-[#6e6e73]">@${escapeHtml(u.username)} • ID: ${escapeHtml(u.studentId || '—')}</p>
               </div>
             </div>
           </td>
@@ -2666,7 +2792,6 @@
         `;
         tbody.appendChild(tr);
 
-        // Mobile Card
         const mCard = document.createElement('div');
         mCard.className = 'bg-white border border-neutral-200/90 rounded-3xl p-4 apple-card flex flex-col gap-3';
         mCard.innerHTML = `
@@ -2813,7 +2938,6 @@
       el.classList.toggle('hidden', !text);
     }
 
-    // Mặc định khi vào phòng họp: TẮT MIC & TẮT CAM để giảm tối đa độ trễ khởi tạo & băng thông
     async function initMeetDefaultMutedState() {
       meet.micTrack = null;
       meet.camTrack = null;
@@ -2879,7 +3003,6 @@
         }
         if (!meet.active || meet.session !== session) return;
 
-        // 1) Lắng nghe tín hiệu WebRTC + Lệnh điều khiển từ Leader/Nhóm phó
         meet.unsubs.push(meet.signalsCol.where('to', '==', meet.myId).onSnapshot((snap) => {
           const docs = snap.docChanges().filter(c => c.type === 'added').map(c => c.doc)
             .sort((a, b) => (a.data().ts || 0) - (b.data().ts || 0));
@@ -2890,10 +3013,8 @@
           });
         }, (err) => console.error('signal listener', err)));
 
-        // 2) Ghi danh vào phòng (mặc định mic: false, cam: false)
         await meet.peersCol.doc(meet.myId).set({ ...meetMyInfo(), joinedAt: Date.now(), lastSeen: Date.now() });
 
-        // 3) Theo dõi danh sách thành viên trong phòng
         meet.unsubs.push(meet.peersCol.onSnapshot(onMeetRoster, (err) => console.error('roster listener', err)));
 
         meet.timers.push(setInterval(updateMyMeetDoc, 18000));
@@ -2927,7 +3048,6 @@
       setMeetStatus('');
     }
 
-    // Leader & Nhóm phó điều khiển thành viên trong Meet (Tắt mic, Tắt cam, Kick)
     async function moderateMeetPeer(targetPeerId, action) {
       if (!canModerateMeet(currentUser)) {
         showToast('Chỉ Leader và Nhóm phó mới có quyền điều khiển thành viên.', true);
@@ -2975,7 +3095,6 @@
     }
 
     function onMeetRoster(snap) {
-      // Nếu bản thân bị xóa khỏi peersCol (do bị kick) -> rời phòng ngay
       if (meet.active && snap.docChanges().some(ch => ch.type === 'removed' && ch.doc.id === meet.myId)) {
         showToast('Bạn đã rời khỏi phòng họp.', true);
         leaveMeetRoom();
@@ -3053,7 +3172,6 @@
       return peer;
     }
 
-    // Tối ưu bitrate thấp & ổn định (450 kbps) để giảm tối đa độ trễ mạng
     function capMeetBitrate(peer) {
       try {
         const s = peer.videoSender;
@@ -3187,7 +3305,6 @@
         if (cs === 'new' || cs === 'connecting') state = ' • đang kết nối...';
         else if (cs === 'failed') state = ' • mất kết nối';
 
-        // Chỉ Leader và Nhóm phó có quyền tắt mic, tắt cam, kick thành viên
         if (canModerateMeet(currentUser)) {
           adminBar.innerHTML = `
             <button onclick="moderateMeetPeer('${pid}', 'mute_mic')" title="Tắt Micro thành viên" class="px-2 py-1 rounded-lg bg-black/75 hover:bg-amber-500 hover:text-black text-white text-[10px] font-semibold border border-white/15">🔇 Mic</button>
@@ -3275,7 +3392,6 @@
       if (!meet.active) return;
       if (!meet.camTrack) {
         try {
-          // Độ phân giải tối ưu 480x270 @ 20fps để giảm độ trễ tối đa
           const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 270 }, frameRate: { ideal: 20 } } });
           meet.camTrack = s.getVideoTracks()[0];
           meet.camOn = true;
@@ -3415,7 +3531,6 @@
 
         container.innerHTML = eligible.map(u => {
           const online = isUserOnline(u);
-          const roleInfo = getRoleBadgeInfo(u);
           return `
             <div onclick="quickTagUserFromBar('${escapeHtml(u.fullName)}', '${containerId}')" title="${escapeHtml(u.fullName)} (${escapeHtml(u.studentId || u.username)}) - ${online ? 'Đang hoạt động' : formatLastSeen(u.lastActiveAt)}" class="flex flex-col items-center gap-1 cursor-pointer shrink-0 group">
               <div class="relative w-9 h-9 rounded-full bg-neutral-700 text-white flex items-center justify-center overflow-hidden border border-white/15 group-hover:scale-105 transition">
@@ -3505,7 +3620,6 @@
 
     function formatChatTextWithMentions(rawText) {
       let safe = escapeHtml(rawText || '');
-      // Highlight @Name tokens
       safe = safe.replace(/(@[\p{L}\p{N}_.-]+(?:\s[\p{L}\p{N}_.-]+){0,2})/gu, '<span class="chat-mention">$1</span>');
       return safe;
     }
@@ -3709,7 +3823,6 @@
       const dedicatedVice = users.find(u => u.viceRole === activeModule);
       const otherVice = users.find(u => isViceLeader(u) && u.viceRole !== activeModule);
 
-      // Leadership Banner
       const banner = document.getElementById('module-leadership-banner');
       banner.innerHTML = `
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -3719,7 +3832,6 @@
             <p class="text-xs text-[#6e6e73] mt-0.5">Nhóm phó phụ trách chuyên môn và hỗ trợ quyền truy cập cho thành viên phân hệ.</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
-            <!-- Dedicated Vice Leader -->
             <div class="flex items-center gap-3 px-4 py-3 rounded-2xl border border-neutral-200 bg-[#fbfbfd]">
               <div class="relative w-10 h-10 rounded-full text-white flex items-center justify-center overflow-hidden shrink-0" style="background:${accentColor}">
                 ${renderAvatarInner(dedicatedVice || { fullName: '?' }, 'text-sm')}
@@ -3734,7 +3846,6 @@
               </div>
             </div>
 
-            <!-- Leader -->
             <div class="flex items-center gap-3 px-4 py-3 rounded-2xl border border-amber-200 bg-amber-50/40">
               <div class="relative w-10 h-10 rounded-full bg-[#1d1d1f] text-white flex items-center justify-center overflow-hidden shrink-0">
                 ${renderAvatarInner(leaderUser || { fullName: 'L' }, 'text-sm')}
@@ -3752,7 +3863,6 @@
         </div>
       `;
 
-      // Members belonging to this module
       const moduleMembers = users
         .filter(u => canAccessModule(u, activeModule))
         .sort((a, b) => {
