@@ -15,8 +15,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- Jitsi Meet Embed API (Hoạt động trực tiếp trên Web, không cần cài app) -->
-  <script src="https://meet.jit.si/external_api.js"></script>
 
   <style>
     :root {
@@ -318,6 +316,10 @@
       <button id="nav-btn-admin" onclick="openAdminPanel()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
         <span>Quản trị</span>
       </button>
+
+      <button id="nav-btn-directory" onclick="openMemberDirectoryView()" class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <span>📋 Danh bạ</span>
+      </button>
     </nav>
 
     <!-- Right: Cloud Badge + Desktop Account + Mobile Hamburger (< 1024px) -->
@@ -470,6 +472,11 @@
           <span class="text-[11px] text-amber-200/75 font-normal block truncate">Phân nhóm, Nhóm phó & Phòng họp</span>
         </div>
         <span class="text-xs shrink-0">→</span>
+      </button>
+
+      <button id="mnav-btn-directory" onclick="openMemberDirectoryView(); closeMobileDrawer();" class="hidden w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 flex items-center justify-between transition">
+        <span>📋 Danh bạ Thành viên (Email / SĐT / MSSV)</span>
+        <span id="mnav-status-directory" class="text-xs opacity-60">→</span>
       </button>
     </div>
 
@@ -779,6 +786,63 @@
     </div>
   </main>
 
+  <!-- ==================== VIEW 6: MEMBER DIRECTORY (LEADER & DEPUTY ONLY) ==================== -->
+  <main id="view-directory" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 pb-24">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-[#0071e3]">Leader & Deputy Directory</span>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1d1d1f] mt-1">
+          Trang tổng Thông tin Liên hệ Thành viên
+        </h1>
+        <p class="text-xs sm:text-sm text-[#6e6e73] mt-1">
+          Chỉ Leader và Nhóm phó được phép truy cập danh sách Email, Số điện thoại và Mã số sinh viên (MSSV) toàn đội.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <button onclick="exportMemberDirectoryCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-2xs">
+          ⬇ Xuất file Excel (.CSV)
+        </button>
+        <button onclick="navigateHome()" class="px-4 py-2.5 rounded-xl bg-white border border-[#d2d2d7] text-xs font-medium hover:border-[#1d1d1f] transition shadow-2xs">
+          ← Trang chủ
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white border border-neutral-200/90 rounded-3xl p-4 sm:p-5 mb-5 apple-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <input id="directory-search-input" type="text" oninput="renderMemberDirectory()" placeholder="Tìm theo Họ tên, MSSV, Email, Số điện thoại..." class="flex-1 px-4 py-2.5 rounded-xl border border-[#d2d2d7] bg-[#f5f5f7]/60 focus:bg-white text-xs sm:text-sm focus:outline-none focus:border-[#0071e3]" />
+      <div class="flex items-center gap-2">
+        <select id="directory-group-filter" onchange="renderMemberDirectory()" class="px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] bg-white text-xs font-medium text-[#1d1d1f] focus:outline-none">
+          <option value="ALL">Tất cả thành viên</option>
+          <option value="ACC">Nhóm 1. ACC & AEB</option>
+          <option value="LDA">Nhóm 2. LDA & LTA</option>
+          <option value="MISSING">Thiếu Email / SĐT</option>
+        </select>
+        <span id="directory-total-badge" class="px-3 py-2 rounded-xl bg-blue-50 text-[#0071e3] text-xs font-semibold whitespace-nowrap">
+          0 thành viên
+        </span>
+      </div>
+    </div>
+
+    <div class="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden apple-card">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[780px]">
+          <thead>
+            <tr class="bg-[#f5f5f7] border-b border-neutral-200 text-[11px] font-semibold uppercase tracking-wider text-[#6e6e73]">
+              <th class="py-3.5 px-4 w-[6%]">STT</th>
+              <th class="py-3.5 px-4 w-[24%]">Họ và Tên / Chức vụ</th>
+              <th class="py-3.5 px-4 w-[15%]">Mã số SV (MSSV)</th>
+              <th class="py-3.5 px-4 w-[23%]">Email liên hệ</th>
+              <th class="py-3.5 px-4 w-[16%]">Số điện thoại</th>
+              <th class="py-3.5 px-4 w-[16%]">Phân hệ tham gia</th>
+            </tr>
+          </thead>
+          <tbody id="directory-table-tbody" class="divide-y divide-neutral-100 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
   <!-- ==================== VIEW 4: ADEXT MEET (THIRD-PARTY WEB EMBED) ==================== -->
   <div id="view-meet" class="hidden flex-1 flex flex-col bg-[#0B0B0C] text-white">
     <div class="border-b border-white/10 bg-[#161618] px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -793,6 +857,9 @@
           <option value="ADEXT-ACC-AEB-Room" class="bg-[#161618] text-white">🛡️ Phòng 1. ACC & AEB</option>
           <option value="ADEXT-LDA-LTA-Room" class="bg-[#161618] text-white">🛣️ Phòng 2. LDA & LTA</option>
         </select>
+        <button onclick="switchMeetServerDomain()" title="Đổi máy chủ họp không giới hạn thời gian" class="px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/30 text-xs font-medium text-emerald-200 transition">
+          ⇄ Đổi Server (Vô thời hạn)
+        </button>
         <button onclick="reloadEmbedMeetFrame()" title="Tải lại khung họp" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">
           ↻ Tải lại
         </button>
@@ -865,6 +932,10 @@
           <button id="ws-tab-chat" onclick="switchWorkspaceTab('chat')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap flex items-center gap-1.5">
             <span>Chat nhóm</span>
             <span id="ws-chat-unread-badge" class="hidden px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
+          </button>
+          <button id="ws-tab-tasks" onclick="switchWorkspaceTab('tasks')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] transition whitespace-nowrap flex items-center gap-1.5">
+            <span>Nhiệm vụ & Deadline</span>
+            <span id="ws-tasks-count-badge" class="px-1.5 rounded-full bg-blue-100 text-[#0071e3] text-[10px] font-bold">0</span>
           </button>
         </div>
       </div>
@@ -1231,6 +1302,129 @@
           </form>
         </div>
       </div>
+    </div>
+
+    <!-- TAB E: TASK & MULTI-LEVEL DEADLINE BOARD (ACC & AEB / LDA & LTA) -->
+    <div id="workspace-tasks-panel" class="hidden flex-1 overflow-y-auto">
+      <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 space-y-5">
+        <div class="bg-white border border-neutral-200/90 rounded-3xl p-4 sm:p-6 apple-card">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-neutral-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="tasks-module-badge" class="text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]">Lộ trình phân hệ</span>
+                <span id="tasks-permission-pill" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <h2 id="tasks-board-heading" class="text-lg sm:text-xl font-semibold text-[#1d1d1f] mt-1">
+                Bảng giao nhiệm vụ & Chia nhỏ Deadline
+              </h2>
+              <p class="text-xs text-[#6e6e73] mt-0.5">
+                Phân rã mục tiêu lớn thành các mốc deadline nhỏ hơn, nhỏ hơn nữa và theo dõi tiến độ theo thời gian thực.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="tasks-filter-select" onchange="renderModuleTasksPanel()" class="px-3 py-2 rounded-xl border border-neutral-200 bg-[#f5f5f7] text-xs font-medium text-[#1d1d1f] focus:outline-none">
+                <option value="ALL">Tất cả nhiệm vụ</option>
+                <option value="MINE">Việc giao cho tôi</option>
+                <option value="OVERDUE">Trễ hạn / Sắp đến hạn</option>
+              </select>
+
+              <button type="button" onclick="setAllTasksCollapsed(false)" class="px-3 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-xs font-medium text-[#515154] transition">
+                Mở hết nhánh
+              </button>
+              <button type="button" onclick="setAllTasksCollapsed(true)" class="px-3 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-xs font-medium text-[#515154] transition">
+                Thu gọn
+              </button>
+
+              <button id="btn-create-root-deadline" type="button" onclick="openTaskEditorModal(null, null)" class="hidden px-4 py-2 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-2xs transition flex items-center gap-1.5">
+                <span>+ Tạo Deadline lớn</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-4 flex items-center gap-3">
+            <span class="text-xs font-semibold text-[#1d1d1f] whitespace-nowrap">Tiến độ tổng thể:</span>
+            <div class="flex-1 h-2.5 bg-neutral-200/80 rounded-full overflow-hidden">
+              <div id="tasks-overall-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="tasks-overall-progress-text" class="text-xs font-bold text-[#1d1d1f] w-11 text-right">0%</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-neutral-200/90 rounded-3xl overflow-hidden apple-card">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[820px]">
+              <thead>
+                <tr class="bg-[#fbfbfd] border-b border-neutral-200/80 text-[11px] font-semibold uppercase tracking-wider text-[#86868b]">
+                  <th class="py-3.5 px-4 w-[43%]">Hạng mục / Cây chia nhỏ Deadline</th>
+                  <th class="py-3.5 px-3 w-[17%]">Người phụ trách</th>
+                  <th class="py-3.5 px-3 w-[18%]">Thời hạn (Deadline)</th>
+                  <th class="py-3.5 px-3 w-[10%]">Tiến độ</th>
+                  <th class="py-3.5 px-4 w-[12%] text-right">Điều chỉnh</th>
+                </tr>
+              </thead>
+              <tbody id="module-tasks-tbody" class="divide-y divide-neutral-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TẠO / CHỈNH SỬA / CHIA NHỎ DEADLINE -->
+  <div id="task-deadline-modal" class="hidden fixed inset-0 z-[95] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-neutral-200">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-neutral-100">
+        <div>
+          <span id="task-modal-level-tag" class="text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]"></span>
+          <h3 id="task-modal-heading" class="text-base sm:text-lg font-bold text-[#1d1d1f] mt-0.5">Thiết lập Deadline</h3>
+        </div>
+        <button type="button" onclick="closeTaskEditorModal()" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-600 text-xs">✕</button>
+      </div>
+
+      <div id="task-parent-context-box" class="hidden mt-3.5 p-3 rounded-2xl bg-blue-50/80 border border-blue-200/80 text-xs text-[#1d1d1f] space-y-1"></div>
+
+      <form onsubmit="submitTaskDeadlineForm(event)" class="mt-4 space-y-3.5">
+        <input type="hidden" id="task-form-id" />
+        <input type="hidden" id="task-form-parent-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-[#1d1d1f] mb-1">Tên nhiệm vụ / Mốc bàn giao *</label>
+          <input id="task-form-title" type="text" required placeholder="VD: Hoàn thiện thuật toán phanh khẩn cấp AEB..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#1d1d1f] mb-1">Ngày bắt đầu</label>
+            <input id="task-form-start" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-xs focus:outline-none focus:border-[#0071e3]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#1d1d1f] mb-1">Hạn chót (Deadline) *</label>
+            <input id="task-form-due" type="date" required onchange="validateChildDueDateHint()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-xs focus:outline-none focus:border-[#0071e3]" />
+          </div>
+        </div>
+
+        <div id="task-date-warning-box" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-800 font-medium"></div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#1d1d1f] mb-1">Giao cho thành viên phụ trách</label>
+          <select id="task-form-assignee" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] bg-white text-xs focus:outline-none focus:border-[#0071e3]"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#1d1d1f] mb-1">Ghi chú / Tiêu chí nghiệm thu (tùy chọn)</label>
+          <textarea id="task-form-note" rows="2" placeholder="Yêu cầu đầu ra, file báo cáo cần nộp..." class="w-full px-3.5 py-2 rounded-xl border border-[#d2d2d7] text-xs focus:outline-none focus:border-[#0071e3]"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeTaskEditorModal()" class="px-4 py-2.5 rounded-xl border border-neutral-300 text-xs font-medium text-[#515154] hover:bg-neutral-50">
+            Hủy
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-2xs">
+            Lưu nhiệm vụ
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2272,7 +2466,7 @@
           }
         );
 
-        // 7. Modules Outline Tree Metadata Listener
+        // 7. Modules Outline Tree & Multi-Level Tasks Listener
         firestore.collection('adext_modules').onSnapshot(
           (snapshot) => {
             snapshot.docs.forEach(doc => {
@@ -2280,15 +2474,21 @@
               if (doc.id === 'acc_aeb' || doc.id === 'lda_lta') {
                 trees[doc.id] = Array.isArray(data.tree) ? data.tree : [];
                 treeBase[doc.id] = cloneJson(trees[doc.id]);
+                moduleTasks[doc.id] = Array.isArray(data.tasks) ? data.tasks : [];
               }
             });
             setCloudStatus('synced', 'Cloud Live');
 
-            if (activeView === 'workspace' && activeWorkspaceTab === 'docs') {
-              renderOutlineTree();
-              if (selectedDocId && !findNodeAndPath(trees[activeModule], selectedDocId)) {
-                selectedDocId = findFirstDocId(trees[activeModule]);
-                openSelectedDocSubscription(selectedDocId);
+            if (activeView === 'workspace') {
+              updateWorkspaceTasksBadge();
+              if (activeWorkspaceTab === 'docs') {
+                renderOutlineTree();
+                if (selectedDocId && !findNodeAndPath(trees[activeModule], selectedDocId)) {
+                  selectedDocId = findFirstDocId(trees[activeModule]);
+                  openSelectedDocSubscription(selectedDocId);
+                }
+              } else if (activeWorkspaceTab === 'tasks') {
+                renderModuleTasksPanel();
               }
             }
           }
@@ -2707,6 +2907,18 @@
         btnAdmin.classList.add('hidden');
       }
 
+      const btnDir = document.getElementById('nav-btn-directory');
+      if (btnDir) {
+        if (canManageOperations(currentUser)) {
+          btnDir.classList.remove('hidden');
+          btnDir.className = activeView === 'directory'
+            ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-400 text-black transition flex items-center gap-1.5'
+            : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-sky-300 hover:bg-sky-400/15 transition flex items-center gap-1.5';
+        } else {
+          btnDir.classList.add('hidden');
+        }
+      }
+
       updateMobileDrawerNavState();
       updateBrowserTabNotification();
     }
@@ -2742,10 +2954,13 @@
       applyMobileNavState('mnav-btn-meet', 'mnav-status-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
 
       const mAdmin = document.getElementById('mnav-btn-admin');
+      const mDir = document.getElementById('mnav-btn-directory');
       if (canManageOperations(currentUser)) {
         mAdmin.classList.remove('hidden');
+        if (mDir) mDir.classList.remove('hidden');
       } else {
         mAdmin.classList.add('hidden');
+        if (mDir) mDir.classList.add('hidden');
       }
     }
 
@@ -3003,6 +3218,7 @@
       document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('view-dashboard').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-directory').classList.add('hidden');
       document.getElementById('view-workspace').classList.add('hidden');
       document.getElementById('view-meet').classList.add('hidden');
 
@@ -3029,6 +3245,9 @@
       } else if (viewName === 'admin') {
         renderAdminTable();
         document.getElementById('view-admin').classList.remove('hidden');
+      } else if (viewName === 'directory') {
+        renderMemberDirectory();
+        document.getElementById('view-directory').classList.remove('hidden');
       } else if (viewName === 'meet') {
         document.getElementById('view-meet').classList.remove('hidden');
       } else if (viewName === 'workspace') {
@@ -3397,9 +3616,13 @@
     }
 
     // =========================================================================
-    // 13. ADEXT MEET (THIRD-PARTY JITSI WEB EMBED - TRỰC TIẾP TRÊN WEB)
+    // 13. ADEXT MEET (UNLIMITED-TIME WEBRTC MULTI-SERVER EMBED - KHÔNG GIỚI HẠN)
     // =========================================================================
-    let jitsiApiInstance = null;
+    const UNLIMITED_MEET_DOMAINS = [
+      'meet.ffmuc.net',
+      'meet.guifi.net'
+    ];
+    let currentMeetDomainIndex = 0;
     let currentEmbedRoomName = 'ADEXT-ADAS-Global-Room';
 
     function startMeetCall(roomOverride = null) {
@@ -3409,6 +3632,7 @@
       stopMeetCall();
 
       currentEmbedRoomName = roomOverride || meetConfig.roomName || 'ADEXT-ADAS-Global-Room';
+      const activeDomain = UNLIMITED_MEET_DOMAINS[currentMeetDomainIndex];
       const selector = document.getElementById('meet-room-selector');
       if (selector) {
         Array.from(selector.options).forEach(opt => {
@@ -3420,55 +3644,26 @@
 
       const roleSuffix = isLeader(currentUser) ? ' (Leader)' : isDeputy(currentUser) ? ' (Nhóm phó)' : '';
       const displayName = `${currentUser.fullName}${roleSuffix}`;
+      const encodedName = encodeURIComponent(displayName);
 
-      if (typeof JitsiMeetExternalAPI === 'function') {
-        jitsiApiInstance = new JitsiMeetExternalAPI('meet.jit.si', {
-          roomName: currentEmbedRoomName,
-          parentNode: container,
-          width: '100%',
-          height: '100%',
-          lang: 'vi',
-          userInfo: {
-            displayName: displayName,
-            email: currentUser.email || ''
-          },
-          configOverwrite: {
-            startWithAudioMuted: true,
-            startWithVideoMuted: true,
-            prejoinPageEnabled: false,
-            disableDeepLinking: true
-          },
-          interfaceConfigOverwrite: {
-            SHOW_JITSI_WATERMARK: false,
-            SHOW_WATERMARK_FOR_GUESTS: false,
-            DEFAULT_REMOTE_DISPLAY_NAME: 'Thành viên ADEXT'
-          }
-        });
-
-        jitsiApiInstance.addEventListener('videoConferenceLeft', () => {
-          leaveMeetRoom();
-        });
-      } else {
-        const encodedName = encodeURIComponent(displayName);
-        container.innerHTML = `
-          <iframe
-            src="https://meet.jit.si/${encodeURIComponent(currentEmbedRoomName)}#config.prejoinPageEnabled=false&config.startWithAudioMuted=true&config.startWithVideoMuted=true&config.disableDeepLinking=true&userInfo.displayName=%22${encodedName}%22"
-            allow="camera; microphone; fullscreen; display-capture; autoplay"
-            class="w-full h-full min-h-[64dvh] lg:min-h-[calc(100dvh-116px)] border-0"
-          ></iframe>
-        `;
-      }
+      container.innerHTML = `
+        <iframe
+          src="https://${activeDomain}/${encodeURIComponent(currentEmbedRoomName)}#config.prejoinPageEnabled=false&config.startWithAudioMuted=true&config.startWithVideoMuted=true&config.disableDeepLinking=true&userInfo.displayName=%22${encodedName}%22"
+          allow="camera; microphone; fullscreen; display-capture; autoplay"
+          class="w-full h-full min-h-[64dvh] lg:min-h-[calc(100dvh-116px)] border-0"
+        ></iframe>
+      `;
     }
 
     function stopMeetCall() {
-      if (jitsiApiInstance) {
-        try {
-          jitsiApiInstance.dispose();
-        } catch (e) {}
-        jitsiApiInstance = null;
-      }
       const container = document.getElementById('jitsi-meet-container');
       if (container) container.innerHTML = '';
+    }
+
+    function switchMeetServerDomain() {
+      currentMeetDomainIndex = (currentMeetDomainIndex + 1) % UNLIMITED_MEET_DOMAINS.length;
+      showToast(`Đã chuyển sang máy chủ họp vô thời hạn: ${UNLIMITED_MEET_DOMAINS[currentMeetDomainIndex]}`);
+      startMeetCall(currentEmbedRoomName);
     }
 
     function switchEmbedMeetRoom(roomName) {
@@ -3485,6 +3680,107 @@
 
     function reloadEmbedMeetFrame() {
       startMeetCall(currentEmbedRoomName);
+    }
+
+    // =========================================================================
+    // 13B. MEMBER DIRECTORY (LEADER & DEPUTY ONLY - EMAIL, PHONE, MSSV)
+    // =========================================================================
+    function openMemberDirectoryView() {
+      if (!canManageOperations(currentUser)) {
+        showToast('Chỉ Leader và Nhóm phó mới có quyền xem trang tổng thông tin thành viên.', true);
+        return;
+      }
+      cleanupActiveDocSubscription();
+      if (activeView === 'meet') stopMeetCall();
+      showView('directory');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMemberDirectory() {
+      if (!canManageOperations(currentUser)) return;
+      const tbody = document.getElementById('directory-table-tbody');
+      const badge = document.getElementById('directory-total-badge');
+      if (!tbody || !badge) return;
+
+      const keyword = (document.getElementById('directory-search-input')?.value || '').trim().toLowerCase();
+      const groupFilter = document.getElementById('directory-group-filter')?.value || 'ALL';
+
+      const filtered = [...users]
+        .sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0))
+        .filter(u => {
+          const inAcc = u.isAdmin || isDeputy(u) || Boolean(u.permissions?.acc_aeb);
+          const inLda = u.isAdmin || isDeputy(u) || Boolean(u.permissions?.lda_lta);
+          if (groupFilter === 'ACC' && !inAcc) return false;
+          if (groupFilter === 'LDA' && !inLda) return false;
+          if (groupFilter === 'MISSING' && u.email && u.phone && u.studentId) return false;
+
+          if (!keyword) return true;
+          const haystack = `${u.fullName} ${u.studentId || ''} ${u.memberCode || ''} ${u.email || ''} ${u.phone || ''} ${u.username}`.toLowerCase();
+          return haystack.includes(keyword);
+        });
+
+      badge.textContent = `${filtered.length} thành viên`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-[#86868b]">Không tìm thấy thành viên phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((u, idx) => {
+        const roleLabel = getUserRoleLabel(u);
+        const groups = [];
+        if (u.isAdmin || isDeputy(u) || u.permissions?.acc_aeb) {
+          groups.push('<span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#0071e3] font-medium">ACC & AEB</span>');
+        }
+        if (u.isAdmin || isDeputy(u) || u.permissions?.lda_lta) {
+          groups.push('<span class="px-2 py-0.5 rounded-md bg-teal-50 text-[#0d9488] font-medium">LDA & LTA</span>');
+        }
+
+        return `
+          <tr class="hover:bg-[#f5f5f7]/60 transition">
+            <td class="py-3.5 px-4 font-mono text-[#86868b]">${idx + 1}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-[#1d1d1f]">${escapeHtml(u.fullName)}</p>
+              <span class="text-[11px] text-[#6e6e73]">${escapeHtml(roleLabel)} • @${escapeHtml(u.username)}</span>
+            </td>
+            <td class="py-3.5 px-4 font-mono font-semibold text-[#1d1d1f]">
+              ${u.studentId ? escapeHtml(u.studentId) : '<span class="text-amber-600 italic font-sans font-normal">Chưa cập nhật</span>'}
+            </td>
+            <td class="py-3.5 px-4">
+              ${u.email ? `<a href="mailto:${escapeHtml(u.email)}" class="text-[#0071e3] hover:underline">${escapeHtml(u.email)}</a>` : '<span class="text-neutral-400 italic">Chưa cập nhật</span>'}
+            </td>
+            <td class="py-3.5 px-4 font-mono">
+              ${u.phone ? `<a href="tel:${escapeHtml(u.phone)}" class="text-[#1d1d1f] hover:text-[#0071e3]">${escapeHtml(u.phone)}</a>` : '<span class="text-neutral-400 italic font-sans">Chưa cập nhật</span>'}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-wrap gap-1">${groups.length ? groups.join('') : '<span class="text-neutral-400">Chưa phân nhóm</span>'}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportMemberDirectoryCSV() {
+      if (!canManageOperations(currentUser)) return;
+      const rows = [['STT', 'Ho va Ten', 'Chuc vu', 'MSSV', 'Email', 'So dien thoai', 'Nhom ACC & AEB', 'Nhom LDA & LTA']];
+      users.forEach((u, i) => {
+        rows.push([
+          i + 1,
+          u.fullName || '',
+          getUserRoleLabel(u),
+          u.studentId || '',
+          u.email || '',
+          u.phone || '',
+          (u.isAdmin || isDeputy(u) || u.permissions?.acc_aeb) ? 'Co' : 'Khong',
+          (u.isAdmin || isDeputy(u) || u.permissions?.lda_lta) ? 'Co' : 'Khong'
+        ]);
+      });
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `ADEXT_Danh_Ba_Thanh_Vien_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
     }
 
     function openMeetRoom() {
@@ -3987,6 +4283,416 @@
     // =========================================================================
     // 16. WORKSPACE: OUTLINE TREE + LIVE DOCS + MEDIA FOLDERS
     // =========================================================================
+    let moduleTasks = { acc_aeb: [], lda_lta: [] };
+
+    function canEditModuleTasks(user = currentUser) {
+      return isLeader(user) || isDeputy(user);
+    }
+
+    function countAllTasksRecursive(list) {
+      let total = 0;
+      for (const item of (list || [])) {
+        total += 1;
+        if (Array.isArray(item.children) && item.children.length > 0) {
+          total += countAllTasksRecursive(item.children);
+        }
+      }
+      return total;
+    }
+
+    function updateWorkspaceTasksBadge() {
+      const badge = document.getElementById('ws-tasks-count-badge');
+      if (!badge || !activeModule) return;
+      badge.textContent = countAllTasksRecursive(moduleTasks[activeModule] || []);
+    }
+
+    function computeNodeProgress(node) {
+      if (!Array.isArray(node.children) || node.children.length === 0) {
+        return node.done ? 100 : 0;
+      }
+      const sum = node.children.reduce((acc, child) => acc + computeNodeProgress(child), 0);
+      return Math.round(sum / node.children.length);
+    }
+
+    function findTaskNodeById(list, targetId) {
+      for (const item of (list || [])) {
+        if (item.id === targetId) return item;
+        if (Array.isArray(item.children)) {
+          const found = findTaskNodeById(item.children, targetId);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function removeTaskNodeById(list, targetId) {
+      const idx = list.findIndex(item => item.id === targetId);
+      if (idx !== -1) {
+        list.splice(idx, 1);
+        return true;
+      }
+      for (const item of list) {
+        if (Array.isArray(item.children) && removeTaskNodeById(item.children, targetId)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function persistModuleTasks(moduleKey) {
+      try {
+        await firestore.collection('adext_modules').doc(moduleKey).set(
+          { tasks: moduleTasks[moduleKey] || [] },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi đồng bộ danh sách nhiệm vụ lên Cloud.', true);
+      }
+    }
+
+    function setAllTasksCollapsed(collapsedState) {
+      if (!activeModule) return;
+      const walk = (nodes) => {
+        for (const n of (nodes || [])) {
+          n.collapsed = collapsedState;
+          if (Array.isArray(n.children)) walk(n.children);
+        }
+      };
+      walk(moduleTasks[activeModule]);
+      renderModuleTasksPanel();
+    }
+
+    function toggleTaskNodeCollapse(taskId) {
+      if (!activeModule) return;
+      const node = findTaskNodeById(moduleTasks[activeModule], taskId);
+      if (node) {
+        node.collapsed = !node.collapsed;
+        renderModuleTasksPanel();
+      }
+    }
+
+    async function toggleTaskNodeDone(taskId) {
+      if (!activeModule || !currentUser) return;
+      const node = findTaskNodeById(moduleTasks[activeModule], taskId);
+      if (!node) return;
+      if (!canEditModuleTasks(currentUser) && node.assigneeId !== currentUser.id) {
+        showToast('Bạn chỉ có thể đánh dấu hoàn thành nhiệm vụ được giao cho chính mình.', true);
+        return;
+      }
+      node.done = !node.done;
+      renderModuleTasksPanel();
+      await persistModuleTasks(activeModule);
+    }
+
+    function openTaskEditorModal(editTaskId = null, parentTaskId = null) {
+      if (!canEditModuleTasks(currentUser)) {
+        showToast('Chỉ Leader và Nhóm phó mới có quyền giao nhiệm vụ và chia Deadline.', true);
+        return;
+      }
+      const modal = document.getElementById('task-deadline-modal');
+      const levelTag = document.getElementById('task-modal-level-tag');
+      const heading = document.getElementById('task-modal-heading');
+      const parentBox = document.getElementById('task-parent-context-box');
+      const warnBox = document.getElementById('task-date-warning-box');
+      warnBox.classList.add('hidden');
+
+      document.getElementById('task-form-id').value = editTaskId || '';
+      document.getElementById('task-form-parent-id').value = parentTaskId || '';
+
+      // Populate assignee dropdown with members having access to activeModule
+      const assigneeSelect = document.getElementById('task-form-assignee');
+      const eligibleUsers = users.filter(u => hasModuleAccess(u, activeModule));
+      assigneeSelect.innerHTML = `<option value="">-- Chưa chỉ định cụ thể --</option>` + eligibleUsers.map(u => {
+        const tag = u.studentId ? ` (${u.studentId})` : '';
+        return `<option value="${u.id}">${escapeHtml(u.fullName)}${escapeHtml(tag)} — ${escapeHtml(getUserRoleLabel(u))}</option>`;
+      }).join('');
+
+      const list = moduleTasks[activeModule] || [];
+      const parentNode = parentTaskId ? findTaskNodeById(list, parentTaskId) : null;
+      const editNode = editTaskId ? findTaskNodeById(list, editTaskId) : null;
+
+      if (parentNode) {
+        parentBox.classList.remove('hidden');
+        parentBox.innerHTML = `
+          <div class="font-semibold text-[#0071e3]">↳ Chia nhỏ từ mục cha: ${escapeHtml(parentNode.title)}</div>
+          <div class="text-[11px] text-[#515154]">Khung thời gian mục cha: <strong>${parentNode.startDate || 'Chưa đặt'}</strong> → <strong>${parentNode.dueDate || 'Chưa đặt'}</strong></div>
+        `;
+      } else {
+        parentBox.classList.add('hidden');
+      }
+
+      if (editNode) {
+        levelTag.textContent = 'Chỉnh sửa hạng mục';
+        heading.textContent = 'Cập nhật Nhiệm vụ & Deadline';
+        document.getElementById('task-form-title').value = editNode.title || '';
+        document.getElementById('task-form-start').value = editNode.startDate || '';
+        document.getElementById('task-form-due').value = editNode.dueDate || '';
+        document.getElementById('task-form-assignee').value = editNode.assigneeId || '';
+        document.getElementById('task-form-note').value = editNode.note || '';
+      } else {
+        levelTag.textContent = parentNode ? 'Chia nhỏ Deadline con' : 'Mốc Deadline Lớn (Cấp 1)';
+        heading.textContent = parentNode ? 'Thêm Deadline nhỏ hơn' : 'Tạo Giai đoạn / Deadline lớn';
+        document.getElementById('task-form-title').value = '';
+        document.getElementById('task-form-start').value = parentNode?.startDate || new Date().toISOString().slice(0, 10);
+        document.getElementById('task-form-due').value = parentNode?.dueDate || '';
+        document.getElementById('task-form-assignee').value = parentNode?.assigneeId || '';
+        document.getElementById('task-form-note').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('task-form-title').focus(), 50);
+    }
+
+    function closeTaskEditorModal() {
+      document.getElementById('task-deadline-modal').classList.add('hidden');
+    }
+
+    function validateChildDueDateHint() {
+      const parentId = document.getElementById('task-form-parent-id').value;
+      const dueVal = document.getElementById('task-form-due').value;
+      const warnBox = document.getElementById('task-date-warning-box');
+      if (!parentId || !dueVal) {
+        warnBox.classList.add('hidden');
+        return;
+      }
+      const parentNode = findTaskNodeById(moduleTasks[activeModule] || [], parentId);
+      if (parentNode && parentNode.dueDate && dueVal > parentNode.dueDate) {
+        warnBox.textContent = `⚠️ Lưu ý: Hạn chót mục con (${dueVal}) đang trễ hơn hạn chót của mục cha (${parentNode.dueDate}).`;
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+    }
+
+    async function submitTaskDeadlineForm(e) {
+      e.preventDefault();
+      if (!canEditModuleTasks(currentUser) || !activeModule) return;
+
+      const editId = document.getElementById('task-form-id').value.trim();
+      const parentId = document.getElementById('task-form-parent-id').value.trim();
+      const title = document.getElementById('task-form-title').value.trim();
+      const startDate = document.getElementById('task-form-start').value;
+      const dueDate = document.getElementById('task-form-due').value;
+      const assigneeId = document.getElementById('task-form-assignee').value;
+      const note = document.getElementById('task-form-note').value.trim();
+
+      if (!title || !dueDate) return;
+
+      const assigneeObj = users.find(u => u.id === assigneeId);
+      const assigneeName = assigneeObj ? assigneeObj.fullName : '';
+
+      if (!Array.isArray(moduleTasks[activeModule])) {
+        moduleTasks[activeModule] = [];
+      }
+
+      if (editId) {
+        const node = findTaskNodeById(moduleTasks[activeModule], editId);
+        if (node) {
+          node.title = title;
+          node.startDate = startDate;
+          node.dueDate = dueDate;
+          node.assigneeId = assigneeId;
+          node.assigneeName = assigneeName;
+          node.note = note;
+        }
+        showToast('Đã cập nhật nhiệm vụ & deadline.');
+      } else {
+        const newNode = {
+          id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title,
+          startDate,
+          dueDate,
+          assigneeId,
+          assigneeName,
+          note,
+          done: false,
+          collapsed: false,
+          children: []
+        };
+        if (parentId) {
+          const parentNode = findTaskNodeById(moduleTasks[activeModule], parentId);
+          if (parentNode) {
+            if (!Array.isArray(parentNode.children)) parentNode.children = [];
+            parentNode.children.push(newNode);
+            parentNode.collapsed = false;
+          } else {
+            moduleTasks[activeModule].push(newNode);
+          }
+        } else {
+          moduleTasks[activeModule].push(newNode);
+        }
+        showToast(parentId ? 'Đã chia nhỏ thêm mốc deadline con.' : 'Đã thêm mốc deadline lớn mới.');
+      }
+
+      closeTaskEditorModal();
+      renderModuleTasksPanel();
+      await persistModuleTasks(activeModule);
+    }
+
+    function deleteTaskNodeConfirm(taskId, title) {
+      if (!canEditModuleTasks(currentUser)) return;
+      openCustomModal({
+        title: 'Xóa hạng mục & Deadline con',
+        desc: `Xóa "${title}" và toàn bộ các đầu việc nhỏ bên trong?`,
+        showInput: false,
+        confirmText: 'Xóa mục này',
+        onConfirm: async () => {
+          removeTaskNodeById(moduleTasks[activeModule], taskId);
+          renderModuleTasksPanel();
+          await persistModuleTasks(activeModule);
+          showToast('Đã xóa hạng mục nhiệm vụ.');
+        }
+      });
+    }
+
+    function formatShortDateVN(isoStr) {
+      if (!isoStr) return '—';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function renderModuleTasksPanel() {
+      if (!activeModule) return;
+      const canEdit = canEditModuleTasks(currentUser);
+      const isAcc = activeModule === 'acc_aeb';
+      const modTitle = isAcc ? '1. ACC & AEB' : '2. LDA & LTA';
+
+      document.getElementById('tasks-module-badge').textContent = `Lộ trình phân hệ ${modTitle}`;
+      document.getElementById('tasks-board-heading').textContent = `Bảng giao nhiệm vụ & Chia nhỏ Deadline — ${modTitle}`;
+
+      const pill = document.getElementById('tasks-permission-pill');
+      const addRootBtn = document.getElementById('btn-create-root-deadline');
+      if (canEdit) {
+        pill.textContent = '🛡️ Quyền điều chỉnh: Leader / Nhóm phó';
+        pill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        addRootBtn.classList.remove('hidden');
+      } else {
+        pill.textContent = '👁️ Chế độ xem & báo cáo tiến độ cá nhân';
+        pill.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-neutral-100 text-[#515154]';
+        addRootBtn.classList.add('hidden');
+      }
+
+      const list = moduleTasks[activeModule] || [];
+      updateWorkspaceTasksBadge();
+
+      // Overall progress
+      let overallPct = 0;
+      if (list.length > 0) {
+        const sum = list.reduce((acc, n) => acc + computeNodeProgress(n), 0);
+        overallPct = Math.round(sum / list.length);
+      }
+      document.getElementById('tasks-overall-progress-bar').style.width = `${overallPct}%`;
+      document.getElementById('tasks-overall-progress-text').textContent = `${overallPct}%`;
+
+      const filterMode = document.getElementById('tasks-filter-select')?.value || 'ALL';
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tbody = document.getElementById('module-tasks-tbody');
+
+      const rowsHtml = [];
+
+      const nodeMatchesFilter = (node) => {
+        if (filterMode === 'ALL') return true;
+        const pct = computeNodeProgress(node);
+        const selfMatch = filterMode === 'MINE'
+          ? node.assigneeId === currentUser?.id
+          : (pct < 100 && node.dueDate && node.dueDate <= todayIso);
+        if (selfMatch) return true;
+        return Array.isArray(node.children) && node.children.some(c => nodeMatchesFilter(c));
+      };
+
+      const renderTreeRows = (nodes, depth = 0, parentDue = '') => {
+        for (const node of (nodes || [])) {
+          if (!nodeMatchesFilter(node)) continue;
+          const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+          const pct = computeNodeProgress(node);
+          const isDone = pct === 100;
+          const isOverdue = !isDone && node.dueDate && node.dueDate < todayIso;
+          const isExceedParent = parentDue && node.dueDate && node.dueDate > parentDue;
+          const canCheck = canEdit || node.assigneeId === currentUser?.id;
+
+          const indentPx = depth * 22;
+          const levelIcon = depth === 0 ? '🎯' : depth === 1 ? '📌' : '🔹';
+          const rowBg = depth === 0 ? 'bg-blue-50/25 font-medium' : 'bg-white';
+
+          rowsHtml.push(`
+            <tr class="${rowBg} hover:bg-[#f5f5f7]/70 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-start gap-2" style="padding-left: ${indentPx}px;">
+                  ${hasChildren
+                    ? `<button type="button" onclick="toggleTaskNodeCollapse('${node.id}')" class="w-5 h-5 mt-0.5 rounded-md bg-neutral-100 hover:bg-neutral-200 text-[10px] text-[#1d1d1f] flex items-center justify-center shrink-0">${node.collapsed ? '▶' : '▼'}</button>`
+                    : `<span class="w-5 h-5 mt-0.5 inline-flex items-center justify-center text-neutral-300 shrink-0">${depth > 0 ? '└' : ''}</span>`
+                  }
+                  <input type="checkbox" ${isDone ? 'checked' : ''} ${!canCheck ? 'disabled' : ''} onchange="toggleTaskNodeDone('${node.id}')" class="mt-1 w-4 h-4 rounded accent-[#0071e3] cursor-pointer shrink-0" />
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span>${levelIcon}</span>
+                      <span class="${isDone ? 'line-through text-neutral-400' : 'text-[#1d1d1f]'} ${depth === 0 ? 'font-bold text-[13px]' : 'font-semibold'}">${escapeHtml(node.title)}</span>
+                      <span class="text-[10px] px-1.5 py-0.2 rounded bg-neutral-100 text-[#6e6e73]">Cấp ${depth + 1}</span>
+                    </div>
+                    ${node.note ? `<p class="text-[11px] text-[#6e6e73] mt-0.5">${escapeHtml(node.note)}</p>` : ''}
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-3">
+                ${node.assigneeName
+                  ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 text-[#1d1d1f] font-medium text-[11px]">👤 ${escapeHtml(node.assigneeName)}</span>`
+                  : `<span class="text-neutral-400 italic text-[11px]">Chưa giao</span>`
+                }
+              </td>
+              <td class="py-3 px-3">
+                <div class="text-[11px] font-mono ${isOverdue ? 'text-red-600 font-bold' : 'text-[#1d1d1f]'}">
+                  ${node.startDate ? `${formatShortDateVN(node.startDate)} → ` : ''}${formatShortDateVN(node.dueDate)}
+                </div>
+                ${isOverdue ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-red-50 text-red-600 text-[10px] font-semibold">Trễ hạn</span>` : ''}
+                ${isExceedParent ? `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 text-[10px] font-semibold">Vượt hạn cha</span>` : ''}
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-1.5 bg-neutral-200 rounded-full overflow-hidden min-w-[48px]">
+                    <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-[#0071e3]'}" style="width: ${pct}%"></div>
+                  </div>
+                  <span class="text-[11px] font-bold ${isDone ? 'text-emerald-600' : 'text-[#1d1d1f]'}">${pct}%</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                ${canEdit ? `
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" onclick="openTaskEditorModal(null, '${node.id}')" title="Chia nhỏ deadline con" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0071e3] text-[11px] font-semibold transition">
+                      + Chia nhỏ
+                    </button>
+                    <button type="button" onclick="openTaskEditorModal('${node.id}', null)" title="Sửa" class="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-600">✎</button>
+                    <button type="button" onclick="deleteTaskNodeConfirm('${node.id}', '${escapeHtml(node.title).replace(/'/g, "\'")}')" title="Xóa" class="p-1.5 rounded-lg hover:bg-red-50 text-red-500">🗑</button>
+                  </div>
+                ` : `<span class="text-[11px] text-neutral-400">Chỉ xem</span>`}
+              </td>
+            </tr>
+          `);
+
+          if (hasChildren && !node.collapsed) {
+            renderTreeRows(node.children, depth + 1, node.dueDate || parentDue);
+          }
+        }
+      };
+
+      renderTreeRows(list, 0, '');
+
+      if (rowsHtml.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 px-4 text-center text-xs text-[#86868b]">
+              ${canEdit
+                ? 'Chưa có mốc deadline nào. Nhấn <strong>"+ Tạo Deadline lớn"</strong> ở góc trên để bắt đầu phân công.'
+                : 'Chưa có nhiệm vụ nào được giao trong mục này.'}
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = rowsHtml.join('');
+      }
+    }
+
     function switchWorkspaceTab(tab) {
       activeWorkspaceTab = tab;
       syncBodyScrollLock();
@@ -3995,11 +4701,13 @@
       const mediaBtn = document.getElementById('ws-tab-media');
       const membersBtn = document.getElementById('ws-tab-members');
       const chatBtn = document.getElementById('ws-tab-chat');
+      const tasksBtn = document.getElementById('ws-tab-tasks');
 
       const docsPanel = document.getElementById('workspace-docs-panel');
       const mediaPanel = document.getElementById('workspace-media-panel');
       const membersPanel = document.getElementById('workspace-members-panel');
       const chatPanel = document.getElementById('workspace-chat-panel');
+      const tasksPanel = document.getElementById('workspace-tasks-panel');
       const saveIndicator = document.getElementById('docs-save-indicator');
 
       const activeClass = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#1d1d1f] shadow-2xs transition whitespace-nowrap';
@@ -4009,11 +4717,13 @@
       mediaBtn.className = tab === 'media' ? activeClass : inactiveClass;
       membersBtn.className = (tab === 'members' ? activeClass : inactiveClass) + ' flex items-center gap-1.5';
       chatBtn.className = (tab === 'chat' ? activeClass : inactiveClass) + ' flex items-center gap-1.5';
+      if (tasksBtn) tasksBtn.className = (tab === 'tasks' ? activeClass : inactiveClass) + ' flex items-center gap-1.5';
 
       docsPanel.classList.add('hidden');
       mediaPanel.classList.add('hidden');
       membersPanel.classList.add('hidden');
       chatPanel.classList.add('hidden');
+      if (tasksPanel) tasksPanel.classList.add('hidden');
 
       if (tab === 'docs') {
         docsPanel.classList.remove('hidden');
@@ -4031,6 +4741,10 @@
         chatPanel.classList.remove('hidden');
         saveIndicator.classList.add('hidden');
         renderModuleChatMessages();
+      } else if (tab === 'tasks') {
+        if (tasksPanel) tasksPanel.classList.remove('hidden');
+        saveIndicator.classList.add('hidden');
+        renderModuleTasksPanel();
       }
     }
 
