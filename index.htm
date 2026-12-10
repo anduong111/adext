@@ -291,16 +291,10 @@
         <span>Trang chủ</span>
       </button>
 
-      <button id="nav-btn-acc" onclick="openModule('acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-        <span>1. ACC & AEB</span>
-        <span id="nav-lock-acc" class="hidden text-[10px]">🔒</span>
-      </button>
-
-      <button id="nav-btn-lda" onclick="openModule('lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20L9 4"/><path d="M20 20L15 4"/><path d="M12 5v4"/><path d="M12 13v4"/></svg>
-        <span>2. LDA & LTA</span>
-        <span id="nav-lock-lda" class="hidden text-[10px]">🔒</span>
+      <button id="nav-btn-agv" onclick="openModule('agv_main')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="11" rx="3"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M8 6V4h8v2"/></svg>
+        <span>1. Xe tự hành AGV</span>
+        <span id="nav-lock-agv" class="hidden text-[10px]">🔒</span>
       </button>
 
       <button id="nav-btn-meet" onclick="openMeetRoom()" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
@@ -408,35 +402,22 @@
         <span class="text-xs opacity-60">→</span>
       </button>
 
-      <button id="mnav-btn-acc" onclick="handleMobileNavModule('acc_aeb')" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
+      <button id="mnav-btn-agv" onclick="handleMobileNavModule('agv_main')" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
         <div class="min-w-0 pr-2 flex items-center gap-2.5">
           <span class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="11" rx="3"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/></svg>
           </span>
           <div class="min-w-0">
-            <span class="block">1. ACC & AEB</span>
-            <span class="text-[11px] text-neutral-400 font-normal block truncate">Cruise Control & Emergency Braking</span>
+            <span class="block">1. Xe tự hành AGV</span>
+            <span class="text-[11px] text-neutral-400 font-normal block truncate">Automated Guided Vehicle Research</span>
           </div>
         </div>
-        <span id="mnav-status-acc" class="text-xs shrink-0"></span>
-      </button>
-
-      <button id="mnav-btn-lda" onclick="handleMobileNavModule('lda_lta')" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
-        <div class="min-w-0 pr-2 flex items-center gap-2.5">
-          <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20L9 4"/><path d="M20 20L15 4"/><path d="M12 6v4"/><path d="M12 14v4"/></svg>
-          </span>
-          <div class="min-w-0">
-            <span class="block">2. LDA & LTA</span>
-            <span class="text-[11px] text-neutral-400 font-normal block truncate">Lane Departure & Tracing Assist</span>
-          </div>
-        </div>
-        <span id="mnav-status-lda" class="text-xs shrink-0"></span>
+        <span id="mnav-status-agv" class="text-xs shrink-0"></span>
       </button>
 
       <button id="mnav-btn-meet" onclick="handleMobileNavMeet()" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium flex items-center justify-between transition">
         <div class="min-w-0 pr-2">
-          <span class="block">3. ADEXT Meet</span>
+          <span class="block">2. ADEXT Meet</span>
           <span class="text-[11px] text-neutral-400 font-normal block truncate">Phòng họp trực tuyến WebRTC</span>
         </div>
         <span id="mnav-status-meet" class="text-xs shrink-0"></span>
@@ -445,7 +426,7 @@
       <button onclick="closeMobileDrawer(); toggleGeneralChatModal(true);" class="w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 active:bg-white/15 flex items-center justify-between transition">
         <div class="min-w-0 pr-2">
           <span class="block">Kênh Chat Tổng (Messenger)</span>
-          <span class="text-[11px] text-neutral-400 font-normal block truncate">Thảo luận chung cả 2 phân hệ</span>
+          <span class="text-[11px] text-neutral-400 font-normal block truncate">Thảo luận chung toàn đội nghiên cứu</span>
         </div>
         <span id="mnav-chat-badge" class="text-xs text-sky-400 shrink-0">Mở</span>
       </button>
@@ -468,7 +449,7 @@
 
       <button id="mnav-btn-admin" onclick="openAdminPanel(); closeMobileDrawer();" class="hidden w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium bg-amber-400/15 text-amber-300 border border-amber-400/30 flex items-center justify-between transition mt-2">
         <div class="min-w-0 pr-2">
-          <span class="block">4. Quản lý & Cấp quyền</span>
+          <span class="block">3. Quản lý & Cấp quyền</span>
           <span class="text-[11px] text-amber-200/75 font-normal block truncate">Phân nhóm, Nhóm phó & Phòng họp</span>
         </div>
         <span class="text-xs shrink-0">→</span>
@@ -581,11 +562,11 @@
     <div class="mb-6 sm:mb-8 pb-5 border-b border-neutral-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
         <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-[#0071e3] mb-1">
-          ADEXT ADAS Cloud Workspace
+          ADEXT Safety In Every Move Cloud Workspace
         </span>
         <h1 id="dashboard-greeting" class="text-2xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]"></h1>
         <p class="text-[#6e6e73] text-xs sm:text-base mt-1.5 leading-relaxed">
-          Chọn phân hệ ADAS để đồng soạn thảo tài liệu, lưu trữ thực nghiệm hoặc tham gia họp trực tuyến.
+          Truy cập không gian nghiên cứu Xe tự hành AGV để đồng soạn thảo tài liệu, giao nhiệm vụ, lưu trữ thực nghiệm hoặc họp trực tuyến.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -600,69 +581,36 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-      <!-- Card 1: ACC & AEB (Radar & Autonomous Braking Icon) -->
-      <div id="card-acc-aeb" onclick="openModule('acc_aeb')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px]">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <!-- Card 1: Xe tự hành AGV -->
+      <div id="card-agv-main" onclick="openModule('agv_main')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[250px] sm:min-h-[295px]">
         <div>
           <div class="flex items-center justify-between mb-4 sm:mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0071e3] border border-blue-100 flex items-center justify-center shrink-0" title="Adaptive Cruise Control & Autonomous Emergency Braking">
-              <!-- Radar Wave + Shield Brake Icon -->
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0071e3] border border-blue-100 flex items-center justify-center shrink-0" title="Automated Guided Vehicle (AGV) Research">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 17H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1"></path>
-                <path d="M19 17h1a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1"></path>
-                <rect x="6" y="6" width="12" height="12" rx="3"></rect>
-                <path d="M9 11h6"></path>
-                <path d="M12 8v6"></path>
-                <path d="M8 2v2"></path>
-                <path d="M12 1v3"></path>
-                <path d="M16 2v2"></path>
+                <rect x="3" y="6" width="18" height="11" rx="3"></rect>
+                <circle cx="7.5" cy="18.5" r="1.5"></circle>
+                <circle cx="16.5" cy="18.5" r="1.5"></circle>
+                <path d="M8 6V4h8v2"></path>
+                <path d="M7 11h10"></path>
               </svg>
             </div>
-            <span id="badge-acc-aeb" class="text-xs font-medium px-3 py-1 rounded-full"></span>
+            <span id="badge-agv-main" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
-          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]">Phân hệ 01</span>
-          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">1. ACC & AEB</h2>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]">Không gian nghiên cứu chính</span>
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">1. Xe tự hành AGV</h2>
           <p class="text-[11px] font-medium uppercase tracking-wider text-[#86868b] mb-2.5">
-            Adaptive Cruise Control & Autonomous Emergency Braking
+            Automated Guided Vehicle • SLAM, Navigation, Control & Sensor Fusion
           </p>
           <p class="text-xs sm:text-sm text-[#515154] leading-relaxed">
-            Soạn thảo tài liệu đặc tả, cây thư mục Outline, nhân sự phân hệ, kênh chat nội bộ và kho dữ liệu ACC & AEB.
+            Soạn thảo tài liệu đặc tả, cây thư mục Outline, giao nhiệm vụ & chia nhỏ Deadline, nhân sự, kênh chat nội bộ và kho dữ liệu thực nghiệm AGV.
           </p>
         </div>
-        <div id="footer-acc-aeb" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
+        <div id="footer-agv-main" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
-      <!-- Card 2: LDA & LTA (Highway Lane Keeping & Tracing Icon) -->
-      <div id="card-lda-lta" onclick="openModule('lda_lta')" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px]">
-        <div>
-          <div class="flex items-center justify-between mb-4 sm:mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-[#0d9488] border border-teal-100 flex items-center justify-center shrink-0" title="Lane Departure Alert & Lane Tracing Assist">
-              <!-- Dual Highway Lanes + Centering Trajectory Icon -->
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 20L8 4"></path>
-                <path d="M21 20L16 4"></path>
-                <path d="M12 4v3"></path>
-                <path d="M12 10.5v3"></path>
-                <path d="M12 17v3"></path>
-                <path d="M8.5 13.5L12 10l3.5 3.5"></path>
-              </svg>
-            </div>
-            <span id="badge-lda-lta" class="text-xs font-medium px-3 py-1 rounded-full"></span>
-          </div>
-          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0d9488]">Phân hệ 02</span>
-          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">2. LDA & LTA</h2>
-          <p class="text-[11px] font-medium uppercase tracking-wider text-[#86868b] mb-2.5">
-            Lane Departure Alert & Lane Tracing Assist
-          </p>
-          <p class="text-xs sm:text-sm text-[#515154] leading-relaxed">
-            Soạn thảo tài liệu kỹ thuật, cây thư mục Outline, nhân sự phân hệ, kênh chat nội bộ và kho dữ liệu LDA & LTA.
-          </p>
-        </div>
-        <div id="footer-lda-lta" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
-      </div>
-
-      <!-- Card 3: ADEXT Meet -->
-      <div id="card-meet" onclick="openMeetRoom()" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px]">
+      <!-- Card 2: ADEXT Meet -->
+      <div id="card-meet" onclick="openMeetRoom()" class="apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[250px] sm:min-h-[295px]">
         <div>
           <div class="flex items-center justify-between mb-4 sm:mb-6">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#10b981] border border-emerald-100 flex items-center justify-center shrink-0">
@@ -673,20 +621,20 @@
             </div>
             <span id="badge-meet" class="text-xs font-medium px-3 py-1 rounded-full"></span>
           </div>
-          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Họp trực tuyến</span>
-          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">3. ADEXT Meet</h2>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Họp trực tuyến không giới hạn</span>
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-[#1d1d1f] mt-1 mb-1.5">2. ADEXT Meet</h2>
           <p class="text-[11px] font-medium uppercase tracking-wider text-[#86868b] mb-2.5">
-            Low-Latency WebRTC Video & Screen Share
+            Unlimited-Time WebRTC Video & Screen Share
           </p>
           <p class="text-xs sm:text-sm text-[#515154] leading-relaxed">
-            Phòng họp độ trễ thấp (mặc định tắt Mic/Cam), phân quyền điều hành cho Leader và Nhóm phó.
+            Phòng họp trực tuyến vô thời hạn (mặc định tắt Mic/Cam), hỗ trợ chia sẻ màn hình và phân quyền điều hành cho Leader và Nhóm phó AGV.
           </p>
         </div>
         <div id="footer-meet" class="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-medium"></div>
       </div>
 
-      <!-- Card 4: Admin / Deputy Control Panel -->
-      <div id="card-admin-panel" onclick="openAdminPanel()" class="hidden apple-card rounded-3xl p-5 sm:p-8 bg-[#1d1d1f] text-white border border-neutral-800 flex flex-col justify-between cursor-pointer md:col-span-2 lg:col-span-3">
+      <!-- Card 3: Admin / Deputy Control Panel -->
+      <div id="card-admin-panel" onclick="openAdminPanel()" class="hidden apple-card rounded-3xl p-5 sm:p-8 bg-[#1d1d1f] text-white border border-neutral-800 flex flex-col justify-between cursor-pointer md:col-span-2">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
           <div class="flex items-start gap-3.5 sm:gap-5">
             <div class="w-11 h-11 rounded-2xl bg-amber-400/15 text-amber-400 border border-amber-400/30 flex items-center justify-center shrink-0">
@@ -699,9 +647,9 @@
                 <span id="admin-card-role-label" class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Đặc quyền Quản trị</span>
                 <span id="admin-card-user-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400 text-black">Leader</span>
               </div>
-              <h2 class="text-lg sm:text-2xl font-semibold tracking-tight text-white">4. Quản lý Nhân sự, Nhóm phó & Phân quyền</h2>
+              <h2 class="text-lg sm:text-2xl font-semibold tracking-tight text-white">3. Quản lý Nhân sự, Nhóm phó & Phân quyền</h2>
               <p class="text-xs sm:text-sm text-neutral-300 mt-1 max-w-2xl leading-relaxed">
-                Phân bổ thành viên vào nhóm <strong>ACC & AEB</strong> / <strong>LDA & LTA</strong>, bổ nhiệm <strong>Nhóm phó chuyên trách</strong> và điều hành phòng họp <strong>ADEXT Meet</strong>.
+                Cấp quyền thành viên vào không gian nghiên cứu <strong>Xe tự hành AGV</strong>, bổ nhiệm <strong>Nhóm phó quản lý mục chính</strong> và điều hành phòng họp <strong>ADEXT Meet</strong>.
               </p>
             </div>
           </div>
@@ -721,7 +669,7 @@
         <span id="admin-view-subtitle" class="text-xs font-semibold uppercase tracking-widest text-[#0071e3]">Leader & Deputy Control</span>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1d1d1f] mt-1">Quản lý Thành viên, Nhóm phó & Quyền truy cập</h1>
         <p id="admin-view-desc" class="text-xs sm:text-sm text-[#6e6e73] mt-1">
-          Leader có toàn quyền bổ nhiệm Nhóm phó (ACC & AEB / LDA & LTA) và điều chuyển nhóm. Nhóm phó có quyền chuyển nhóm thành viên (trừ Leader & bản thân) và mở Meet.
+          Leader có toàn quyền bổ nhiệm Nhóm phó quản lý mục chính (Xe tự hành AGV) và cấp quyền truy cập. Nhóm phó có quyền duyệt thành viên vào mục Xe tự hành AGV (trừ Leader & bản thân) và mở Meet.
         </p>
       </div>
       <div class="flex items-center gap-2 self-start sm:self-auto">
@@ -738,24 +686,15 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span class="text-[11px] font-semibold uppercase tracking-widest text-[#10b981]">Phân quyền nhanh Phòng Họp</span>
-          <h2 class="text-base font-semibold text-[#1d1d1f] mt-0.5">Mở phòng họp ADEXT Meet theo nhóm</h2>
+          <h2 class="text-base font-semibold text-[#1d1d1f] mt-0.5">Mở phòng họp ADEXT Meet cho toàn đội AGV</h2>
           <p class="text-xs text-[#6e6e73] mt-0.5">
-            Leader và Nhóm phó có thể mở hoặc đóng phòng họp nhanh cho từng nhóm hoặc cả 2 nhóm.
+            Leader và Nhóm phó có thể bật hoặc tắt nhanh quyền vào phòng họp cho tất cả thành viên đã được duyệt vào mục Xe tự hành AGV.
           </p>
         </div>
 
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-          <button id="btn-meet-group-acc" onclick="toggleMeetGroupPolicy('allowAccGroup')" class="px-3.5 py-2.5 rounded-xl text-xs font-medium border transition">
-            Nhóm 1. ACC & AEB
-          </button>
-          <button id="btn-meet-group-lda" onclick="toggleMeetGroupPolicy('allowLdaGroup')" class="px-3.5 py-2.5 rounded-xl text-xs font-medium border transition">
-            Nhóm 2. LDA & LTA
-          </button>
-          <button onclick="setMeetBothGroups(true)" class="px-3.5 py-2.5 rounded-xl bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-medium transition shadow-2xs">
-            Mở Cả 2 Nhóm
-          </button>
-          <button onclick="setMeetBothGroups(false)" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#515154] text-xs font-medium transition">
-            Tắt theo nhóm
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-meet-group-agv" onclick="toggleMeetAgvPolicy()" class="px-4 py-2.5 rounded-xl text-xs font-medium border transition">
+            Mở họp cho nhóm Xe tự hành AGV
           </button>
         </div>
       </div>
@@ -774,9 +713,8 @@
             <tr class="bg-[#f5f5f7] border-b border-neutral-200 text-[11px] font-semibold uppercase tracking-wider text-[#6e6e73]">
               <th class="py-4 px-5">Thành viên & ID</th>
               <th class="py-4 px-5">Chức vụ / Nhóm phó</th>
-              <th class="py-4 px-5 text-center">1. ACC & AEB</th>
-              <th class="py-4 px-5 text-center">2. LDA & LTA</th>
-              <th class="py-4 px-5 text-center">3. ADEXT Meet</th>
+              <th class="py-4 px-5 text-center">1. Xe tự hành AGV</th>
+              <th class="py-4 px-5 text-center">2. ADEXT Meet</th>
               <th class="py-4 px-5 text-right">Thao tác</th>
             </tr>
           </thead>
@@ -814,8 +752,8 @@
       <div class="flex items-center gap-2">
         <select id="directory-group-filter" onchange="renderMemberDirectory()" class="px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] bg-white text-xs font-medium text-[#1d1d1f] focus:outline-none">
           <option value="ALL">Tất cả thành viên</option>
-          <option value="ACC">Nhóm 1. ACC & AEB</option>
-          <option value="LDA">Nhóm 2. LDA & LTA</option>
+          <option value="AGV">Đã duyệt vào Xe tự hành AGV</option>
+          <option value="PENDING">Chưa cấp quyền AGV</option>
           <option value="MISSING">Thiếu Email / SĐT</option>
         </select>
         <span id="directory-total-badge" class="px-3 py-2 rounded-xl bg-blue-50 text-[#0071e3] text-xs font-semibold whitespace-nowrap">
@@ -834,7 +772,7 @@
               <th class="py-3.5 px-4 w-[15%]">Mã số SV (MSSV)</th>
               <th class="py-3.5 px-4 w-[23%]">Email liên hệ</th>
               <th class="py-3.5 px-4 w-[16%]">Số điện thoại</th>
-              <th class="py-3.5 px-4 w-[16%]">Phân hệ tham gia</th>
+              <th class="py-3.5 px-4 w-[16%]">Trạng thái tham gia</th>
             </tr>
           </thead>
           <tbody id="directory-table-tbody" class="divide-y divide-neutral-100 text-xs"></tbody>
@@ -853,9 +791,8 @@
       </div>
       <div class="flex items-center gap-2 flex-wrap shrink-0">
         <select id="meet-room-selector" onchange="switchEmbedMeetRoom(this.value)" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white focus:outline-none focus:border-[#10b981]">
-          <option value="ADEXT-ADAS-Global-Room" class="bg-[#161618] text-white">🌐 Phòng họp Tổng ADEXT</option>
-          <option value="ADEXT-ACC-AEB-Room" class="bg-[#161618] text-white">🛡️ Phòng 1. ACC & AEB</option>
-          <option value="ADEXT-LDA-LTA-Room" class="bg-[#161618] text-white">🛣️ Phòng 2. LDA & LTA</option>
+          <option value="ADEXT-AGV-Global-Room" class="bg-[#161618] text-white">🤖 Phòng họp Nghiên cứu Xe tự hành AGV</option>
+          <option value="ADEXT-AGV-Subgroup-Room" class="bg-[#161618] text-white">🔧 Phòng thảo luận Kỹ thuật / Thực nghiệm AGV</option>
         </select>
         <button onclick="switchMeetServerDomain()" title="Đổi máy chủ họp không giới hạn thời gian" class="px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/30 text-xs font-medium text-emerald-200 transition">
           ⇄ Đổi Server (Vô thời hạn)
@@ -1390,7 +1327,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-[#1d1d1f] mb-1">Tên nhiệm vụ / Mốc bàn giao *</label>
-          <input id="task-form-title" type="text" required placeholder="VD: Hoàn thiện thuật toán phanh khẩn cấp AEB..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]" />
+          <input id="task-form-title" type="text" required placeholder="VD: Hoàn thiện thuật toán SLAM & tránh vật cản cho xe tự hành AGV..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#d2d2d7] text-sm focus:outline-none focus:border-[#0071e3]" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1463,23 +1400,13 @@
       </button>
 
       <button
-        id="quick-pill-acc"
-        onclick="openQuickModuleChat('acc_aeb')"
+        id="quick-pill-agv"
+        onclick="openQuickModuleChat('agv_main')"
         class="hidden px-3 py-2 rounded-full hover:bg-[#0071e3]/30 text-sky-300 flex items-center gap-1.5 text-xs font-semibold transition"
       >
-        <span>ACC</span>
-        <span id="quick-badge-acc" class="hidden px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
-        <span id="quick-mute-icon-acc" class="hidden text-[10px] opacity-75" title="Đang tắt thông báo ACC & AEB">🔕</span>
-      </button>
-
-      <button
-        id="quick-pill-lda"
-        onclick="openQuickModuleChat('lda_lta')"
-        class="hidden px-3 py-2 rounded-full hover:bg-[#0d9488]/30 text-teal-300 flex items-center gap-1.5 text-xs font-semibold transition"
-      >
-        <span>LTA</span>
-        <span id="quick-badge-lda" class="hidden px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
-        <span id="quick-mute-icon-lda" class="hidden text-[10px] opacity-75" title="Đang tắt thông báo LDA & LTA">🔕</span>
+        <span>AGV</span>
+        <span id="quick-badge-agv" class="hidden px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
+        <span id="quick-mute-icon-agv" class="hidden text-[10px] opacity-75" title="Đang tắt thông báo Xe tự hành AGV">🔕</span>
       </button>
 
       <button
@@ -1700,10 +1627,9 @@
       phone: '',
       avatarUrl: '',
       isAdmin: true,
-      deputyRole: null, // null | 'acc_aeb' | 'lda_lta'
+      deputyRole: null, // null | 'agv_main'
       permissions: {
-        acc_aeb: true,
-        lda_lta: true,
+        agv_main: true,
         meet: true
       }
     };
@@ -1711,8 +1637,7 @@
     let users = [];
     let currentUser = null;
     let trees = {
-      acc_aeb: [],
-      lda_lta: []
+      agv_main: []
     };
     let mediaList = [];
     let mediaFolders = [];
@@ -1720,20 +1645,18 @@
 
     let announcements = [];
     let meetConfig = {
-      allowAccGroup: false,
-      allowLdaGroup: false,
-      roomName: 'ADEXT-ADAS-Global-Room'
+      allowAgvGroup: false,
+      roomName: 'ADEXT-AGV-Global-Room'
     };
     let meetMessages = [];
     let moduleChatMessages = {
-      acc_aeb: [],
-      lda_lta: []
+      agv_main: []
     };
     let generalChatMessages = [];
 
-    let activeView = 'auth'; // 'auth' | 'dashboard' | 'admin' | 'workspace' | 'meet'
-    let activeModule = null; // 'acc_aeb' | 'lda_lta'
-    let activeWorkspaceTab = 'docs'; // 'docs' | 'media' | 'members' | 'chat'
+    let activeView = 'auth'; // 'auth' | 'dashboard' | 'admin' | 'directory' | 'workspace' | 'meet'
+    let activeModule = null; // 'agv_main'
+    let activeWorkspaceTab = 'docs'; // 'docs' | 'media' | 'members' | 'chat' | 'tasks'
     let selectedDocId = null;
     let mediaFilter = 'all';
     let outlineSearchQuery = '';
@@ -1741,7 +1664,7 @@
 
     // Unread notifications & Audio context (Volvo Turn Signal style chime)
     let unreadGeneralCount = 0;
-    let unreadModuleCount = { acc_aeb: 0, lda_lta: 0 };
+    let unreadModuleCount = { agv_main: 0 };
     let initialChatsLoaded = { general: false, module: false, announcements: false };
     let pendingChatAttachmentTarget = { scope: 'general', type: 'image' };
     let pendingProfileAvatarUrl = null;
@@ -1797,17 +1720,13 @@
     }
 
     function getChannelMutePrefs() {
-      if (!currentUser) return { general: false, acc_aeb: false, lda_lta: false };
+      if (!currentUser) return { general: false, agv_main: false };
       const storageKey = `adext_chat_mute_prefs_${currentUser.id}`;
       const saved = localStorage.getItem(storageKey);
 
-      // Quy tắc mặc định:
-      // - Nhóm phó ACC & AEB: bật thông báo ACC & AEB, tắt mặc định LDA & LTA (vẫn đọc/mở lại tự do)
-      // - Nhóm phó LDA & LTA: bật thông báo LDA & LTA, tắt mặc định ACC & AEB (vẫn đọc/mở lại tự do)
       const defaultPrefs = {
         general: false,
-        acc_aeb: currentUser.deputyRole === 'lda_lta',
-        lda_lta: currentUser.deputyRole === 'acc_aeb'
+        agv_main: false
       };
 
       if (!saved) {
@@ -1836,8 +1755,7 @@
 
       const channelNames = {
         general: 'Chat Tổng',
-        acc_aeb: '1. ACC & AEB',
-        lda_lta: '2. LDA & LTA'
+        agv_main: '1. Xe tự hành AGV'
       };
       showToast(
         prefs[channelKey]
@@ -1872,9 +1790,9 @@
       }
     }
 
-    function openQuickModuleChat(moduleKey) {
+    function openQuickModuleChat(moduleKey = 'agv_main') {
       if (!hasModuleAccess(currentUser, moduleKey)) {
-        showToast('Bạn không thuộc phân hệ này nên không thể đọc kênh chat bên đó.', true);
+        showToast('Bạn chưa được cấp quyền truy cập không gian Xe tự hành AGV.', true);
         return;
       }
       toggleQuickChatPopover(false);
@@ -1889,30 +1807,23 @@
 
     function renderQuickChatDock() {
       if (!currentUser) return;
-      const canAcc = hasModuleAccess(currentUser, 'acc_aeb');
-      const canLda = hasModuleAccess(currentUser, 'lda_lta');
+      const canAgv = hasModuleAccess(currentUser, 'agv_main');
       const prefs = getChannelMutePrefs();
 
-      const pillAcc = document.getElementById('quick-pill-acc');
-      const pillLda = document.getElementById('quick-pill-lda');
-      if (pillAcc) pillAcc.classList.toggle('hidden', !canAcc);
-      if (pillLda) pillLda.classList.toggle('hidden', !canLda);
+      const pillAgv = document.getElementById('quick-pill-agv');
+      if (pillAgv) pillAgv.classList.toggle('hidden', !canAgv);
 
       const muteIconGen = document.getElementById('quick-mute-icon-general');
-      const muteIconAcc = document.getElementById('quick-mute-icon-acc');
-      const muteIconLda = document.getElementById('quick-mute-icon-lda');
+      const muteIconAgv = document.getElementById('quick-mute-icon-agv');
       if (muteIconGen) muteIconGen.classList.toggle('hidden', !prefs.general);
-      if (muteIconAcc) muteIconAcc.classList.toggle('hidden', !prefs.acc_aeb);
-      if (muteIconLda) muteIconLda.classList.toggle('hidden', !prefs.lda_lta);
+      if (muteIconAgv) muteIconAgv.classList.toggle('hidden', !prefs.agv_main);
 
       const listEl = document.getElementById('quick-chat-channels-list');
       const hintEl = document.getElementById('quick-chat-role-hint');
       if (!listEl) return;
 
       if (hintEl) {
-        hintEl.textContent = isDeputy(currentUser)
-          ? `${getUserRoleLabel(currentUser)} • Mặc định bật mục phụ trách`
-          : `${getUserRoleLabel(currentUser)} • Chỉ hiện mục được cấp quyền`;
+        hintEl.textContent = `${getUserRoleLabel(currentUser)} • Kênh nghiên cứu Xe tự hành AGV`;
       }
 
       const channels = [
@@ -1926,22 +1837,13 @@
           openFn: `toggleQuickChatPopover(false); toggleGeneralChatModal(true);`
         },
         {
-          key: 'acc_aeb',
-          title: '1. Chat nhóm ACC & AEB',
-          desc: currentUser.deputyRole === 'acc_aeb' ? 'Mục bạn chịu trách nhiệm chính' : 'Kênh nội bộ phân hệ ACC & AEB',
-          allowed: canAcc,
-          unread: unreadModuleCount.acc_aeb || 0,
-          muted: prefs.acc_aeb,
-          openFn: `openQuickModuleChat('acc_aeb')`
-        },
-        {
-          key: 'lda_lta',
-          title: '2. Chat nhóm LDA & LTA',
-          desc: currentUser.deputyRole === 'lda_lta' ? 'Mục bạn chịu trách nhiệm chính' : 'Kênh nội bộ phân hệ LDA & LTA',
-          allowed: canLda,
-          unread: unreadModuleCount.lda_lta || 0,
-          muted: prefs.lda_lta,
-          openFn: `openQuickModuleChat('lda_lta')`
+          key: 'agv_main',
+          title: '1. Chat nhóm Xe tự hành AGV',
+          desc: isDeputy(currentUser) ? 'Mục chính bạn quản lý điều hành' : 'Kênh nội bộ nghiên cứu Xe tự hành AGV',
+          allowed: canAgv,
+          unread: unreadModuleCount.agv_main || 0,
+          muted: prefs.agv_main,
+          openFn: `openQuickModuleChat('agv_main')`
         }
       ].filter(c => c.allowed);
 
@@ -1973,17 +1875,15 @@
     function updateBrowserTabNotification() {
       const prefs = getChannelMutePrefs();
       const activeUnreadGeneral = prefs.general ? 0 : unreadGeneralCount;
-      const activeUnreadAcc = prefs.acc_aeb ? 0 : (unreadModuleCount.acc_aeb || 0);
-      const activeUnreadLda = prefs.lda_lta ? 0 : (unreadModuleCount.lda_lta || 0);
-      const totalAlertCount = activeUnreadGeneral + activeUnreadAcc + activeUnreadLda;
-      const totalAllUnread = unreadGeneralCount + (unreadModuleCount.acc_aeb || 0) + (unreadModuleCount.lda_lta || 0);
+      const activeUnreadAgv = prefs.agv_main ? 0 : (unreadModuleCount.agv_main || 0);
+      const totalAlertCount = activeUnreadGeneral + activeUnreadAgv;
+      const totalAllUnread = unreadGeneralCount + (unreadModuleCount.agv_main || 0);
 
       document.title = totalAlertCount > 0 ? `(${totalAlertCount}) Tin nhắn mới • ADEXT` : BASE_PAGE_TITLE;
 
       const navBadge = document.getElementById('nav-chat-unread-badge');
       const floatBadge = document.getElementById('float-chat-unread-badge');
-      const badgeAcc = document.getElementById('quick-badge-acc');
-      const badgeLda = document.getElementById('quick-badge-lda');
+      const badgeAgv = document.getElementById('quick-badge-agv');
       const dockDot = document.getElementById('quick-dock-total-dot');
       const mobileDot = document.getElementById('mobile-menu-unread-dot');
       const mnavBadge = document.getElementById('mnav-chat-badge');
@@ -1998,13 +1898,9 @@
         if (mnavBadge) { mnavBadge.textContent = 'Mở'; mnavBadge.className = 'text-xs text-sky-400 shrink-0'; }
       }
 
-      if (badgeAcc) {
-        badgeAcc.textContent = unreadModuleCount.acc_aeb || 0;
-        badgeAcc.classList.toggle('hidden', (unreadModuleCount.acc_aeb || 0) <= 0);
-      }
-      if (badgeLda) {
-        badgeLda.textContent = unreadModuleCount.lda_lta || 0;
-        badgeLda.classList.toggle('hidden', (unreadModuleCount.lda_lta || 0) <= 0);
+      if (badgeAgv) {
+        badgeAgv.textContent = unreadModuleCount.agv_main || 0;
+        badgeAgv.classList.toggle('hidden', (unreadModuleCount.agv_main || 0) <= 0);
       }
       if (dockDot) {
         dockDot.classList.toggle('hidden', totalAlertCount <= 0);
@@ -2041,14 +1937,14 @@
     });
 
     // =========================================================================
-    // 3. ROLE & PERMISSION HELPERS (LEADER / DEPUTY / MEMBER)
+    // 3. ROLE & PERMISSION HELPERS (LEADER / SINGLE AGV DEPUTY / MEMBER)
     // =========================================================================
     function isLeader(user = currentUser) {
       return Boolean(user && user.isAdmin);
     }
 
     function isDeputy(user = currentUser) {
-      return Boolean(user && !user.isAdmin && (user.deputyRole === 'acc_aeb' || user.deputyRole === 'lda_lta'));
+      return Boolean(user && !user.isAdmin && Boolean(user.deputyRole));
     }
 
     function canManageOperations(user = currentUser) {
@@ -2062,24 +1958,21 @@
     function getUserRoleLabel(user) {
       if (!user) return '';
       if (user.isAdmin) return 'Leader (Trưởng nhóm)';
-      if (user.deputyRole === 'acc_aeb') return 'Nhóm phó ACC & AEB';
-      if (user.deputyRole === 'lda_lta') return 'Nhóm phó LDA & LTA';
+      if (isDeputy(user)) return 'Nhóm phó (Quản lý mục chính AGV)';
       return 'Thành viên';
     }
 
-    function hasModuleAccess(user, moduleKey) {
+    function hasModuleAccess(user, moduleKey = 'agv_main') {
       if (!user) return false;
-      // Leader & Deputies have access to BOTH ACC & AEB and LDA & LTA
       if (isLeader(user) || isDeputy(user)) return true;
-      return Boolean(user.permissions?.[moduleKey]);
+      return Boolean(user.permissions?.agv_main);
     }
 
     function canUserJoinMeet(user) {
       if (!user) return false;
       if (isLeader(user) || isDeputy(user)) return true;
       if (user.permissions?.meet === true) return true;
-      if (meetConfig.allowAccGroup && user.permissions?.acc_aeb === true) return true;
-      if (meetConfig.allowLdaGroup && user.permissions?.lda_lta === true) return true;
+      if (meetConfig.allowAgvGroup && user.permissions?.agv_main === true) return true;
       return false;
     }
 
@@ -2281,12 +2174,10 @@
           await adminRef.set(ROOT_ADMIN);
         }
 
-        for (const modKey of ['acc_aeb', 'lda_lta']) {
-          const modRef = firestore.collection('adext_modules').doc(modKey);
-          const modSnap = await modRef.get();
-          if (!modSnap.exists) {
-            await modRef.set({ tree: [] });
-          }
+        const agvRef = firestore.collection('adext_modules').doc('agv_main');
+        const agvSnap = await agvRef.get();
+        if (!agvSnap.exists) {
+          await agvRef.set({ tree: [], tasks: [] });
         }
 
         const meetRef = firestore.collection('adext_settings').doc('meet_config');
@@ -2370,7 +2261,7 @@
         firestore.collection('adext_settings').doc('meet_config').onSnapshot(
           (doc) => {
             if (doc.exists) {
-              meetConfig = { ...meetConfig, ...doc.data(), roomName: 'ADEXT-ADAS-Global-Room' };
+              meetConfig = { ...meetConfig, ...doc.data(), roomName: 'ADEXT-AGV-Global-Room' };
               if (currentUser) {
                 updateNavigationPermissionsUI();
                 if (activeView === 'dashboard') renderDashboard();
@@ -2401,11 +2292,11 @@
         // 5. Module Internal Chats Listener (With Volvo Notification Sound & Unread Badge)
         firestore.collection('adext_module_chats').orderBy('timestamp', 'asc').limitToLast(180).onSnapshot(
           (snapshot) => {
-            moduleChatMessages = { acc_aeb: [], lda_lta: [] };
+            moduleChatMessages = { agv_main: [] };
             snapshot.docs.forEach(d => {
               const data = { id: d.id, ...d.data() };
-              if (data.module === 'acc_aeb' || data.module === 'lda_lta') {
-                moduleChatMessages[data.module].push(data);
+              if (data.module === 'agv_main') {
+                moduleChatMessages.agv_main.push(data);
               }
             });
 
@@ -2471,10 +2362,10 @@
           (snapshot) => {
             snapshot.docs.forEach(doc => {
               const data = doc.data();
-              if (doc.id === 'acc_aeb' || doc.id === 'lda_lta') {
-                trees[doc.id] = Array.isArray(data.tree) ? data.tree : [];
-                treeBase[doc.id] = cloneJson(trees[doc.id]);
-                moduleTasks[doc.id] = Array.isArray(data.tasks) ? data.tasks : [];
+              if (doc.id === 'agv_main') {
+                trees.agv_main = Array.isArray(data.tree) ? data.tree : [];
+                treeBase.agv_main = cloneJson(trees.agv_main);
+                moduleTasks.agv_main = Array.isArray(data.tasks) ? data.tasks : [];
               }
             });
             setCloudStatus('synced', 'Cloud Live');
@@ -2772,7 +2663,7 @@
         roleBadge.className = 'text-[9px] font-semibold uppercase tracking-wider bg-amber-400 text-black px-2 py-0.5 rounded-full shrink-0';
         roleBadge.classList.remove('hidden');
       } else if (isDeputy(currentUser)) {
-        roleBadge.textContent = currentUser.deputyRole === 'acc_aeb' ? 'Phó ACC' : 'Phó LTA';
+        roleBadge.textContent = 'Nhóm phó AGV';
         roleBadge.className = 'text-[9px] font-semibold uppercase tracking-wider bg-sky-400 text-black px-2 py-0.5 rounded-full shrink-0';
         roleBadge.classList.remove('hidden');
       } else {
@@ -2871,21 +2762,17 @@
     // 9. NAVIGATION MENU BAR & PERMISSION UI SYNC
     // =========================================================================
     function getMeetPolicySummary() {
-      if (meetConfig.allowAccGroup && meetConfig.allowLdaGroup) return 'Mở cho Nhóm ACC & AEB + LDA & LTA';
-      if (meetConfig.allowAccGroup) return 'Mở cho Nhóm 1. ACC & AEB';
-      if (meetConfig.allowLdaGroup) return 'Mở cho Nhóm 2. LDA & LTA';
+      if (meetConfig.allowAgvGroup) return 'Mở cho toàn đội Xe tự hành AGV';
       return 'Leader, Nhóm phó & Tài khoản được cấp quyền';
     }
 
     function updateNavigationPermissionsUI() {
       if (!currentUser) return;
-      const canAcc = hasModuleAccess(currentUser, 'acc_aeb');
-      const canLda = hasModuleAccess(currentUser, 'lda_lta');
+      const canAgv = hasModuleAccess(currentUser, 'agv_main');
       const canMeet = canUserJoinMeet(currentUser);
 
       const btnHome = document.getElementById('nav-btn-dashboard');
-      const btnAcc = document.getElementById('nav-btn-acc');
-      const btnLda = document.getElementById('nav-btn-lda');
+      const btnAgv = document.getElementById('nav-btn-agv');
       const btnMeet = document.getElementById('nav-btn-meet');
       const btnAdmin = document.getElementById('nav-btn-admin');
 
@@ -2893,8 +2780,7 @@
         ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1d1d1f] transition flex items-center gap-1.5'
         : 'px-3.5 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
 
-      applyNavBtnAccess(btnAcc, 'nav-lock-acc', canAcc, activeView === 'workspace' && activeModule === 'acc_aeb', 'bg-[#0071e3] text-white');
-      applyNavBtnAccess(btnLda, 'nav-lock-lda', canLda, activeView === 'workspace' && activeModule === 'lda_lta', 'bg-[#0d9488] text-white');
+      applyNavBtnAccess(btnAgv, 'nav-lock-agv', canAgv, activeView === 'workspace' && activeModule === 'agv_main', 'bg-[#0071e3] text-white');
       applyNavBtnAccess(btnMeet, 'nav-lock-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
 
       if (canManageOperations(currentUser)) {
@@ -2940,8 +2826,7 @@
 
     function updateMobileDrawerNavState() {
       if (!currentUser) return;
-      const canAcc = hasModuleAccess(currentUser, 'acc_aeb');
-      const canLda = hasModuleAccess(currentUser, 'lda_lta');
+      const canAgv = hasModuleAccess(currentUser, 'agv_main');
       const canMeet = canUserJoinMeet(currentUser);
 
       const mHome = document.getElementById('mnav-btn-dashboard');
@@ -2949,8 +2834,7 @@
         ? 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-semibold bg-white text-[#1d1d1f] flex items-center justify-between transition'
         : 'w-full px-4 py-3.5 rounded-2xl text-left text-sm font-medium text-neutral-200 hover:bg-white/10 flex items-center justify-between transition';
 
-      applyMobileNavState('mnav-btn-acc', 'mnav-status-acc', canAcc, activeView === 'workspace' && activeModule === 'acc_aeb', 'bg-[#0071e3] text-white');
-      applyMobileNavState('mnav-btn-lda', 'mnav-status-lda', canLda, activeView === 'workspace' && activeModule === 'lda_lta', 'bg-[#0d9488] text-white');
+      applyMobileNavState('mnav-btn-agv', 'mnav-status-agv', canAgv, activeView === 'workspace' && activeModule === 'agv_main', 'bg-[#0071e3] text-white');
       applyMobileNavState('mnav-btn-meet', 'mnav-status-meet', canMeet, activeView === 'meet', 'bg-[#10b981] text-white');
 
       const mAdmin = document.getElementById('mnav-btn-admin');
@@ -3152,8 +3036,7 @@
           isAdmin: false,
           deputyRole: null,
           permissions: {
-            acc_aeb: false,
-            lda_lta: false,
+            agv_main: false,
             meet: false
           },
           lastActive: Date.now(),
@@ -3251,14 +3134,10 @@
       } else if (viewName === 'meet') {
         document.getElementById('view-meet').classList.remove('hidden');
       } else if (viewName === 'workspace') {
-        const isAcc = activeModule === 'acc_aeb';
-        const label = isAcc ? '1. ACC & AEB' : '2. LDA & LTA';
         const iconEl = document.getElementById('workspace-module-icon');
-        iconEl.className = `flex items-center justify-center ${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}`;
-        iconEl.innerHTML = isAcc
-          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 11h6"/><path d="M12 8v6"/><path d="M12 1v3"/></svg>`
-          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20L8 4"/><path d="M21 20L16 4"/><path d="M12 5v4"/><path d="M12 13v4"/></svg>`;
-        document.getElementById('workspace-module-title').textContent = label;
+        iconEl.className = 'flex items-center justify-center text-[#0071e3]';
+        iconEl.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="18" height="11" rx="3"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M8 6V4h8v2"/></svg>`;
+        document.getElementById('workspace-module-title').textContent = '1. Xe tự hành AGV';
         renderWorkspace();
         document.getElementById('view-workspace').classList.remove('hidden');
       }
@@ -3281,32 +3160,26 @@
         adminCard.classList.add('hidden');
       }
 
-      updateModuleCardUI('acc_aeb', 'card-acc-aeb', 'badge-acc-aeb', 'footer-acc-aeb');
-      updateModuleCardUI('lda_lta', 'card-lda-lta', 'badge-lda-lta', 'footer-lda-lta');
+      updateAgvCardUI();
       updateMeetCardUI();
     }
 
-    function updateModuleCardUI(moduleKey, cardId, badgeId, footerId) {
-      const hasAccess = hasModuleAccess(currentUser, moduleKey);
-      const card = document.getElementById(cardId);
-      const badge = document.getElementById(badgeId);
-      const footer = document.getElementById(footerId);
-      const isAcc = moduleKey === 'acc_aeb';
+    function updateAgvCardUI() {
+      const hasAccess = hasModuleAccess(currentUser, 'agv_main');
+      const card = document.getElementById('card-agv-main');
+      const badge = document.getElementById('badge-agv-main');
+      const footer = document.getElementById('footer-agv-main');
 
-      const deputy = users.find(u => u.deputyRole === moduleKey);
-      const deputyText = deputy ? `Phó nhóm: ${deputy.fullName}` : 'Chưa gán Nhóm phó';
+      const deputy = users.find(u => isDeputy(u));
+      const deputyText = deputy ? `Nhóm phó AGV: ${deputy.fullName}` : 'Chưa gán Nhóm phó AGV';
 
       if (hasAccess) {
-        card.className = `apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-pointer ${
-          isAcc ? 'hover:border-[#0071e3]' : 'hover:border-[#0d9488]'
-        }`;
-        badge.className = `text-xs font-semibold px-3 py-1 rounded-full ${
-          isAcc ? 'bg-blue-50 text-[#0071e3]' : 'bg-teal-50 text-[#0d9488]'
-        }`;
+        card.className = 'apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[250px] sm:min-h-[295px] cursor-pointer hover:border-[#0071e3]';
+        badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-[#0071e3]';
         badge.textContent = 'Đã cấp quyền';
-        footer.innerHTML = `<span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">Truy cập không gian • ${escapeHtml(deputyText)}</span><span class="${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}">→</span>`;
+        footer.innerHTML = `<span class="text-[#0071e3]">Truy cập không gian AGV • ${escapeHtml(deputyText)}</span><span class="text-[#0071e3]">→</span>`;
       } else {
-        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-not-allowed';
+        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[250px] sm:min-h-[295px] cursor-not-allowed';
         badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
         badge.textContent = 'Chưa được cấp quyền';
         footer.innerHTML = `<span class="text-[#86868b]">Liên hệ Leader hoặc ${escapeHtml(deputyText)}</span>`;
@@ -3320,30 +3193,31 @@
       const footer = document.getElementById('footer-meet');
 
       if (allowed) {
-        card.className = 'apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-pointer hover:border-[#10b981]';
+        card.className = 'apple-card rounded-3xl p-5 sm:p-8 border border-neutral-200/90 bg-white flex flex-col justify-between min-h-[250px] sm:min-h-[295px] cursor-pointer hover:border-[#10b981]';
         badge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-[#10b981]';
         badge.textContent = 'Được phép họp';
         footer.innerHTML = `<span class="text-[#10b981]">Tham gia phòng họp ngay</span><span class="text-[#10b981]">→</span>`;
       } else {
-        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[240px] sm:min-h-[285px] cursor-not-allowed';
+        card.className = 'rounded-3xl p-5 sm:p-8 border border-neutral-200 bg-white/70 opacity-70 flex flex-col justify-between min-h-[250px] sm:min-h-[295px] cursor-not-allowed';
         badge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-neutral-200/80 text-[#6e6e73]';
         badge.textContent = 'Chưa được cấp quyền';
         footer.innerHTML = `<span class="text-[#86868b]">Chờ Leader hoặc Nhóm phó mở quyền</span>`;
       }
     }
 
-    function openModule(moduleKey) {
-      if (!hasModuleAccess(currentUser, moduleKey)) {
-        showToast('Bạn chưa được cấp quyền truy cập mục này.', true);
+    function openModule(moduleKey = 'agv_main') {
+      const targetMod = 'agv_main';
+      if (!hasModuleAccess(currentUser, targetMod)) {
+        showToast('Bạn chưa được cấp quyền truy cập không gian Xe tự hành AGV.', true);
         return;
       }
       if (activeView === 'meet') {
         stopMeetCall();
       }
-      activeModule = moduleKey;
+      activeModule = targetMod;
       activeWorkspaceTab = 'docs';
       currentMediaFolderId = null;
-      selectedDocId = findFirstDocId(trees[moduleKey]);
+      selectedDocId = findFirstDocId(trees[targetMod] || []);
       showView('workspace');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3359,46 +3233,24 @@
     }
 
     function renderAdminMeetControls() {
-      const accBtn = document.getElementById('btn-meet-group-acc');
-      const ldaBtn = document.getElementById('btn-meet-group-lda');
+      const agvBtn = document.getElementById('btn-meet-group-agv');
+      if (!agvBtn) return;
 
-      accBtn.className = meetConfig.allowAccGroup
-        ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#0071e3] text-white border border-[#0071e3] transition'
-        : 'px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0071e3] transition';
-      accBtn.textContent = meetConfig.allowAccGroup ? '✓ Nhóm 1. ACC & AEB' : 'Nhóm 1. ACC & AEB';
-
-      ldaBtn.className = meetConfig.allowLdaGroup
-        ? 'px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#0d9488] text-white border border-[#0d9488] transition'
-        : 'px-3.5 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#0d9488] transition';
-      ldaBtn.textContent = meetConfig.allowLdaGroup ? '✓ Nhóm 2. LDA & LTA' : 'Nhóm 2. LDA & LTA';
+      agvBtn.className = meetConfig.allowAgvGroup
+        ? 'px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#10b981] text-white border border-[#10b981] transition shadow-2xs'
+        : 'px-4 py-2.5 rounded-xl text-xs font-medium bg-white text-[#515154] border border-neutral-300 hover:border-[#10b981] transition';
+      agvBtn.textContent = meetConfig.allowAgvGroup ? '✓ Đang mở họp cho toàn nhóm Xe tự hành AGV' : 'Mở họp cho nhóm Xe tự hành AGV';
     }
 
-    async function toggleMeetGroupPolicy(field) {
+    async function toggleMeetAgvPolicy() {
       if (!canManageOperations(currentUser)) return;
-      const nextVal = !meetConfig[field];
+      const nextVal = !meetConfig.allowAgvGroup;
       try {
         await firestore.collection('adext_settings').doc('meet_config').set(
-          { [field]: nextVal },
+          { allowAgvGroup: nextVal },
           { merge: true }
         );
-        showToast('Đã cập nhật quyền nhóm vào phòng họp ADEXT Meet.');
-      } catch (err) {
-        console.error(err);
-        showToast('Lỗi cập nhật cấu hình phòng họp.', true);
-      }
-    }
-
-    async function setMeetBothGroups(enableBoth) {
-      if (!canManageOperations(currentUser)) return;
-      try {
-        await firestore.collection('adext_settings').doc('meet_config').set(
-          {
-            allowAccGroup: enableBoth,
-            allowLdaGroup: enableBoth
-          },
-          { merge: true }
-        );
-        showToast(enableBoth ? 'Đã mở phòng họp cho cả 2 nhóm ACC & AEB và LDA & LTA.' : 'Đã tắt quyền họp theo nhóm.');
+        showToast(nextVal ? 'Đã mở phòng họp ADEXT Meet cho toàn đội Xe tự hành AGV.' : 'Đã tắt quyền họp tự động theo nhóm.');
       } catch (err) {
         console.error(err);
         showToast('Lỗi cập nhật cấu hình phòng họp.', true);
@@ -3428,24 +3280,19 @@
         const targetIsSelf = u.id === currentUser.id;
         const targetIsDeputy = isDeputy(u);
 
-        // Deputy CANNOT change Leader's permissions or their own group permissions
         const canModifyMemberGroups = amILeader ? !targetIsLeader : (!targetIsLeader && !targetIsSelf);
         const canAppointDeputy = amILeader && !targetIsLeader;
 
-        const effectiveAcc = targetIsLeader || targetIsDeputy || Boolean(u.permissions?.acc_aeb);
-        const effectiveLda = targetIsLeader || targetIsDeputy || Boolean(u.permissions?.lda_lta);
+        const effectiveAgv = targetIsLeader || targetIsDeputy || Boolean(u.permissions?.agv_main);
         const directMeet = Boolean(u.permissions?.meet);
-        const groupMeet =
-          (meetConfig.allowAccGroup && effectiveAcc) ||
-          (meetConfig.allowLdaGroup && effectiveLda);
+        const groupMeet = Boolean(meetConfig.allowAgvGroup && effectiveAgv);
         const effectiveMeet = targetIsLeader || targetIsDeputy || directMeet || groupMeet;
 
         const deputySelectHtml = canAppointDeputy
           ? `
             <select onchange="assignDeputyRole('${u.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border border-neutral-300 bg-white text-xs font-medium text-[#1d1d1f] focus:outline-none focus:border-[#0071e3]">
-              <option value="" ${!u.deputyRole ? 'selected' : ''}>Thành viên</option>
-              <option value="acc_aeb" ${u.deputyRole === 'acc_aeb' ? 'selected' : ''}>⭐ Nhóm phó ACC & AEB</option>
-              <option value="lda_lta" ${u.deputyRole === 'lda_lta' ? 'selected' : ''}>⭐ Nhóm phó LDA & LTA</option>
+              <option value="" ${!targetIsDeputy ? 'selected' : ''}>Thành viên</option>
+              <option value="agv_main" ${targetIsDeputy ? 'selected' : ''}>⭐ Nhóm phó (Quản lý mục chính AGV)</option>
             </select>
           `
           : `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${
@@ -3468,21 +3315,12 @@
           </td>
           <td class="py-4 px-5">${deputySelectHtml}</td>
           <td class="py-4 px-5 text-center">
-            <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'acc_aeb')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-              effectiveAcc
+            <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'agv_main')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+              effectiveAgv
                 ? 'bg-[#0071e3] text-white border-[#0071e3]'
                 : 'bg-white text-[#6e6e73] border-neutral-300 hover:border-[#0071e3]'
             } ${(!canModifyMemberGroups || targetIsDeputy) ? 'opacity-65 cursor-not-allowed' : ''}">
-              ${targetIsLeader || targetIsDeputy ? '✓ Toàn quyền' : effectiveAcc ? '✓ Cho phép' : 'Đã khóa'}
-            </button>
-          </td>
-          <td class="py-4 px-5 text-center">
-            <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'lda_lta')" class="px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
-              effectiveLda
-                ? 'bg-[#0d9488] text-white border-[#0d9488]'
-                : 'bg-white text-[#6e6e73] border-neutral-300 hover:border-[#0d9488]'
-            } ${(!canModifyMemberGroups || targetIsDeputy) ? 'opacity-65 cursor-not-allowed' : ''}">
-              ${targetIsLeader || targetIsDeputy ? '✓ Toàn quyền' : effectiveLda ? '✓ Cho phép' : 'Đã khóa'}
+              ${targetIsLeader || targetIsDeputy ? '✓ Toàn quyền' : effectiveAgv ? '✓ Cho phép' : 'Đã khóa'}
             </button>
           </td>
           <td class="py-4 px-5 text-center">
@@ -3517,19 +3355,13 @@
           </div>
           <div class="grid grid-cols-1 gap-2">
             <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2 rounded-2xl">
-              <span class="text-xs font-medium text-[#1d1d1f]">1. ACC & AEB</span>
-              <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'acc_aeb')" class="px-3 py-1 rounded-full text-xs font-semibold border ${effectiveAcc ? 'bg-[#0071e3] text-white border-[#0071e3]' : 'bg-white text-[#6e6e73] border-neutral-300'}">
-                ${targetIsLeader || targetIsDeputy ? '✓ Toàn quyền' : effectiveAcc ? '✓ Cho phép' : 'Đã khóa'}
+              <span class="text-xs font-medium text-[#1d1d1f]">1. Xe tự hành AGV</span>
+              <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'agv_main')" class="px-3 py-1 rounded-full text-xs font-semibold border ${effectiveAgv ? 'bg-[#0071e3] text-white border-[#0071e3]' : 'bg-white text-[#6e6e73] border-neutral-300'}">
+                ${targetIsLeader || targetIsDeputy ? '✓ Toàn quyền' : effectiveAgv ? '✓ Cho phép' : 'Đã khóa'}
               </button>
             </div>
             <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2 rounded-2xl">
-              <span class="text-xs font-medium text-[#1d1d1f]">2. LDA & LTA</span>
-              <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'lda_lta')" class="px-3 py-1 rounded-full text-xs font-semibold border ${effectiveLda ? 'bg-[#0d9488] text-white border-[#0d9488]' : 'bg-white text-[#6e6e73] border-neutral-300'}">
-                ${targetIsLeader || targetIsDeputy ? '✓ Toàn quyền' : effectiveLda ? '✓ Cho phép' : 'Đã khóa'}
-              </button>
-            </div>
-            <div class="flex items-center justify-between bg-[#f5f5f7]/70 px-3.5 py-2 rounded-2xl">
-              <span class="text-xs font-medium text-[#1d1d1f]">3. ADEXT Meet</span>
+              <span class="text-xs font-medium text-[#1d1d1f]">2. ADEXT Meet</span>
               <button ${!canModifyMemberGroups || targetIsDeputy ? 'disabled' : ''} onclick="togglePermission('${u.id}', 'meet')" class="px-3 py-1 rounded-full text-xs font-semibold border ${effectiveMeet ? 'bg-[#10b981] text-white border-[#10b981]' : 'bg-white text-[#6e6e73] border-neutral-300'}">
                 ${targetIsLeader || targetIsDeputy ? '✓ Điều hành' : directMeet ? '✓ Cấp riêng' : groupMeet ? '✓ Theo nhóm' : 'Đã khóa'}
               </button>
@@ -3548,17 +3380,15 @@
       const target = users.find(u => u.id === userId);
       if (!target || target.isAdmin) return;
 
-      const deputyRole = roleVal === 'acc_aeb' || roleVal === 'lda_lta' ? roleVal : null;
+      const deputyRole = roleVal === 'agv_main' ? 'agv_main' : null;
       try {
         const updatePayload = { deputyRole };
         if (deputyRole) {
-          // Deputy gets automatic access to both ACC & AEB and LDA & LTA + Meet
-          updatePayload['permissions.acc_aeb'] = true;
-          updatePayload['permissions.lda_lta'] = true;
+          updatePayload['permissions.agv_main'] = true;
           updatePayload['permissions.meet'] = true;
         }
         await firestore.collection('adext_users').doc(userId).update(updatePayload);
-        const roleName = deputyRole === 'acc_aeb' ? 'Nhóm phó ACC & AEB' : deputyRole === 'lda_lta' ? 'Nhóm phó LDA & LTA' : 'Thành viên thường';
+        const roleName = deputyRole ? 'Nhóm phó (Quản lý mục chính AGV)' : 'Thành viên thường';
         showToast(`Đã cập nhật chức vụ của ${target.fullName} thành ${roleName}.`);
       } catch (err) {
         console.error(err);
@@ -3570,11 +3400,10 @@
       const target = users.find(u => u.id === userId);
       if (!target) return;
 
-      // Enforce Deputy restrictions: cannot change Leader, cannot change self, cannot appoint deputy
       if (!isLeader(currentUser)) {
         if (!isDeputy(currentUser)) return;
         if (target.isAdmin || target.id === currentUser.id) {
-          showToast('Nhóm phó không được phép tự chuyển nhóm cho mình hoặc chỉnh quyền Leader.', true);
+          showToast('Nhóm phó không được phép tự chỉnh quyền cho mình hoặc Leader.', true);
           return;
         }
       }
@@ -3585,9 +3414,8 @@
           [`permissions.${permKey}`]: nextVal
         });
         const labelMap = {
-          acc_aeb: '1. ACC & AEB',
-          lda_lta: '2. LDA & LTA',
-          meet: '3. ADEXT Meet'
+          agv_main: '1. Xe tự hành AGV',
+          meet: '2. ADEXT Meet'
         };
         showToast(`Đã cập nhật quyền ${labelMap[permKey]} cho ${target.fullName}`);
       } catch (err) {
@@ -3623,7 +3451,7 @@
       'meet.guifi.net'
     ];
     let currentMeetDomainIndex = 0;
-    let currentEmbedRoomName = 'ADEXT-ADAS-Global-Room';
+    let currentEmbedRoomName = 'ADEXT-AGV-Global-Room';
 
     function startMeetCall(roomOverride = null) {
       const container = document.getElementById('jitsi-meet-container');
@@ -3631,18 +3459,14 @@
 
       stopMeetCall();
 
-      currentEmbedRoomName = roomOverride || meetConfig.roomName || 'ADEXT-ADAS-Global-Room';
+      currentEmbedRoomName = roomOverride || meetConfig.roomName || 'ADEXT-AGV-Global-Room';
       const activeDomain = UNLIMITED_MEET_DOMAINS[currentMeetDomainIndex];
       const selector = document.getElementById('meet-room-selector');
       if (selector) {
-        Array.from(selector.options).forEach(opt => {
-          if (opt.value === 'ADEXT-ACC-AEB-Room') opt.hidden = !hasModuleAccess(currentUser, 'acc_aeb');
-          if (opt.value === 'ADEXT-LDA-LTA-Room') opt.hidden = !hasModuleAccess(currentUser, 'lda_lta');
-        });
         selector.value = currentEmbedRoomName;
       }
 
-      const roleSuffix = isLeader(currentUser) ? ' (Leader)' : isDeputy(currentUser) ? ' (Nhóm phó)' : '';
+      const roleSuffix = isLeader(currentUser) ? ' (Leader)' : isDeputy(currentUser) ? ' (Nhóm phó AGV)' : '';
       const displayName = `${currentUser.fullName}${roleSuffix}`;
       const encodedName = encodeURIComponent(displayName);
 
@@ -3667,14 +3491,6 @@
     }
 
     function switchEmbedMeetRoom(roomName) {
-      if (roomName === 'ADEXT-ACC-AEB-Room' && !hasModuleAccess(currentUser, 'acc_aeb')) {
-        showToast('Bạn chưa được cấp quyền vào phòng họp ACC & AEB.', true);
-        return;
-      }
-      if (roomName === 'ADEXT-LDA-LTA-Room' && !hasModuleAccess(currentUser, 'lda_lta')) {
-        showToast('Bạn chưa được cấp quyền vào phòng họp LDA & LTA.', true);
-        return;
-      }
       startMeetCall(roomName);
     }
 
@@ -3708,10 +3524,9 @@
       const filtered = [...users]
         .sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0))
         .filter(u => {
-          const inAcc = u.isAdmin || isDeputy(u) || Boolean(u.permissions?.acc_aeb);
-          const inLda = u.isAdmin || isDeputy(u) || Boolean(u.permissions?.lda_lta);
-          if (groupFilter === 'ACC' && !inAcc) return false;
-          if (groupFilter === 'LDA' && !inLda) return false;
+          const inAgv = u.isAdmin || isDeputy(u) || Boolean(u.permissions?.agv_main);
+          if (groupFilter === 'AGV' && !inAgv) return false;
+          if (groupFilter === 'PENDING' && inAgv) return false;
           if (groupFilter === 'MISSING' && u.email && u.phone && u.studentId) return false;
 
           if (!keyword) return true;
@@ -3728,13 +3543,10 @@
 
       tbody.innerHTML = filtered.map((u, idx) => {
         const roleLabel = getUserRoleLabel(u);
-        const groups = [];
-        if (u.isAdmin || isDeputy(u) || u.permissions?.acc_aeb) {
-          groups.push('<span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#0071e3] font-medium">ACC & AEB</span>');
-        }
-        if (u.isAdmin || isDeputy(u) || u.permissions?.lda_lta) {
-          groups.push('<span class="px-2 py-0.5 rounded-md bg-teal-50 text-[#0d9488] font-medium">LDA & LTA</span>');
-        }
+        const inAgv = u.isAdmin || isDeputy(u) || Boolean(u.permissions?.agv_main);
+        const statusBadge = inAgv
+          ? '<span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0071e3] font-medium">Xe tự hành AGV</span>'
+          : '<span class="px-2.5 py-0.5 rounded-md bg-neutral-100 text-neutral-500">Chờ duyệt</span>';
 
         return `
           <tr class="hover:bg-[#f5f5f7]/60 transition">
@@ -3752,9 +3564,7 @@
             <td class="py-3.5 px-4 font-mono">
               ${u.phone ? `<a href="tel:${escapeHtml(u.phone)}" class="text-[#1d1d1f] hover:text-[#0071e3]">${escapeHtml(u.phone)}</a>` : '<span class="text-neutral-400 italic font-sans">Chưa cập nhật</span>'}
             </td>
-            <td class="py-3.5 px-4">
-              <div class="flex flex-wrap gap-1">${groups.length ? groups.join('') : '<span class="text-neutral-400">Chưa phân nhóm</span>'}</div>
-            </td>
+            <td class="py-3.5 px-4">${statusBadge}</td>
           </tr>
         `;
       }).join('');
@@ -3762,7 +3572,7 @@
 
     function exportMemberDirectoryCSV() {
       if (!canManageOperations(currentUser)) return;
-      const rows = [['STT', 'Ho va Ten', 'Chuc vu', 'MSSV', 'Email', 'So dien thoai', 'Nhom ACC & AEB', 'Nhom LDA & LTA']];
+      const rows = [['STT', 'Ho va Ten', 'Chuc vu', 'MSSV', 'Email', 'So dien thoai', 'Tham gia Xe tu hanh AGV']];
       users.forEach((u, i) => {
         rows.push([
           i + 1,
@@ -3771,15 +3581,14 @@
           u.studentId || '',
           u.email || '',
           u.phone || '',
-          (u.isAdmin || isDeputy(u) || u.permissions?.acc_aeb) ? 'Co' : 'Khong',
-          (u.isAdmin || isDeputy(u) || u.permissions?.lda_lta) ? 'Co' : 'Khong'
+          (u.isAdmin || isDeputy(u) || u.permissions?.agv_main) ? 'Co' : 'Chua'
         ]);
       });
-      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csvContent = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `ADEXT_Danh_Ba_Thanh_Vien_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `ADEXT_AGV_Danh_Ba_Thanh_Vien_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
     }
 
@@ -3887,29 +3696,25 @@
     // =========================================================================
     function renderModuleMembersPanel() {
       if (!activeModule) return;
-      const isAcc = activeModule === 'acc_aeb';
-      const title = isAcc ? '1. ACC & AEB — Nhân sự & Trạng thái' : '2. LDA & LTA — Nhân sự & Trạng thái';
-      document.getElementById('mod-members-title').textContent = title;
-      document.getElementById('mod-members-badge').className = `text-[11px] font-semibold uppercase tracking-widest ${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}`;
+      document.getElementById('mod-members-title').textContent = '1. Xe tự hành AGV — Nhân sự & Trạng thái';
+      document.getElementById('mod-members-badge').className = 'text-[11px] font-semibold uppercase tracking-widest text-[#0071e3]';
 
       const leaderUser = users.find(u => u.isAdmin) || ROOT_ADMIN;
-      const dedicatedDeputy = users.find(u => u.deputyRole === activeModule);
-      const otherDeputy = users.find(u => isDeputy(u) && u.deputyRole !== activeModule);
+      const dedicatedDeputy = users.find(u => isDeputy(u));
 
-      // Members assigned to this module (excluding Leader & Deputies)
-      const assignedMembers = users.filter(u => !u.isAdmin && !isDeputy(u) && Boolean(u.permissions?.[activeModule]));
-      const allModuleParticipants = [leaderUser, dedicatedDeputy, otherDeputy, ...assignedMembers].filter(Boolean);
+      const assignedMembers = users.filter(u => !u.isAdmin && !isDeputy(u) && Boolean(u.permissions?.agv_main));
+      const allModuleParticipants = [leaderUser, dedicatedDeputy, ...assignedMembers].filter(Boolean);
       const onlineCount = allModuleParticipants.filter(u => isUserOnline(u)).length;
 
       document.getElementById('mod-members-online-summary').textContent = `${onlineCount}/${allModuleParticipants.length} đang hoạt động`;
-      document.getElementById('mod-members-total-count').textContent = `${assignedMembers.length} thành viên chuyên trách`;
+      document.getElementById('mod-members-total-count').textContent = `${assignedMembers.length} thành viên nghiên cứu`;
 
       const leadGrid = document.getElementById('mod-leadership-grid');
       leadGrid.innerHTML = [
         renderPersonCardHtml(leaderUser, 'Trưởng nhóm (Leader)', 'bg-amber-100 text-amber-900 border-amber-300'),
         dedicatedDeputy
-          ? renderPersonCardHtml(dedicatedDeputy, isAcc ? 'Nhóm phó phụ trách ACC & AEB' : 'Nhóm phó phụ trách LDA & LTA', 'bg-sky-100 text-sky-900 border-sky-300')
-          : `<div class="p-4 rounded-2xl border border-dashed border-neutral-300 bg-[#fbfbfd] flex items-center justify-center text-xs text-[#86868b]">Chưa bổ nhiệm Nhóm phó chuyên trách phân hệ này</div>`
+          ? renderPersonCardHtml(dedicatedDeputy, 'Nhóm phó (Quản lý mục chính AGV)', 'bg-sky-100 text-sky-900 border-sky-300')
+          : `<div class="p-4 rounded-2xl border border-dashed border-neutral-300 bg-[#fbfbfd] flex items-center justify-center text-xs text-[#86868b]">Chưa bổ nhiệm Nhóm phó quản lý mục chính AGV</div>`
       ].join('');
 
       const memGrid = document.getElementById('mod-members-list-grid');
@@ -4184,10 +3989,9 @@
       renderQuickChatDock();
       renderModuleChatActiveBar();
 
-      const isAcc = activeModule === 'acc_aeb';
-      document.getElementById('module-chat-channel-tag').textContent = isAcc ? 'Kênh nội bộ 1. ACC & AEB' : 'Kênh nội bộ 2. LDA & LTA';
-      document.getElementById('module-chat-channel-tag').className = `text-[10px] font-semibold uppercase tracking-widest block ${isAcc ? 'text-[#0071e3]' : 'text-[#0d9488]'}`;
-      document.getElementById('module-chat-channel-title').textContent = isAcc ? 'Messenger nhóm ACC & AEB' : 'Messenger nhóm LDA & LTA';
+      document.getElementById('module-chat-channel-tag').textContent = 'Kênh nội bộ 1. Xe tự hành AGV';
+      document.getElementById('module-chat-channel-tag').className = 'text-[10px] font-semibold uppercase tracking-widest block text-[#0071e3]';
+      document.getElementById('module-chat-channel-title').textContent = 'Messenger nghiên cứu Xe tự hành AGV';
 
       const msgs = moduleChatMessages[activeModule] || [];
       if (msgs.length === 0) {
@@ -4195,7 +3999,7 @@
         return;
       }
 
-      const myBubbleClass = isAcc ? 'bg-[#0071e3] text-white' : 'bg-[#0d9488] text-white';
+      const myBubbleClass = 'bg-[#0071e3] text-white';
       box.innerHTML = msgs.map(m => buildMessengerBubbleHtml(m, myBubbleClass)).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -4283,7 +4087,7 @@
     // =========================================================================
     // 16. WORKSPACE: OUTLINE TREE + LIVE DOCS + MEDIA FOLDERS
     // =========================================================================
-    let moduleTasks = { acc_aeb: [], lda_lta: [] };
+    let moduleTasks = { agv_main: [] };
 
     function canEditModuleTasks(user = currentUser) {
       return isLeader(user) || isDeputy(user);
@@ -4556,8 +4360,7 @@
     function renderModuleTasksPanel() {
       if (!activeModule) return;
       const canEdit = canEditModuleTasks(currentUser);
-      const isAcc = activeModule === 'acc_aeb';
-      const modTitle = isAcc ? '1. ACC & AEB' : '2. LDA & LTA';
+      const modTitle = '1. Xe tự hành AGV';
 
       document.getElementById('tasks-module-badge').textContent = `Lộ trình phân hệ ${modTitle}`;
       document.getElementById('tasks-board-heading').textContent = `Bảng giao nhiệm vụ & Chia nhỏ Deadline — ${modTitle}`;
@@ -4989,8 +4792,7 @@
     }
 
     function buildTreeHtml(nodes, depth) {
-      const isAcc = activeModule === 'acc_aeb';
-      const activeBg = isAcc ? 'bg-[#0071e3]' : 'bg-[#0d9488]';
+      const activeBg = 'bg-[#0071e3]';
 
       return nodes
         .map(node => {
