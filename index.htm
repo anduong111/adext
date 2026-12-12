@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ADEXT — Safety In Every Move</title>
+  <title>ADEXT — Autonomous AGV Research</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 165'%3E%3Crect width='220' height='165' rx='36' fill='%230B0B0C'/%3E%3Cpath d='M84 19 C105 16 128 24 142 38 C128 36 112 36 98 39 C92 31 87 24 84 19 Z' fill='%23FFFFFF'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M46 95 C64 60 96 42 126 43 C141 43 151 49 154 60 C160 51 169 44 182 43 C195 42 204 49 205 61 C205 65 204 68 202 68 C197 65 191 66 186 71 C178 78 168 81 160 90 C156 95 154 99 154 102 C159 108 160 117 156 128 C150 144 134 156 112 160 C110 160 109 159 111 157 C123 146 131 131 131 114 C115 130 92 136 69 131 C62 145 45 155 24 154 C22 154 22 152 24 151 C34 143 41 133 45 123 L31 123 C38 115 44 107 48 100 C68 113 95 114 116 102 C132 93 141 79 139 67 C137 56 125 51 108 55 C87 60 66 75 49 97 C47 98 45 97 46 95 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 165'%3E%3Crect width='220' height='165' rx='36' fill='%230B0B0C'/%3E%3Cpath d='M84 19 C105 16 128 24 142 38 C128 36 112 36 98 39 C92 31 87 24 84 19 Z' fill='%23FFFFFF'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M46 95 C64 60 96 42 126 43 C141 43 151 49 154 60 C160 51 169 44 182 43 C195 42 204 49 205 61 C205 65 204 68 202 68 C197 65 191 66 186 71 C178 78 168 81 160 90 C156 95 154 99 154 102 C159 108 160 117 156 128 C150 144 134 156 112 160 C110 160 109 159 111 157 C123 146 131 131 131 114 C115 130 92 136 69 131 C62 145 45 155 24 154 C22 154 22 152 24 151 C34 143 41 133 45 123 L31 123 C38 115 44 107 48 100 C68 113 95 114 116 102 C132 93 141 79 139 67 C137 56 125 51 108 55 C87 60 66 75 49 97 C47 98 45 97 46 95 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -281,7 +281,7 @@
 
       <div class="flex flex-col justify-center">
         <span class="text-sm sm:text-base font-semibold tracking-[0.25em] leading-none text-white">ADEXT</span>
-        <span class="text-[10px] tracking-[0.04em] text-neutral-400 mt-1 hidden xl:block">Safety In Every Move</span>
+        <span class="text-[10px] tracking-[0.04em] text-neutral-400 mt-1 hidden xl:block">Autonomous AGV Research</span>
       </div>
     </div>
 
@@ -505,7 +505,7 @@
           " fill="#000000"/>
         </svg>
         <h1 class="text-3xl font-semibold tracking-[0.3em] text-[#1d1d1f] pl-2">ADEXT</h1>
-        <p class="text-sm text-[#6e6e73] tracking-[0.05em] mt-1.5">Safety In Every Move</p>
+        <p class="text-sm text-[#6e6e73] tracking-[0.05em] mt-1.5">Autonomous AGV Research</p>
       </div>
 
       <div class="bg-[#f5f5f7] p-1 rounded-xl grid grid-cols-2 mb-6 border border-neutral-200/80">
@@ -562,7 +562,7 @@
     <div class="mb-6 sm:mb-8 pb-5 border-b border-neutral-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
         <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-[#0071e3] mb-1">
-          ADEXT Safety In Every Move Cloud Workspace
+          ADEXT Autonomous AGV Cloud Workspace
         </span>
         <h1 id="dashboard-greeting" class="text-2xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]"></h1>
         <p class="text-[#6e6e73] text-xs sm:text-base mt-1.5 leading-relaxed">
@@ -1615,7 +1615,7 @@
     const firestore = firebase.firestore();
 
     const SESSION_KEY = 'adext_cloud_session_uid';
-    const BASE_PAGE_TITLE = 'ADEXT — Safety In Every Move';
+    const BASE_PAGE_TITLE = 'ADEXT — Autonomous AGV Research';
     const ROOT_ADMIN = {
       id: 'admin-anduong123',
       username: 'Anduong123',
@@ -1661,6 +1661,8 @@
     let mediaFilter = 'all';
     let outlineSearchQuery = '';
     let isDesktopOutlineCollapsed = false;
+    let isRestoringFromHash = false;
+    let hasRestoredInitialRoute = false;
 
     // Unread notifications & Audio context (Volvo Turn Signal style chime)
     let unreadGeneralCount = 0;
@@ -2203,7 +2205,13 @@
                 renderGlobalAnnouncementBar();
                 if (activeView === 'auth') {
                   startUserOnlineHeartbeat();
-                  showView('dashboard');
+                  if (!hasRestoredInitialRoute && window.location.hash && window.location.hash !== '#/' && window.location.hash !== '#/auth') {
+                    hasRestoredInitialRoute = true;
+                    restoreRouteFromHash();
+                  } else {
+                    hasRestoredInitialRoute = true;
+                    showView('dashboard');
+                  }
                 } else if (activeView === 'dashboard') {
                   renderDashboard();
                 } else if (activeView === 'admin') {
@@ -2373,11 +2381,21 @@
             if (activeView === 'workspace') {
               updateWorkspaceTasksBadge();
               if (activeWorkspaceTab === 'docs') {
+                const hashMatch = window.location.hash.match(/^#\/agv\/docs\/([^/?#]+)/);
+                if (hashMatch && hashMatch[1] && !selectedDocId) {
+                  const targetFromHash = decodeURIComponent(hashMatch[1]);
+                  if (findNodeAndPath(trees[activeModule], targetFromHash)) {
+                    selectedDocId = targetFromHash;
+                  }
+                }
+                if (!selectedDocId && trees[activeModule]?.length > 0) {
+                  selectedDocId = findFirstDocId(trees[activeModule]);
+                }
                 renderOutlineTree();
                 if (selectedDocId && !findNodeAndPath(trees[activeModule], selectedDocId)) {
                   selectedDocId = findFirstDocId(trees[activeModule]);
-                  openSelectedDocSubscription(selectedDocId);
                 }
+                openSelectedDocSubscription(selectedDocId);
               } else if (activeWorkspaceTab === 'tasks') {
                 renderModuleTasksPanel();
               }
@@ -3141,7 +3159,157 @@
         renderWorkspace();
         document.getElementById('view-workspace').classList.remove('hidden');
       }
+
+      syncUrlHashFromState();
     }
+
+    // =========================================================================
+    // 11B. HASH URL ROUTER (MỖI MỤC MỘT NHÁNH URL RIÊNG + HỖ TRỢ NÚT BACK)
+    // =========================================================================
+    function buildCurrentRouteHash() {
+      if (!currentUser || activeView === 'auth') return '#/auth';
+      if (activeView === 'dashboard') {
+        const chatModal = document.getElementById('general-chat-modal');
+        if (chatModal && !chatModal.classList.contains('hidden')) return '#/chat-tong';
+        return '#/trang-chu';
+      }
+      if (activeView === 'admin') return '#/quan-tri';
+      if (activeView === 'directory') return '#/danh-ba';
+      if (activeView === 'meet') {
+        const room = encodeURIComponent(currentEmbedRoomName || 'ADEXT-AGV-Global-Room');
+        return `#/meet/${room}`;
+      }
+      if (activeView === 'workspace') {
+        const tab = activeWorkspaceTab || 'docs';
+        if (tab === 'docs' && selectedDocId) {
+          return `#/agv/docs/${encodeURIComponent(selectedDocId)}`;
+        }
+        if (tab === 'media' && currentMediaFolderId) {
+          return `#/agv/media/${encodeURIComponent(currentMediaFolderId)}`;
+        }
+        return `#/agv/${tab}`;
+      }
+      return '#/trang-chu';
+    }
+
+    function syncUrlHashFromState(replaceMode = false) {
+      if (isRestoringFromHash) return;
+      const targetHash = buildCurrentRouteHash();
+      if (window.location.hash !== targetHash) {
+        if (replaceMode) {
+          history.replaceState(null, '', targetHash);
+        } else {
+          window.location.hash = targetHash;
+        }
+      }
+    }
+
+    function restoreRouteFromHash() {
+      if (!currentUser) {
+        if (activeView !== 'auth') showView('auth');
+        return;
+      }
+
+      const rawHash = window.location.hash || '#/trang-chu';
+      const cleanPath = rawHash.replace(/^#\/?/, '').split('?')[0];
+      const segments = cleanPath.split('/').filter(Boolean);
+      const rootSeg = segments[0] || 'trang-chu';
+
+      isRestoringFromHash = true;
+      try {
+        // Đóng modal chat tổng nếu chuyển sang nhánh khác
+        const chatModal = document.getElementById('general-chat-modal');
+        if (rootSeg !== 'chat-tong' && chatModal && !chatModal.classList.contains('hidden')) {
+          chatModal.classList.add('hidden');
+        }
+
+        if (rootSeg === 'auth' || rootSeg === 'trang-chu' || rootSeg === 'dashboard') {
+          cleanupActiveDocSubscription();
+          if (activeView === 'meet') stopMeetCall();
+          activeModule = null;
+          selectedDocId = null;
+          showView('dashboard');
+        } else if (rootSeg === 'chat-tong') {
+          if (activeView === 'auth') showView('dashboard');
+          unreadGeneralCount = 0;
+          updateBrowserTabNotification();
+          if (chatModal) {
+            chatModal.classList.remove('hidden');
+            renderGeneralChatActiveBar();
+            renderGeneralChatMessages();
+          }
+        } else if (rootSeg === 'quan-tri' || rootSeg === 'admin') {
+          if (!canManageOperations(currentUser)) {
+            showToast('Bạn không có quyền truy cập trang Quản trị.', true);
+            showView('dashboard');
+          } else {
+            cleanupActiveDocSubscription();
+            if (activeView === 'meet') stopMeetCall();
+            showView('admin');
+          }
+        } else if (rootSeg === 'danh-ba' || rootSeg === 'directory') {
+          if (!canManageOperations(currentUser)) {
+            showToast('Chỉ Leader và Nhóm phó mới có quyền xem Danh bạ.', true);
+            showView('dashboard');
+          } else {
+            cleanupActiveDocSubscription();
+            if (activeView === 'meet') stopMeetCall();
+            showView('directory');
+          }
+        } else if (rootSeg === 'meet') {
+          if (!canUserJoinMeet(currentUser)) {
+            showToast('Bạn chưa được cấp quyền tham gia phòng họp.', true);
+            showView('dashboard');
+          } else {
+            cleanupActiveDocSubscription();
+            const roomFromUrl = segments[1] ? decodeURIComponent(segments[1]) : null;
+            updateMeetScopeBadge();
+            const clearBtn = document.getElementById('btn-clear-meet-chat');
+            if (clearBtn) {
+              clearBtn.classList.toggle('hidden', !canManageOperations(currentUser));
+            }
+            showView('meet');
+            renderMeetChatMessages();
+            startMeetCall(roomFromUrl);
+          }
+        } else if (rootSeg === 'agv') {
+          if (!hasModuleAccess(currentUser, 'agv_main')) {
+            showToast('Bạn chưa được cấp quyền truy cập không gian Xe tự hành AGV.', true);
+            showView('dashboard');
+          } else {
+            if (activeView === 'meet') stopMeetCall();
+            activeModule = 'agv_main';
+            const allowedTabs = ['docs', 'media', 'members', 'chat', 'tasks'];
+            const subTab = allowedTabs.includes(segments[1]) ? segments[1] : 'docs';
+            activeWorkspaceTab = subTab;
+
+            if (subTab === 'docs') {
+              const docIdFromUrl = segments[2] ? decodeURIComponent(segments[2]) : null;
+              if (docIdFromUrl) {
+                selectedDocId = docIdFromUrl;
+              } else if (!selectedDocId) {
+                selectedDocId = findFirstDocId(trees.agv_main || []);
+              }
+            } else if (subTab === 'media') {
+              currentMediaFolderId = segments[2] ? decodeURIComponent(segments[2]) : null;
+            }
+
+            showView('workspace');
+          }
+        } else {
+          showView('dashboard');
+        }
+      } finally {
+        isRestoringFromHash = false;
+        syncUrlHashFromState(true);
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (!isRestoringFromHash) {
+        restoreRouteFromHash();
+      }
+    });
 
     // =========================================================================
     // 12. DASHBOARD & ADMIN / DEPUTY PERMISSION PANEL
@@ -3447,8 +3615,10 @@
     // 13. ADEXT MEET (UNLIMITED-TIME WEBRTC MULTI-SERVER EMBED - KHÔNG GIỚI HẠN)
     // =========================================================================
     const UNLIMITED_MEET_DOMAINS = [
-      'meet.ffmuc.net',
-      'meet.guifi.net'
+      'meet.guifi.net',
+      'meet.jit.si',
+      'jitsi.riot.im',
+      'meet.ffmuc.net'
     ];
     let currentMeetDomainIndex = 0;
     let currentEmbedRoomName = 'ADEXT-AGV-Global-Room';
@@ -3492,6 +3662,7 @@
 
     function switchEmbedMeetRoom(roomName) {
       startMeetCall(roomName);
+      syncUrlHashFromState();
     }
 
     function reloadEmbedMeetFrame() {
@@ -4039,8 +4210,12 @@
         modal.classList.remove('hidden');
         renderGeneralChatActiveBar();
         renderGeneralChatMessages();
+        if (activeView === 'dashboard') syncUrlHashFromState();
       } else {
         modal.classList.add('hidden');
+        if (activeView === 'dashboard' && window.location.hash === '#/chat-tong') {
+          syncUrlHashFromState();
+        }
       }
     }
 
@@ -4549,6 +4724,8 @@
         saveIndicator.classList.add('hidden');
         renderModuleTasksPanel();
       }
+
+      syncUrlHashFromState();
     }
 
     function renderWorkspace() {
@@ -4728,6 +4905,7 @@
       selectedDocId = docId;
       closeMobileOutlineDrawer();
       renderWorkspaceDocs();
+      syncUrlHashFromState();
       const paperScroll = document.getElementById('doc-paper-scroll-container');
       if (paperScroll) paperScroll.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -5339,6 +5517,7 @@
     function openMediaFolder(folderId) {
       currentMediaFolderId = folderId || null;
       renderMediaGallery();
+      syncUrlHashFromState();
     }
 
     function promptCreateMediaFolder() {
